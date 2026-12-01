@@ -16,8 +16,10 @@ en módulos pequeños; después se añadieron las dos características con prueb
 |---|---|
 | `GUIA-APRENDIZAJE.md` | Tutorial paso a paso: tickets, prompts, archivos adjuntos, aceptación y commits |
 | `ARQUITECTURA.md` | Blindaje, límites del diseño, datos versionados, Git y deuda técnica |
+| `AGENTS.md` | Reglas cortas para cualquier IA: orientación barata, compuerta de costo y modo mentor |
 | `CONTRATOS.md` | Mapa de API, controles, persistencia y reglas; contexto para la IA |
 | `PLANTILLA-CHAT.md` | Prompt reutilizable y mapa tarea→módulo |
+| `docs/decisiones/` | Notas de decisiones de diseño (ADR); la primera explica por qué se lanza con `cmd.exe` |
 | `src/*.ps1` | 18 módulos editables; aquí se hacen los cambios |
 | `build.ps1` / `build.bat` | Valida sintaxis y genera `dist/scrcpy_wifi.ps1` |
 | `tests/pruebas.ps1` / `pruebas.bat` | 41 pruebas automáticas de lógica, datos y controladores (sin WinForms real) |
