@@ -41,6 +41,11 @@ CHANGELOG.md -> commit (Conventional Commits: feat/fix/docs/test/refactor).
 - El repo sera PUBLICO en GitHub como evidencia de aprendizaje: sin datos personales, rutas
   locales ni emails reales (usar el correo noreply de GitHub). Indicar que usa asistencia de IA.
 - Aclarar ambiguedades ANTES de codificar. Proteger al proyecto incluso de ideas del usuario (seccion 4).
+- Rotar de chat: el contexto se reenvia en cada turno, asi que un chat largo encarece todo.
+  Sugerir cerrarlo (y actualizar HANDOFF.md) cuando ocurra CUALQUIERA de estas senales:
+  a) se cerro una tarea (commit hecho); b) ~20-25 turnos; c) el usuario pego salidas largas
+  (logs, listados); d) hay que releer archivos ya leidos; e) se cambia de tema o tarea.
+  Es una estimacion (no se ve el contador exacto): avisar con una linea, sin esperar a que sea caro.
 - Chat largo o por cambiar de tarea: sugerir cerrarlo y dejar HANDOFF.md (local, ignorado por git,
   maximo 30 lineas, se sobrescribe: tarea actual, siguiente paso, decisiones abiertas).
 - Respuestas cortas; resumen final: archivos tocados, como probar, riesgos (max 5 lineas).
