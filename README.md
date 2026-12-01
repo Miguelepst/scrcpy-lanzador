@@ -1,0 +1,68 @@
+# Scrcpy WiFi — proyecto modular
+
+Lanzador WinForms para PowerShell 7 / Windows 11: multi-dispositivo, WiFi, audio, logs,
+**cámara** y **CRUD de perfiles de argumentos**. La migración inicial convirtió 939 líneas
+en módulos pequeños; después se añadieron las dos características con pruebas de regresión.
+
+## Empezar
+1. Lee **`GUIA-APRENDIZAJE.md`**: explica cómo trabajar con chats desechables usando tus dos casos reales.
+2. Ejecuta **`verificar.bat`** (build + pruebas + auditoría local). No necesita IA ni red.
+3. Copia `dist/scrcpy_wifi.ps1` a la carpeta de scrcpy (junto a `adb.exe` y `scrcpy.exe`).
+4. Ábrelo con tu `scrcpy_wifi.bat`. Conserva tu `scrcpy_wifi.ini` y tus logs.
+5. Si tocaste GUI, cámara, perfiles o lanzamiento, pasa `PRUEBAS-SMOKE.md` en Windows con un celular.
+
+## Archivos del sistema
+| Archivo | Rol |
+|---|---|
+| `GUIA-APRENDIZAJE.md` | Tutorial paso a paso: tickets, prompts, archivos adjuntos, aceptación y commits |
+| `ARQUITECTURA.md` | Blindaje, límites del diseño, datos versionados, Git y deuda técnica |
+| `CONTRATOS.md` | Mapa de API, controles, persistencia y reglas; contexto para la IA |
+| `PLANTILLA-CHAT.md` | Prompt reutilizable y mapa tarea→módulo |
+| `src/*.ps1` | 18 módulos editables; aquí se hacen los cambios |
+| `build.ps1` / `build.bat` | Valida sintaxis y genera `dist/scrcpy_wifi.ps1` |
+| `tests/pruebas.ps1` / `pruebas.bat` | 41 pruebas automáticas de lógica, datos y controladores (sin WinForms real) |
+| `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sintaxis, duplicados, contrato y build fresco |
+| `verificar.bat` | Puerta de calidad: build + tests + auditoría |
+| `PRUEBAS-SMOKE.md` | Checklist manual en Windows/celular |
+| `CHANGELOG.md` | Historial de cambios aceptados |
+| `original/` | Original de 939 líneas como referencia histórica |
+| `.gitignore` | Excluye artefactos, logs y datos personales del repositorio |
+
+## Características nuevas
+### Cámara
+Pestaña **Camara**: fuente pantalla/cámara, id, resolución y fps. Respeta `--no-audio` y
+`--no-control` existentes. El lanzador sigue aportando serial y título. Si eliges `--camera-size`,
+se omite `--max-size` porque scrcpy no permite combinarlos. Los IDs y resoluciones dependen del
+celular; consúltalos con `scrcpy -s ID --list-cameras`. Cámara requiere Android 12+.
+
+### Perfiles
+Pestaña **Perfiles**: crear, editar, eliminar y usar combinaciones de argumentos con nombre y descripción.
+Se guardan en `scrcpy_wifi_perfiles.json` (esquema v1, respaldo `.bak`). **Usar** reemplaza
+`Argumentos extra` y actualiza la vista previa; no lanza scrcpy automáticamente. Guarda solo argumentos:
+no incluyas `scrcpy.exe`, `-s` ni `--window-title`. No importes perfiles de terceros sin revisar.
+
+## Solución de problemas: SecurityError / "is not digitally signed"
+Causa habitual: política de ejecución (`RemoteSigned`/`AllSigned`) y/o marca de Internet del zip.
+No es un error de sintaxis del código.
+
+**Opción recomendada para este proyecto:** usa los `.bat` incluidos. Arrancan pwsh con
+`-ExecutionPolicy Bypass` **solo para ese proceso**; no cambian la política del equipo.
+
+**Opción de una vez para archivos descargados de confianza:** en pwsh, dentro del proyecto:
+```powershell
+Get-ChildItem -Recurse -File | Unblock-File
+```
+Esto quita la marca de Internet. Si la política es `AllSigned`, puede seguir bloqueando:
+usa los `.bat` o consulta a tu administrador. No desactives la política globalmente por defecto.
+
+Para diagnosticar: `Get-ExecutionPolicy -List`. La política de pwsh 7 es independiente de Windows PowerShell 5.1.
+Si una política de empresa (GPO) está vigente, tiene prioridad. Ejecuta solo scripts que conozcas.
+
+## Verificación y límites honestos
+- En este entorno Linux se verificó con PowerShell 7.4.6: build, 41/41 pruebas y auditoría.
+- **No se pudo ejecutar WinForms ni un celular real aquí.** La GUI y el lanzamiento deben pasar smoke en Windows.
+- Las pruebas de identidad byte a byte de la migración inicial ya no son una puerta permanente:
+  ahora se protege comportamiento, API y compatibilidad de datos mientras el código evoluciona.
+- El lanzamiento actual sigue usando `cmd.exe`; el CRUD valida argumentos, pero no es un sandbox.
+  Migrar a `ProcessStartInfo.ArgumentList` es una tarea futura separada (ver `ARQUITECTURA.md`).
+- No se prometen tokens fijos ni software “eterno”: se acota el contexto por tarea y se exige una puerta local.

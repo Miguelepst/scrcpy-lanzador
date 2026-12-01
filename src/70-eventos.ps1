@@ -1,0 +1,112 @@
+# ============================================================
+# Modulo 70 - Eventos: cableado de controles + timer
+# Solo asigna handlers. La logica vive en 50/55/60/65.
+# Crea $timer (2000 ms -> Check-Procs) y el handler Shown.
+# ============================================================
+foreach ($o in $opts) { $chk[$o.Id].Add_CheckedChanged({ Update-Cmd }) }
+$chk['audiodup'].Add_CheckedChanged({ Audio-Tocado })
+$chk['acodec'].Add_CheckedChanged({ Audio-Tocado })
+$cbBit.Add_SelectedIndexChanged({ Update-Cmd })
+$cbSize.Add_SelectedIndexChanged({ Update-Cmd })
+$cbFps.Add_SelectedIndexChanged({ Update-Cmd })
+$cbLog.Add_SelectedIndexChanged({ Update-Cmd })
+$cbSrc.Add_SelectedIndexChanged({ Audio-Tocado; Ayuda-Src; Update-Cmd })
+$cbSrc.Add_MouseEnter({ Ayuda-Src })
+$cbBuf.Add_SelectedIndexChanged({ Audio-Tocado; Update-Cmd })
+$cbVid.Add_SelectedIndexChanged({ Update-Cmd })
+$cbCamId.Add_SelectedIndexChanged({ Update-Cmd })
+$cbCamSize.Add_SelectedIndexChanged({ Update-Cmd })
+$cbCamFps.Add_SelectedIndexChanged({ Update-Cmd })
+$txtExtra.Add_TextChanged({ Update-Cmd })
+$lv.Add_SelectedIndexChanged({ if (-not $script:Llenando) { Update-Botones; Update-Cmd } })
+
+$btnRef.Add_Click({ Refresh-Lista ([bool]$chkAuto.Checked) })
+
+$btnWifi.Add_Click({
+    if ($script:Ocupado) { return }
+    $sel = @(Get-Seleccion) | Where-Object { $_.Tipo -eq 'USB' -and $_.Estado -eq 'device' }
+    if (@($sel).Count -eq 0) { return }
+    Disable-Acciones
+    $r = Conectar-Lista @($sel) $script:Devs { param($t, $k) Set-Estado $t $k }
+    $script:PendNuevos = @($r.Nuevos)
+    $script:PendMsgs = @($r.Msgs)
+    Refresh-Lista $false
+})
+
+$btnDesc.Add_Click({
+    if ($script:Ocupado) { return }
+    $sel = @(Get-Seleccion) | Where-Object { $_.Tipo -eq 'WiFi' }
+    if (@($sel).Count -eq 0) { return }
+    Disable-Acciones
+    $m = @()
+    foreach ($d in $sel) {
+        Set-Estado ('Desconectando ' + $d.Id + '...') 'warn'
+        $o2 = (Run-Adb @('disconnect', $d.Id)).Trim()
+        $m += ($d.Modelo + ': ' + $o2)
+    }
+    $script:PendMsgs = $m
+    Refresh-Lista $false
+})
+
+$btnRep.Add_Click({
+    if ($script:Ocupado) { return }
+    $sel = @(Get-Seleccion) | Where-Object { $_.Estado -eq 'device' }
+    if (@($sel).Count -eq 0) { return }
+    $script:Ocupado = $true
+    Disable-Acciones
+    try {
+        $txt = ''
+        Set-Estado 'Recopilando datos...' 'warn'
+        foreach ($d in $sel) { $txt += (Get-Reporte $d.Id) + "`r`n" }
+        Set-Reporte $txt
+        $tabs.SelectedIndex = 0
+        Set-Estado 'Reporte listo' 'ok'
+    }
+    finally {
+        $script:Ocupado = $false
+        Update-Botones
+    }
+})
+
+$btnLanzar.Add_Click({
+    if ($script:Ocupado) { return }
+    $sel = @(Get-Seleccion) | Where-Object { $_.Estado -eq 'device' }
+    if (@($sel).Count -eq 0) { return }
+    Start-ScrcpySel $sel
+})
+
+$btnCopiar.Add_Click({
+    try {
+        [System.Windows.Forms.Clipboard]::SetText($txtCmd.Text)
+        Set-Estado 'Comando copiado al portapapeles' 'ok'
+    } catch { }
+})
+
+$btnLogs.Add_Click({
+    try {
+        if (-not (Test-Path $LogDir)) { [void](New-Item -ItemType Directory -Path $LogDir) }
+        Start-Process -FilePath 'explorer.exe' -ArgumentList ('"' + $LogDir + '"')
+    } catch { }
+})
+
+$lbPerfiles.Add_SelectedIndexChanged({ Select-PerfilUI })
+$btnPerfilNuevo.Add_Click({ New-PerfilUI })
+$btnPerfilGuardar.Add_Click({ Save-PerfilUI })
+$btnPerfilEliminar.Add_Click({
+    $p = Get-PerfilUISeleccionado
+    if ($null -eq $p) { Set-Estado 'Selecciona un perfil para eliminar.' 'warn'; return }
+    $r = [System.Windows.Forms.MessageBox]::Show('Eliminar el perfil ' + $p.Nombre + '?', 'Perfiles', 'YesNo', 'Question')
+    if ($r -eq [System.Windows.Forms.DialogResult]::Yes) { Remove-PerfilUI -Confirmed }
+})
+$btnPerfilUsar.Add_Click({ Use-PerfilUI })
+
+$btnCerrar.Add_Click({ $form.Close() })
+
+$timer = New-Object System.Windows.Forms.Timer
+$timer.Interval = 2000
+$timer.Add_Tick({ Check-Procs })
+
+$form.Add_Shown({
+    Refresh-Lista ([bool]$chkAuto.Checked)
+    $timer.Start()
+})

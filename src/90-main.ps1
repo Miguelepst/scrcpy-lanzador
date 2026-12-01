@@ -1,0 +1,23 @@
+# ============================================================
+# Modulo 90 - Punto de entrada (unico que ejecuta el arranque)
+# Carga ajustes, muestra la ventana (ShowDialog) y registra el cierre.
+# ============================================================
+# ---------------- Arranque ----------------
+
+try {
+    $ver = ''
+    try { $ver = [string](& $ScrcpyExe --version 2>&1 | Select-Object -First 1) } catch { $ver = 'no se pudo ejecutar scrcpy' }
+    Write-Log ('=== Inicio === scrcpy: ' + $ver + ' | adb: ' + $Adb)
+
+    Initialize-PerfilesUI
+    Load-Ajustes
+    Update-Cmd
+    Set-Estado 'Buscando dispositivos...' 'warn'
+    [void]$form.ShowDialog()
+    $timer.Stop()
+    Write-Log '=== Cierre ==='
+}
+catch {
+    Write-Log ('ERROR FATAL: ' + $_.Exception.ToString())
+    [System.Windows.Forms.MessageBox]::Show(('Error: ' + $_.Exception.Message + "`r`nVer carpeta logs."), 'Scrcpy WiFi') | Out-Null
+}

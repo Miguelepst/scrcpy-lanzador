@@ -1,0 +1,10 @@
+# CHANGELOG — Scrcpy WiFi
+
+Una entrada por cambio aceptado. Fecha | módulos | qué | verificación.
+
+- 2026-11-18 | todos | Migración inicial 939 líneas → 14 módulos; build y pruebas de equivalencia. | 21/21 tests en aquella versión.
+- 2026-11-18 | build/docs | Solución SecurityError: Unblock-File, política por proceso y .bat. | Documentado; no cambiar política global por defecto.
+- 2026-11-18 | 40,46,50,70,tests | Cámara: fuente/id/tamaño/fps, INI y exclusión camera-size/max-size. | 27/27 tests automáticos; falta smoke WinForms/celular.
+- 2026-11-18 | 31,40,47,67,70,90,tests | CRUD perfiles JSON v1 con validación, respaldo .bak y uso en Argumentos extra. | 39/39 tests automáticos; falta smoke WinForms.
+- 2026-11-18 | 50,31,tests | Perfiles con camera-size también excluyen max-size de la GUI. | Regresión añadida.
+- 2026-11-18 | tools,docs | Auditoría local, verificar.bat, guía de chats desechables y principios de blindaje. | Sin IA ni red para la puerta local.

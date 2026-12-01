@@ -1,0 +1,81 @@
+# CONTRATOS — Scrcpy WiFi
+
+> Mapa para humanos y para IA. Pegar este archivo + SOLO los módulos de la tarea.
+> Si cambian firmas, controles, claves persistentes o dependencias, actualizar aquí.
+> No es una memoria de chat: es documentación versionada del código actual.
+
+## Reglas globales
+- PowerShell 7, Windows 11, WinForms. Código `.ps1` de `src/` en ASCII.
+- Editar `src/`; `build.ps1` concatena en orden numérico a `dist/scrcpy_wifi.ps1`.
+- Motor/datos no dependen de controles WinForms. GUI de layout no persiste ni lanza procesos.
+- Orquestación conecta GUI y motor. Eventos solo delegan; no contienen lógica de negocio.
+- No renombrar API pública ni claves persistentes sin migración y prueba de compatibilidad.
+- Puerta local: `verificar.bat` (build + tests + auditoría). Luego smoke manual si aplica.
+- No pegar el proyecto completo ni `dist/` en un chat. No pedir refactorizaciones oportunistas.
+
+## Estado y rutas
+`$ScriptDir`, `$IniFile`, `$LogDir`, `$ToolLog`, `$Port`, `$Adb`, `$ScrcpyExe`.
+`$script:Devs`, `PendNuevos`, `PendMsgs`, `Procs`, `Ocupado`, `Llenando`, `Cargando`, `LvSig`, `UltEstado`, `ReporteInicial`.
+Perfiles: `$script:Perfiles` (lista en memoria, creada por 67). Dispositivo: `{Id,Tipo,Estado,Modelo,Serie}`.
+
+## Módulos
+### 00-inicio.ps1 [estable]
+Entorno WinForms, excepciones, rutas y estado. Sin funciones públicas.
+### 10-utilidades.ps1 [estable]
+`Write-Log`, `Run-Adb`, `Get-Rx`, `Wait-Ms`. Todo adb pasa por `Run-Adb`.
+### 20-adb.ps1 [estable]
+`Get-Dispositivos`, `Get-Twin`, `Get-IpWifi`, `Conectar-Wifi`, `Conectar-Lista -Progreso <scriptblock>`.
+### 25-reporte.ps1
+`Get-Reporte -id <string>` → texto multilinea de conexión.
+### 30-datos-opciones.ps1
+`$opts`: 15 checkboxes `{Id,Flag,Text,Def,Ctl,Aud,Help}`. Nueva opción booleana = una entrada.
+Hasta 16 caben en el layout actual; la 17ª exige cambiar 45. `$ayudaSrc`: ayuda de fuentes de audio.
+### 31-perfiles.ps1 [datos, sin GUI]
+`Get-Perfiles` → lista; `Save-Perfil -Id -Nombre -Descripcion -Argumentos` → perfil;
+`Remove-Perfil -Id`; `Split-PerfilArgs` → tokens; `Test-PerfilArgs` → valida o lanza error.
+Helpers internos: `Get-PerfilStorePath`, `Write-PerfilStore`. Archivo ausente = lista vacía.
+JSON corrupto o versión desconocida: error, NO sobrescribir. Escritura con `.tmp` y respaldo `.bak`.
+Solo argumentos scrcpy; rechaza ejecutables, shell, `-s/--serial/--window-title` y `--camera-size` + `--max-size/-m`.
+### 35-gui-helpers.ps1
+`Set-Estado`, `Set-Reporte`, `Set-DoubleBuffer`, `New-Label`, `New-Button`, `New-Combo`, `Add-Ayuda`.
+### 40-gui-ventana.ps1 [layout]
+Ventana, estado, pestañas `$tp1..$tp4`, lista `$lv`, reporte, comando y botones principales.
+### 45-gui-opciones.ps1 [layout]
+`$chk`, `$cbBit`, `$cbSize`, `$cbFps`, `$cbSrc`, `$cbBuf`, `$cbLog`, `$chkLog`, `$txtExtra`.
+Índice 0 = por defecto/sin límite. `$txtExtra` se añade al final del comando.
+### 46-gui-camara.ps1 [layout]
+`$cbVid` (0 pantalla, 1 cámara), `$cbCamId`, `$cbCamSize`, `$cbCamFps`, ayuda.
+IDs y resoluciones dependen del dispositivo; no prometer que 0/1 o 1080p funcionen en todos.
+### 47-gui-perfiles.ps1 [layout]
+`$lbPerfiles`, `$txtPerfilNombre`, `$txtPerfilDesc`, `$txtPerfilArgs`,
+`$btnPerfilNuevo/Guardar/Eliminar/Usar`, `$lblPerfilEstado`. Sin lógica.
+### 50-ajustes.ps1
+`Get-ScrcpyArgs` → string; `Audio-Tocado`; `Save-Ajustes`; `Load-Ajustes`.
+Cámara solo emite flags si `$cbVid` ≠ 0. `--camera-size` excluye `--max-size`,
+incluso si `--camera-size` viene en Argumentos extra. INI antiguo sin claves cámara = pantalla.
+### 55-ui-estado.ps1
+`Get-Seleccion`, `Update-Cmd`, `Update-Botones`, `Disable-Acciones`, `Ayuda-Src`.
+### 60-lista-ui.ps1
+`Fill-Lista`, `Refresh-Lista`. Guards de ocupación y anti-parpadeo.
+### 65-sesiones.ps1
+`Start-ScrcpySel`, `Check-Procs`. Lanza y vigila; título y serial los aporta el lanzador.
+### 67-perfiles-ui.ps1 [orquestación]
+`Initialize-PerfilesUI`, `Select-PerfilUI`, `New-PerfilUI`, `Save-PerfilUI`,
+`Remove-PerfilUI -Confirmed`, `Use-PerfilUI`; helper `Get-PerfilUISeleccionado`.
+Usar REEMPLAZA `$txtExtra` y actualiza vista previa; no lanza scrcpy ni acumula perfiles.
+Eliminar requiere confirmación desde 70. La descripción nunca se pasa al comando.
+### 70-eventos.ps1
+Handlers de controles, confirmación de borrado, timer 2 s y Shown. Delega en 50/55/60/65/67.
+### 90-main.ps1
+Inicializa perfiles, carga ajustes, muestra ventana y registra cierre.
+
+## Persistencia
+INI `scrcpy_wifi.ini`: `chk_<Id>`, `bitrate`, `size`, `fps`, `asrc`, `abuf`, `loglevel`,
+`vsrc`, `camid`, `camsize`, `camfps`, `extra`, `auto`, `log`. Claves nuevas son opcionales al leer.
+JSON `scrcpy_wifi_perfiles.json` v1: `{SchemaVersion:1, Perfiles:[{Id,Nombre,Descripcion,Argumentos}]}`.
+Id estable (GUID); Nombre único sin distinguir mayúsculas; editar conserva Id. No borrar el JSON al actualizar código.
+
+## Límites y evolución
+Módulo >250 líneas: avisar; >300: dividir antes de integrar. Contrato >180 líneas: índice raíz + contratos por dominio.
+Nuevas características grandes: primero contrato y prueba; después módulos. No meter CRUD en 50 ni cámara en 20.
+Pruebas de identidad byte a byte sirvieron para la migración inicial; ahora protegen comportamiento, API y datos.
