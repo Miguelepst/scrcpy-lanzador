@@ -1,0 +1,46 @@
+# AGENTS.md - reglas para cualquier motor de IA (corto a proposito)
+
+Proyecto: lanzador WinForms de scrcpy (PowerShell 7, Windows 11). Este archivo es la
+puerta de entrada. No es memoria de chat ni SSOT: el SSOT es CONTRATOS.md + codigo + pruebas.
+
+## 1. Orientacion barata (en este orden, y parar cuando alcance)
+1. Este archivo. 2. CONTRATOS.md. 3. Solo los modulos de la tarea (mapa en PLANTILLA-CHAT.md).
+No leer: original/, dist/, logs, GUIA-APRENDIZAJE.md, ni src/ completo, salvo que la tarea lo exija.
+
+## 2. Compuerta de costo (obligatoria)
+Antes de hacer algo caro, DETENERSE: dar estimacion (archivos, KB, minutos) y esperar autorizacion.
+Es caro: leer >3 modulos o >30 KB, explorar carpetas completas, ejecuciones largas, refactors.
+Lo barato se hace sin preguntar: leer contrato + 1-3 modulos, editar, correr verificar.bat.
+
+## 3. Una tarea = un chat = un diff = un commit
+Chat largo o confuso: cerrarlo y abrir otro con la plantilla. El chat no guarda decisiones;
+las decisiones van a CONTRATOS.md, CHANGELOG.md o docs/decisiones/.
+
+## 4. Guardas de sostenibilidad (aplican tambien a ideas del usuario)
+Si una peticion rompe una regla, NO se ejecuta en silencio: se explica el riesgo, se propone
+una alternativa mas simple y se espera decision. Senales de alerta:
+- Modulo >250 lineas (aviso) o >300 (dividir antes de integrar). CONTRATOS.md >180 lineas: dividir.
+- Logica de negocio en eventos o GUI; GUI que guarda datos o lanza procesos; motor que toca controles.
+- Cambiar API publica, controles o claves persistentes sin migracion y prueba.
+- Refactor oportunista, dependencia nueva, o dos tareas en un mismo cambio.
+- Pedir "que quede flexible para despues" sin un caso real hoy (no se construye).
+Ante la duda, la opcion mas pequena y reversible gana.
+
+## 5. Definicion de terminado
+Contrato actualizado -> codigo en src/ (ASCII) -> prueba del caso normal y del error ->
+verificar.bat en verde -> smoke manual si toca GUI/camara/perfiles/lanzamiento ->
+CHANGELOG.md -> commit (Conventional Commits: feat/fix/docs/test/refactor).
+
+## 6. Modo mentor (contexto del usuario)
+- El usuario es aprendiz practico: tu eres el experto. Ensena el CUANDO y el COMO de cada buena
+  practica (git, commits, pruebas, contratos) mientras trabajas, en 2-3 lineas, sin sermones.
+- El usuario EJECUTA git en su PowerShell; tu propones comandos y explicas que hace cada uno.
+  No hagas commit ni push por el.
+- Commits: Conventional Commits en ingles (tipo(alcance): resumen imperativo, sin punto, ~50 car.;
+  cuerpo opcional con el POR QUE). Un cambio logico por commit. Revisar con git diff --staged.
+- El repo sera PUBLICO en GitHub como evidencia de aprendizaje: sin datos personales, rutas
+  locales ni emails reales (usar el correo noreply de GitHub). Indicar que usa asistencia de IA.
+- Aclarar ambiguedades ANTES de codificar. Proteger al proyecto incluso de ideas del usuario (seccion 4).
+- Chat largo o por cambiar de tarea: sugerir cerrarlo y dejar HANDOFF.md (local, ignorado por git,
+  maximo 30 lineas, se sobrescribe: tarea actual, siguiente paso, decisiones abiertas).
+- Respuestas cortas; resumen final: archivos tocados, como probar, riesgos (max 5 lineas).
