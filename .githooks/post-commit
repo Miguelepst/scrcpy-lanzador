@@ -1,0 +1,3 @@
+#!/bin/sh
+# Tras cada commit, deja verificable la linea 'Estado git' de HANDOFF.md. Si falla, el commit sigue valido.
+pwsh -NoProfile -File "$(git rev-parse --show-toplevel)/tools/actualizar-handoff.ps1" || true
