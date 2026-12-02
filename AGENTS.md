@@ -7,6 +7,10 @@ puerta de entrada. No es memoria de chat ni SSOT: el SSOT es CONTRATOS.md + codi
 1. Este archivo. 2. CONTRATOS.md. 3. Solo los modulos de la tarea (mapa en PLANTILLA-CHAT.md).
 No leer: original/, dist/, logs, GUIA-APRENDIZAJE.md, ni src/ completo, salvo que la tarea lo exija.
 
+Antes de fiarse de HANDOFF.md: comparar su linea 'Estado git' con `git log -1 --format=%h` y `git tag`.
+Si el commit anotado no es HEAD, correr `git log --oneline <anotado>..HEAD`, avisar 'HANDOFF
+desactualizado' y tratarlo como parcial. Ante contradiccion manda git, no el HANDOFF.
+
 ## 2. Compuerta de costo (obligatoria)
 Antes de hacer algo caro, DETENERSE: dar estimacion (archivos, KB, minutos) y esperar autorizacion.
 Es caro: leer >3 modulos o >30 KB, explorar carpetas completas, ejecuciones largas, refactors.
