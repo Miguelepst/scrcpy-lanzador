@@ -7,6 +7,9 @@
     pwsh -File build.ps1 -Run     # ademas ejecuta el lanzador generado
     doble clic en build.bat       # lo mismo, inmune a la politica de ejecucion
 
+  Ademas copia launcher/scrcpy_wifi.bat (pwsh.exe) a dist/ junto al .ps1,
+  normalizado a CRLF. Si falta el launcher, el build falla antes de escribir nada.
+
   Si Windows dice "is not digitally signed" (SecurityError): es la politica de
   ejecucion + la marca de "descargado de Internet" del zip, no el codigo.
   Arreglo: Get-ChildItem -Recurse -File | Unblock-File   (ver README.md)
@@ -16,13 +19,14 @@
   ejecuta el arranque. La validacion de sintaxis por modulo detecta parches
   de IA rotos ANTES de ejecutar.
 
-  Para usarlo: copia dist/scrcpy_wifi.ps1 a la carpeta de scrcpy (donde estan
-  adb.exe y scrcpy.exe). Tu scrcpy_wifi.bat sigue funcionando sin cambios.
+  Para usarlo: copia dist/scrcpy_wifi.ps1 y dist/scrcpy_wifi.bat a la carpeta
+  de scrcpy (donde estan adb.exe y scrcpy.exe).
 #>
 [CmdletBinding()]
 param(
     [string]$SrcDir  = (Join-Path $PSScriptRoot 'src'),
     [string]$OutFile = (Join-Path $PSScriptRoot 'dist/scrcpy_wifi.ps1'),
+    [string]$Launcher = (Join-Path $PSScriptRoot 'launcher/scrcpy_wifi.bat'),
     [switch]$Run
 )
 
@@ -31,6 +35,7 @@ $ErrorActionPreference = 'Stop'
 if (-not (Test-Path $SrcDir)) { throw "No existe la carpeta de modulos: $SrcDir" }
 $modules = Get-ChildItem -Path $SrcDir -Filter '*.ps1' | Sort-Object Name
 if (-not $modules) { throw "No hay modulos .ps1 en $SrcDir" }
+if (-not (Test-Path -LiteralPath $Launcher)) { throw "Falta el launcher: $Launcher" }
 
 # 1) Validar la sintaxis de cada modulo por separado
 $hadErrors = $false
@@ -59,5 +64,11 @@ foreach ($m in $modules) {
 New-Item -ItemType Directory -Force -Path (Split-Path $OutFile) | Out-Null
 Set-Content -Path $OutFile -Value $sb.ToString() -Encoding utf8
 Write-Host "Generado: $OutFile ($($modules.Count) modulos)" -ForegroundColor Green
+
+# 3) Copiar el launcher .bat a dist/ con CRLF (cmd.exe lo exige; no depende del editor)
+$batOut = Join-Path (Split-Path $OutFile) 'scrcpy_wifi.bat'
+$bat = (Get-Content -Raw -LiteralPath $Launcher) -replace "`r?`n", "`r`n"
+[IO.File]::WriteAllText($batOut, $bat, [Text.UTF8Encoding]::new($false))
+Write-Host "Copiado:  $batOut" -ForegroundColor Green
 
 if ($Run) { & pwsh -NoProfile -File $OutFile }

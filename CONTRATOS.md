@@ -6,7 +6,7 @@
 
 ## Reglas globales
 - PowerShell 7, Windows 11, WinForms. Código `.ps1` de `src/` en ASCII.
-- Editar `src/`; `build.ps1` concatena en orden numérico a `dist/scrcpy_wifi.ps1`.
+- Editar `src/`; `build.ps1` concatena en orden numérico a `dist/scrcpy_wifi.ps1` y copia `launcher/scrcpy_wifi.bat` a `dist/` (CRLF).
 - Motor/datos no dependen de controles WinForms. GUI de layout no persiste ni lanza procesos.
 - Orquestación conecta GUI y motor. Eventos solo delegan; no contienen lógica de negocio.
 - No renombrar API pública ni claves persistentes sin migración y prueba de compatibilidad.

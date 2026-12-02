@@ -17,14 +17,9 @@ la **cámara** del celular y guardar **perfiles** de argumentos con nombre.
 - Un celular Android con la depuración USB activada. La cámara requiere Android 12+.
 
 ## Uso rápido
-1. Genera `scrcpy_wifi.ps1` ejecutando `build.bat` (queda en `dist/`; la [Release](../../releases/latest) publica el código fuente, no este archivo).
-2. Cópialo a la carpeta de scrcpy, junto a `adb.exe` y `scrcpy.exe`.
-3. En esa misma carpeta crea `scrcpy_wifi.bat` con este contenido (doble clic o acceso directo):
-   ```bat
-   @echo off
-   cd /d "%~dp0"
-   start "" pwsh.exe -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "%~dp0scrcpy_wifi.ps1"
-   ```
+1. Ejecuta `build.bat`: genera en `dist/` `scrcpy_wifi.ps1` y `scrcpy_wifi.bat` (la [Release](../../releases/latest) publica el código fuente, no estos archivos).
+2. Copia ambos a la carpeta de scrcpy, junto a `adb.exe` y `scrcpy.exe`.
+3. Abre `scrcpy_wifi.bat` (doble clic o acceso directo). Sale de `launcher/scrcpy_wifi.bat` y ejecuta el `.ps1` con `pwsh.exe -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden`.
    `-ExecutionPolicy Bypass` aplica solo a ese proceso; `-STA` lo necesita WinForms; `-WindowStyle Hidden` oculta la consola.
 4. Se crean junto al script `scrcpy_wifi.ini` y los logs; consérvalos al actualizar.
 
@@ -65,7 +60,7 @@ Si una política de empresa (GPO) está vigente, tiene prioridad. Ejecuta solo s
 ## Empezar (desarrollo)
 1. Lee **`GUIA-APRENDIZAJE.md`**: explica cómo trabajar con chats desechables usando tus dos casos reales.
 2. Ejecuta **`verificar.bat`** (build + pruebas + auditoría local). No necesita IA ni red.
-3. Copia `dist/scrcpy_wifi.ps1` a la carpeta de scrcpy (junto a `adb.exe` y `scrcpy.exe`).
+3. Copia `dist/scrcpy_wifi.ps1` y `dist/scrcpy_wifi.bat` a la carpeta de scrcpy (junto a `adb.exe` y `scrcpy.exe`).
 4. Ábrelo con `scrcpy_wifi.bat` (ver Uso rápido). Conserva tu `scrcpy_wifi.ini` y tus logs.
 5. Si tocaste GUI, cámara, perfiles o lanzamiento, pasa `PRUEBAS-SMOKE.md` en Windows con un celular.
 6. Si vas a hacer commits en tu clon, activa el hook una vez: `git config core.hooksPath .githooks` (mantiene `HANDOFF.md` al día).
@@ -80,7 +75,9 @@ Si una política de empresa (GPO) está vigente, tiene prioridad. Ejecuta solo s
 | `PLANTILLA-CHAT.md` | Prompt reutilizable y mapa tarea→módulo |
 | `docs/decisiones/` | Notas de decisiones de diseño (ADR); la primera explica por qué se lanza con `cmd.exe` |
 | `src/*.ps1` | 18 módulos editables; aquí se hacen los cambios |
-| `build.ps1` / `build.bat` | Valida sintaxis y genera `dist/scrcpy_wifi.ps1` |
+| `build.ps1` / `build.bat` | Valida sintaxis, genera `dist/scrcpy_wifi.ps1` y copia el launcher a `dist/` |
+| `launcher/scrcpy_wifi.bat` | Lanzador de doble clic (`pwsh.exe`); fuente del `.bat` que copia el build (se normaliza a CRLF) |
+| `tests/probar-build.ps1` | Prueba del build: el `.bat` llega a `dist/` con CRLF y `pwsh.exe`; sin launcher, el build falla |
 | `tests/pruebas.ps1` / `pruebas.bat` | 41 pruebas automáticas de lógica, datos y controladores (sin WinForms real) |
 | `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sintaxis, duplicados, contrato y build fresco |
 | `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local); su prueba |
