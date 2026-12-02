@@ -9,3 +9,4 @@ Una entrada por cambio aceptado. Fecha | módulos | qué | verificación.
 - 2026-11-18 | 50,31,tests | Perfiles con camera-size también excluyen max-size de la GUI. | Regresión añadida.
 - 2026-11-18 | tools,docs | Auditoría local, verificar.bat, guía de chats desechables y principios de blindaje. | Sin IA ni red para la puerta local.
 - 2026-12-01 | tools,tests | Hook post-commit (.githooks) que actualiza commit/tag en la línea 'Estado git' de HANDOFF.md local. | 4/4 casos en tests/probar-handoff.ps1.
+- 2026-12-02 | tools,tests,docs | Blindaje de docs: regla 'Docs afectadas' (AGENTS 5) y auditar.ps1 exige que todo archivo de tools/ y tests/ este en README. | tests/probar-auditar.ps1 (2 casos); documentado dividir.py.

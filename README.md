@@ -26,6 +26,8 @@ en módulos pequeños; después se añadieron las dos características con prueb
 | `tests/pruebas.ps1` / `pruebas.bat` | 41 pruebas automáticas de lógica, datos y controladores (sin WinForms real) |
 | `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sintaxis, duplicados, contrato y build fresco |
 | `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local); su prueba |
+| `tests/probar-auditar.ps1` | Prueba de la auditoría: falla si un archivo de `tools/` o `tests/` no está nombrado en este README |
+| `tools/dividir.py` | Ayuda para dividir un módulo que supera el límite de líneas |
 | `.githooks/post-commit` | Hook que llama a ese script tras cada commit (ver paso 6 de Empezar) |
 | `verificar.bat` | Puerta de calidad: build + tests (incluida la del hook) + auditoría |
 | `PRUEBAS-SMOKE.md` | Checklist manual en Windows/celular |

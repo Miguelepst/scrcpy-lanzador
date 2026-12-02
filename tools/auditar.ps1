@@ -23,6 +23,14 @@ foreach ($m in $modules) {
     }
 }
 if (@($contracts -split "`n").Count -gt 180) { $warnings += 'CONTRATOS.md supera 180 lineas: dividir en indice raiz + contratos por dominio' }
+$readme = Get-Content -Raw -LiteralPath (Join-Path $Root 'README.md')
+foreach ($d in 'tools','tests') {
+    $p = Join-Path $Root $d
+    if (-not (Test-Path -LiteralPath $p)) { continue }
+    foreach ($f in Get-ChildItem -LiteralPath $p -File) {
+        if ($readme -notmatch [regex]::Escape($f.Name)) { $errors += "$d/$($f.Name): no aparece en README.md (documentalo en el README)" }
+    }
+}
 $dist = Join-Path $Root 'dist/scrcpy_wifi.ps1'
 if (-not (Test-Path -LiteralPath $dist)) { $errors += 'Falta dist/scrcpy_wifi.ps1; ejecuta build.ps1' }
 else {

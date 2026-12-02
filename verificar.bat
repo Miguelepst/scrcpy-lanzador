@@ -6,6 +6,8 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File "%~dp0tests\pruebas.ps1"
 if errorlevel 1 goto :fail
 pwsh -NoProfile -ExecutionPolicy Bypass -File "%~dp0tests\probar-handoff.ps1"
 if errorlevel 1 goto :fail
+pwsh -NoProfile -ExecutionPolicy Bypass -File "%~dp0tests\probar-auditar.ps1"
+if errorlevel 1 goto :fail
 pwsh -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\auditar.ps1"
 if errorlevel 1 goto :fail
 echo.
