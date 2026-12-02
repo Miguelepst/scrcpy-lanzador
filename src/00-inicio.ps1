@@ -8,7 +8,7 @@
 # - Conecta por WiFi los celulares USB, desconecta los que ya no quieras.
 # - Muestra un reporte por celular y lanza scrcpy en uno o varios a la vez.
 # - Guarda logs en la carpeta "logs" (uno por lanzamiento de scrcpy + un registro de la herramienta).
-# Poner en la carpeta de scrcpy (donde estan adb.exe y scrcpy.exe) y abrir con scrcpy_wifi.bat
+# Copiar scrcpy_wifi.ps1 y scrcpy_wifi.bat (ambos salen de dist/) a la carpeta de scrcpy (donde estan adb.exe y scrcpy.exe) y abrir con scrcpy_wifi.bat
 # Nota: solo caracteres ASCII a proposito, para que funcione en cualquier equipo.
 
 Add-Type -AssemblyName System.Windows.Forms
