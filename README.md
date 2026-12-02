@@ -1,39 +1,32 @@
-# Scrcpy WiFi — proyecto modular
+# Scrcpy WiFi — lanzador gráfico para scrcpy
 
-Lanzador WinForms para PowerShell 7 / Windows 11: multi-dispositivo, WiFi, audio, logs,
-**cámara** y **CRUD de perfiles de argumentos**. La migración inicial convirtió 939 líneas
-en módulos pequeños; después se añadieron las dos características con pruebas de regresión.
+**EN:** A Windows GUI launcher (PowerShell 7 + WinForms) for [scrcpy](https://github.com/Genymobile/scrcpy).
+List several Android phones, connect them over WiFi, tune common options, use the phone camera as a
+source, and save named argument profiles. It is a hands-on learning project built with AI assistance
+(Claude); see the license and AI notice at the end. Quick start below (in Spanish).
 
-## Empezar
-1. Lee **`GUIA-APRENDIZAJE.md`**: explica cómo trabajar con chats desechables usando tus dos casos reales.
-2. Ejecuta **`verificar.bat`** (build + pruebas + auditoría local). No necesita IA ni red.
-3. Copia `dist/scrcpy_wifi.ps1` a la carpeta de scrcpy (junto a `adb.exe` y `scrcpy.exe`).
-4. Ábrelo con tu `scrcpy_wifi.bat`. Conserva tu `scrcpy_wifi.ini` y tus logs.
-5. Si tocaste GUI, cámara, perfiles o lanzamiento, pasa `PRUEBAS-SMOKE.md` en Windows con un celular.
-6. Si vas a hacer commits en tu clon, activa el hook una vez: `git config core.hooksPath .githooks` (mantiene `HANDOFF.md` al día).
+**ES:** Ventana para Windows 11 que facilita usar scrcpy sin escribir comandos: muestra tus celulares
+Android, los conecta por WiFi, ofrece las opciones más comunes (audio, bitrate, fps, logs), permite usar
+la **cámara** del celular y guardar **perfiles** de argumentos con nombre.
 
-## Archivos del sistema
-| Archivo | Rol |
-|---|---|
-| `GUIA-APRENDIZAJE.md` | Tutorial paso a paso: tickets, prompts, archivos adjuntos, aceptación y commits |
-| `ARQUITECTURA.md` | Blindaje, límites del diseño, datos versionados, Git y deuda técnica |
-| `AGENTS.md` | Reglas cortas para cualquier IA: orientación barata, compuerta de costo y modo mentor |
-| `CONTRATOS.md` | Mapa de API, controles, persistencia y reglas; contexto para la IA |
-| `PLANTILLA-CHAT.md` | Prompt reutilizable y mapa tarea→módulo |
-| `docs/decisiones/` | Notas de decisiones de diseño (ADR); la primera explica por qué se lanza con `cmd.exe` |
-| `src/*.ps1` | 18 módulos editables; aquí se hacen los cambios |
-| `build.ps1` / `build.bat` | Valida sintaxis y genera `dist/scrcpy_wifi.ps1` |
-| `tests/pruebas.ps1` / `pruebas.bat` | 41 pruebas automáticas de lógica, datos y controladores (sin WinForms real) |
-| `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sintaxis, duplicados, contrato y build fresco |
-| `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local); su prueba |
-| `tests/probar-auditar.ps1` | Prueba de la auditoría: falla si un archivo de `tools/` o `tests/` no está nombrado en este README |
-| `tools/dividir.py` | Ayuda para dividir un módulo que supera el límite de líneas |
-| `.githooks/post-commit` | Hook que llama a ese script tras cada commit (ver paso 6 de Empezar) |
-| `verificar.bat` | Puerta de calidad: build + tests (incluida la del hook) + auditoría |
-| `PRUEBAS-SMOKE.md` | Checklist manual en Windows/celular |
-| `CHANGELOG.md` | Historial de cambios aceptados |
-| `original/` | Original de 939 líneas como referencia histórica |
-| `.gitignore` | Excluye artefactos, logs y datos personales del repositorio |
+![Ventana principal de Scrcpy WiFi: lista de dispositivos, reporte de conexión y comando resultante](docs/ima/gui.png)
+
+## Requisitos
+- Windows 11 y [PowerShell 7](https://aka.ms/powershell) (`pwsh`).
+- [scrcpy](https://github.com/Genymobile/scrcpy) (trae `scrcpy.exe` y `adb.exe`); este proyecto no los incluye.
+- Un celular Android con la depuración USB activada. La cámara requiere Android 12+.
+
+## Uso rápido
+1. Genera `scrcpy_wifi.ps1` ejecutando `build.bat` (queda en `dist/`; la [Release](../../releases/latest) publica el código fuente, no este archivo).
+2. Cópialo a la carpeta de scrcpy, junto a `adb.exe` y `scrcpy.exe`.
+3. En esa misma carpeta crea `scrcpy_wifi.bat` con este contenido (doble clic o acceso directo):
+   ```bat
+   @echo off
+   cd /d "%~dp0"
+   start "" pwsh.exe -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "%~dp0scrcpy_wifi.ps1"
+   ```
+   `-ExecutionPolicy Bypass` aplica solo a ese proceso; `-STA` lo necesita WinForms; `-WindowStyle Hidden` oculta la consola.
+4. Se crean junto al script `scrcpy_wifi.ini` y los logs; consérvalos al actualizar.
 
 ## Características nuevas
 ### Cámara
@@ -65,8 +58,43 @@ usa los `.bat` o consulta a tu administrador. No desactives la política globalm
 Para diagnosticar: `Get-ExecutionPolicy -List`. La política de pwsh 7 es independiente de Windows PowerShell 5.1.
 Si una política de empresa (GPO) está vigente, tiene prioridad. Ejecuta solo scripts que conozcas.
 
+---
+
+# Para contribuir / Development
+
+## Empezar (desarrollo)
+1. Lee **`GUIA-APRENDIZAJE.md`**: explica cómo trabajar con chats desechables usando tus dos casos reales.
+2. Ejecuta **`verificar.bat`** (build + pruebas + auditoría local). No necesita IA ni red.
+3. Copia `dist/scrcpy_wifi.ps1` a la carpeta de scrcpy (junto a `adb.exe` y `scrcpy.exe`).
+4. Ábrelo con `scrcpy_wifi.bat` (ver Uso rápido). Conserva tu `scrcpy_wifi.ini` y tus logs.
+5. Si tocaste GUI, cámara, perfiles o lanzamiento, pasa `PRUEBAS-SMOKE.md` en Windows con un celular.
+6. Si vas a hacer commits en tu clon, activa el hook una vez: `git config core.hooksPath .githooks` (mantiene `HANDOFF.md` al día).
+
+## Archivos del sistema
+| Archivo | Rol |
+|---|---|
+| `GUIA-APRENDIZAJE.md` | Tutorial paso a paso: tickets, prompts, archivos adjuntos, aceptación y commits |
+| `ARQUITECTURA.md` | Blindaje, límites del diseño, datos versionados, Git y deuda técnica |
+| `AGENTS.md` | Reglas cortas para cualquier IA: orientación barata, compuerta de costo y modo mentor |
+| `CONTRATOS.md` | Mapa de API, controles, persistencia y reglas; contexto para la IA |
+| `PLANTILLA-CHAT.md` | Prompt reutilizable y mapa tarea→módulo |
+| `docs/decisiones/` | Notas de decisiones de diseño (ADR); la primera explica por qué se lanza con `cmd.exe` |
+| `src/*.ps1` | 18 módulos editables; aquí se hacen los cambios |
+| `build.ps1` / `build.bat` | Valida sintaxis y genera `dist/scrcpy_wifi.ps1` |
+| `tests/pruebas.ps1` / `pruebas.bat` | 41 pruebas automáticas de lógica, datos y controladores (sin WinForms real) |
+| `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sintaxis, duplicados, contrato y build fresco |
+| `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local); su prueba |
+| `tests/probar-auditar.ps1` | Prueba de la auditoría: falla si un archivo de `tools/` o `tests/` no está nombrado en este README |
+| `tools/dividir.py` | Ayuda para dividir un módulo que supera el límite de líneas |
+| `.githooks/post-commit` | Hook que llama a ese script tras cada commit (ver paso 6 de Empezar) |
+| `verificar.bat` | Puerta de calidad: build + tests (incluida la del hook) + auditoría |
+| `PRUEBAS-SMOKE.md` | Checklist manual en Windows/celular |
+| `CHANGELOG.md` | Historial de cambios aceptados |
+| `original/` | Original de 939 líneas como referencia histórica |
+| `.gitignore` | Excluye artefactos, logs y datos personales del repositorio |
+
 ## Verificación y límites honestos
-- En este entorno Linux se verificó con PowerShell 7.4.6: build, 41/41 pruebas y auditoría.
+- Build, 41/41 pruebas y auditoría se verificaron con PowerShell 7.4.6 en Linux; la GUI solo corre en Windows.
 - **No se pudo ejecutar WinForms ni un celular real aquí.** La GUI y el lanzamiento deben pasar smoke en Windows.
 - Las pruebas de identidad byte a byte de la migración inicial ya no son una puerta permanente:
   ahora se protege comportamiento, API y compatibilidad de datos mientras el código evoluciona.
