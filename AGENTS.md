@@ -55,4 +55,6 @@ auditar.ps1 exige que todo archivo de tools/ y tests/ este nombrado en README.md
   Es una estimacion (no se ve el contador exacto): avisar con una linea, sin esperar a que sea caro.
 - Chat largo o por cambiar de tarea: sugerir cerrarlo y dejar HANDOFF.md (local, ignorado por git,
   maximo 30 lineas, se sobrescribe: tarea actual, siguiente paso, decisiones abiertas).
+- Al cerrar una tarea: actualizar HANDOFF.md y entregar un mensaje de arranque para el chat nuevo, listo
+  para pegar (tarea, contexto a leer, fuera de alcance, criterios, 'estimar costo y esperar OK'). Corto, sin copiar archivos.
 - Respuestas cortas; resumen final: archivos tocados, como probar, riesgos (max 5 lineas).
