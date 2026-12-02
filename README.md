@@ -57,6 +57,16 @@ Si una política de empresa (GPO) está vigente, tiene prioridad. Ejecuta solo s
 
 # Para contribuir / Development
 
+## Revisar logs (resumen barato)
+Cada lanzamiento crea un log en la carpeta `logs/` que está junto a `scrcpy_wifi.ps1` (el botón de logs del lanzador la abre).
+Para ver una línea por sesión en vez de leer los logs completos (útil también para una IA, gasta muchos menos tokens):
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<carpeta-de-logs>" -Desde 17:56
+```
+- `-Carpeta`: la carpeta `logs/` anterior (si omites el parámetro usa la `logs/` del repo). `-Desde HH:mm`: solo eventos desde esa hora. `-Max N`: últimas N líneas (30 por defecto).
+- Salida: `18:24:11 cerrado  <celular> | codigo=0 | -`. Código distinto de 0: al final va el primer `ERROR` del log de esa sesión.
+- Si avisa «Pendientes sin unir», quedó un `.out`/`.err` de una sesión abierta o de un lanzador cerrado antes que scrcpy.
+
 ## Empezar (desarrollo)
 1. Lee **`GUIA-APRENDIZAJE.md`**: explica cómo trabajar con chats desechables usando tus dos casos reales.
 2. Ejecuta **`verificar.bat`** (build + pruebas + auditoría local). No necesita IA ni red.
@@ -88,6 +98,7 @@ Si una política de empresa (GPO) está vigente, tiene prioridad. Ejecuta solo s
 | `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sintaxis, duplicados, contrato y build fresco |
 | `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local); su prueba |
 | `tests/probar-auditar.ps1` | Prueba de la auditoría: falla si un archivo de `tools/` o `tests/` no está nombrado en este README |
+| `tools/resumen-logs.ps1` / `tests/probar-resumen-logs.ps1` | Resume los logs en una línea por sesión (ver «Revisar logs»); su prueba corre en `verificar.bat` |
 | `tools/dividir.py` | Ayuda para dividir un módulo que supera el límite de líneas |
 | `.githooks/post-commit` | Hook que llama a ese script tras cada commit (ver paso 6 de Empezar) |
 | `verificar.bat` | Puerta de calidad: build + tests (incluida la del hook) + auditoría |
