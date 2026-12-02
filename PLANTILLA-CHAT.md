@@ -20,7 +20,7 @@ Si la IA pide más contexto, que indique la función o contrato concreto que fal
 | Perfiles: controlador/eventos | `67-perfiles-ui.ps1` + 70 + 90 |
 | Reporte de conexión | `25-reporte.ps1` |
 | Dispositivos/WiFi | `20-adb.ps1` |
-| Lanzamiento/logs | `65-sesiones.ps1` |
+| Lanzamiento/logs | `65-sesiones.ps1` + `tests/pruebas-lanzamiento.ps1` |
 | Lista/selección | `60-lista-ui.ps1` o `55-ui-estado.ps1`, según el síntoma |
 
 ## Versión A: IA sin acceso a carpetas (copiar y rellenar)

@@ -29,9 +29,9 @@ Eso exige disciplina continua, pruebas y revisiones; no ocurre solo por tener m�
 - **Deuda técnica visible:** anótala en CHANGELOG o en un ticket; no la escondas en un chat largo.
 - **Pruebas manuales de GUI:** Linux/Pwsh puede probar lógica, pero no demuestra que WinForms se vea bien en Windows.
 - **Límites de seguridad:** un CRUD de argumentos no es un sandbox. Esta versión rechaza ejecutables y operadores
-  de shell en perfiles, pero el campo libre `Argumentos extra` y el lanzamiento actual vía `cmd.exe` siguen siendo
-  una superficie de riesgo si pegas texto no confiable. No importes perfiles de terceros sin revisar.
-  Migrar el lanzamiento a `ProcessStartInfo.ArgumentList` es una tarea futura separada, con sus propias pruebas.
+  de shell en perfiles, pero el campo libre `Argumentos extra` sigue siendo
+  una superficie de riesgo si pegas texto no confiable (ya no pasa por `cmd.exe`: scrcpy se lanza directo, ADR 0002,
+  pero scrcpy recibe esos argumentos tal cual). No importes perfiles de terceros sin revisar.
 - **Agnosticismo de IA:** se logra con texto plano, contratos, pruebas y comandos estándar; no con una memoria
   privada de un proveedor. Cualquier motor debe poder trabajar con contrato + módulo + prueba.
 

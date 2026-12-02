@@ -1,6 +1,6 @@
 # 0001 - Lanzar scrcpy mediante cmd.exe
 
-Estado: vigente (revisable). / Status: current (revisable).
+Estado: reemplazada por [0002](0002-lanzar-scrcpy-directo.md). / Status: superseded by 0002.
 
 ## Contexto
 `src/65-sesiones.ps1` lanza cada scrcpy con `Start-Process -FilePath 'cmd.exe'` y un

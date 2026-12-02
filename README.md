@@ -73,16 +73,17 @@ Si una política de empresa (GPO) está vigente, tiene prioridad. Ejecuta solo s
 | `AGENTS.md` | Reglas cortas para cualquier IA: orientación barata, compuerta de costo y modo mentor |
 | `CONTRATOS.md` | Mapa de API, controles, persistencia y reglas; contexto para la IA |
 | `PLANTILLA-CHAT.md` | Prompt reutilizable y mapa tarea→módulo |
-| `docs/decisiones/` | Notas de decisiones de diseño (ADR); la primera explica por qué se lanza con `cmd.exe` |
+| `docs/decisiones/` | Notas de decisiones de diseño (ADR); la 0002 explica por qué scrcpy se lanza directo, sin `cmd.exe` (la 0001 queda como historia) |
 | `src/*.ps1` | 18 módulos editables; aquí se hacen los cambios |
 | `build.ps1` / `build.bat` | Valida sintaxis, genera `dist/scrcpy_wifi.ps1` y copia el launcher a `dist/` |
 | `launcher/scrcpy_wifi.bat` | Lanzador de doble clic (`pwsh.exe`); fuente del `.bat` que copia el build (se normaliza a CRLF) |
 | `tests/probar-build.ps1` | Prueba del build: el `.bat` llega a `dist/` con CRLF y `pwsh.exe`; sin launcher, el build falla |
-| `tests/pruebas.ps1` / `pruebas.bat` | 41 pruebas automáticas de lógica, datos y controladores (sin WinForms real); orquesta las partes de abajo y suma un solo resultado |
+| `tests/pruebas.ps1` / `pruebas.bat` | 51 pruebas automáticas de lógica, datos y controladores (sin WinForms real); orquesta las partes de abajo y suma un solo resultado |
 | `tests/lib-pruebas.ps1` | Base común de las pruebas: `Check`, entorno simulado, mocks de adb y controles falsos |
 | `tests/pruebas-adb.ps1` | Pruebas de utilidades, adb, conexión WiFi y reporte (9) |
 | `tests/pruebas-args.ps1` | Pruebas de argumentos scrcpy, INI y cámara (13) |
 | `tests/pruebas-perfiles.ps1` | Pruebas de perfiles: almacenamiento, validación y controlador (14) |
+| `tests/pruebas-lanzamiento.ps1` | Lanzamiento directo de scrcpy sin `cmd.exe`, dos celulares a la vez y unión de logs y pausa entre celulares (10) |
 | `tests/pruebas-equivalencia.ps1` | Conservación de API y datos frente a `original/` (5; se omiten si falta `original/` o `dist/`) |
 | `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sintaxis, duplicados, contrato y build fresco |
 | `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local); su prueba |
@@ -96,12 +97,12 @@ Si una política de empresa (GPO) está vigente, tiene prioridad. Ejecuta solo s
 | `.gitignore` | Excluye artefactos, logs y datos personales del repositorio |
 
 ## Verificación y límites honestos
-- Build, 41/41 pruebas y auditoría se verificaron con PowerShell 7.4.6 en Linux; la GUI solo corre en Windows.
+- `verificar.bat` (build, 51/51 pruebas y auditoría) pasa en Windows con PowerShell 7; la GUI solo corre en Windows.
 - **No se pudo ejecutar WinForms ni un celular real aquí.** La GUI y el lanzamiento deben pasar smoke en Windows.
 - Las pruebas de identidad byte a byte de la migración inicial ya no son una puerta permanente:
   ahora se protege comportamiento, API y compatibilidad de datos mientras el código evoluciona.
-- El lanzamiento actual sigue usando `cmd.exe`; el CRUD valida argumentos, pero no es un sandbox.
-  Migrar a `ProcessStartInfo.ArgumentList` es una tarea futura separada (ver `ARQUITECTURA.md`).
+- scrcpy se lanza con `Start-Process` directo (sin `cmd.exe`); el CRUD valida argumentos, pero no es un sandbox:
+  `Argumentos extra` se pasa tal cual a scrcpy (ver `docs/decisiones/0002`).
 - No se prometen tokens fijos ni software “eterno”: se acota el contexto por tarea y se exige una puerta local.
 
 ## Licencia y asistencia de IA / License and AI assistance

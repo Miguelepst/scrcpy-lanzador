@@ -58,7 +58,11 @@ incluso si `--camera-size` viene en Argumentos extra. INI antiguo sin claves cá
 ### 60-lista-ui.ps1
 `Fill-Lista`, `Refresh-Lista`. Guards de ocupación y anti-parpadeo.
 ### 65-sesiones.ps1
-`Start-ScrcpySel`, `Check-Procs`. Lanza y vigila; título y serial los aporta el lanzador.
+`Get-LanzamientoScrcpy $d $argsStr $logFile $exe $dir` → `{Params, Comando}` (pura; `Params` es el splat de `Start-Process`).
+`Get-PausaLanzamiento $i $n` → ms (3000 entre celulares; 0 con uno solo o tras el ultimo; evita la carrera al abrir el tunel de adb).
+`Join-LogsTemp $log` → `$true` si unio todo (un temporal en uso devuelve `$false`; `Check-Procs` reintenta hasta 5 ticks), `Start-ScrcpySel`, `Check-Procs`. Lanza y vigila; título y serial los aporta el lanzador.
+Lanza `$ScrcpyExe` directo (sin `cmd.exe`, sin `|| pause`, sin `>>`). Con log: oculto y salida a `<log>.out/.err`,
+que `Check-Procs` une al `.log` al cerrar el proceso (un log por celular). Sin log: consola visible; si falla, aviso de activar el log.
 ### 67-perfiles-ui.ps1 [orquestación]
 `Initialize-PerfilesUI`, `Select-PerfilUI`, `New-PerfilUI`, `Save-PerfilUI`,
 `Remove-PerfilUI -Confirmed`, `Use-PerfilUI`; helper `Get-PerfilUISeleccionado`.

@@ -37,3 +37,11 @@ Las pruebas 1–2 no necesitan celular; las demás sí (USB, con depuración USB
 25. [ ] Nombre duplicado, perfil vacío, comillas sin cerrar y `scrcpy.exe ...` se rechazan con mensaje claro.
 26. [ ] Con un JSON corrupto de prueba (copia previa), la app informa y no lo sobrescribe. Restaura después tu copia.
 27. [ ] El lanzador sigue aportando `-s` y `--window-title`; el perfil no debe incluirlos.
+
+## Lanzamiento directo, sin cmd.exe (ADR 0002)
+28. [ ] Con "Guardar log": la consola no se ve; al cerrar scrcpy, el `.log` tiene cabecera (celular, ID, comando) y la salida de scrcpy, y no quedan `.out`/`.err` en `logs/`.
+29. [ ] Sin "Guardar log": se ve la consola de scrcpy y se cierra sola al cerrar la ventana de video.
+30. [ ] Fallo sin log (p. ej. `--flag-inexistente` en Argumentos extra): el reporte muestra el código de error y "Activa el log para ver el detalle".
+31. [ ] Dos celulares a la vez con log (repetir 3 veces; sale "Lanzando 1 de 2" y la GUI responde durante la pausa de 3 s): dos `.log` distintos, cada uno con su celular; cerrar uno no afecta al otro y el reporte nombra a cada uno.
+32. [ ] Mientras scrcpy corre con log, la salida está en `<log>.out`/`.err` (el `.log` solo tiene la cabecera): es lo esperado.
+33. [ ] `--flag-inexistente & echo hola` en Argumentos extra: scrcpy da error de argumento y no se ejecuta nada más.
