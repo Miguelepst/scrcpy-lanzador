@@ -10,6 +10,7 @@ en módulos pequeños; después se añadieron las dos características con prueb
 3. Copia `dist/scrcpy_wifi.ps1` a la carpeta de scrcpy (junto a `adb.exe` y `scrcpy.exe`).
 4. Ábrelo con tu `scrcpy_wifi.bat`. Conserva tu `scrcpy_wifi.ini` y tus logs.
 5. Si tocaste GUI, cámara, perfiles o lanzamiento, pasa `PRUEBAS-SMOKE.md` en Windows con un celular.
+6. Si vas a hacer commits en tu clon, activa el hook una vez: `git config core.hooksPath .githooks` (mantiene `HANDOFF.md` al día).
 
 ## Archivos del sistema
 | Archivo | Rol |
@@ -24,7 +25,9 @@ en módulos pequeños; después se añadieron las dos características con prueb
 | `build.ps1` / `build.bat` | Valida sintaxis y genera `dist/scrcpy_wifi.ps1` |
 | `tests/pruebas.ps1` / `pruebas.bat` | 41 pruebas automáticas de lógica, datos y controladores (sin WinForms real) |
 | `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sintaxis, duplicados, contrato y build fresco |
-| `verificar.bat` | Puerta de calidad: build + tests + auditoría |
+| `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local); su prueba |
+| `.githooks/post-commit` | Hook que llama a ese script tras cada commit (ver paso 6 de Empezar) |
+| `verificar.bat` | Puerta de calidad: build + tests (incluida la del hook) + auditoría |
 | `PRUEBAS-SMOKE.md` | Checklist manual en Windows/celular |
 | `CHANGELOG.md` | Historial de cambios aceptados |
 | `original/` | Original de 939 líneas como referencia histórica |

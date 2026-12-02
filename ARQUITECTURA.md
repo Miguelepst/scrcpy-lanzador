@@ -45,7 +45,7 @@ Los tests siguen siendo la comprobación ejecutable de que el contrato no miente
 ## Git mínimo (una vez)
 ```powershell
 git init
-git add .gitignore src tests tools build.ps1 build.bat pruebas.bat verificar.bat *.md original
+git add .gitignore .githooks src tests tools build.ps1 build.bat pruebas.bat verificar.bat *.md original
 git commit -m "base: lanzador modular verificado"
 ```
 Después de cada tarea aceptada:
