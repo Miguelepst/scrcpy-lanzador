@@ -68,3 +68,12 @@ Si una política de empresa (GPO) está vigente, tiene prioridad. Ejecuta solo s
 - El lanzamiento actual sigue usando `cmd.exe`; el CRUD valida argumentos, pero no es un sandbox.
   Migrar a `ProcessStartInfo.ArgumentList` es una tarea futura separada (ver `ARQUITECTURA.md`).
 - No se prometen tokens fijos ni software “eterno”: se acota el contexto por tarea y se exige una puerta local.
+
+## Licencia y asistencia de IA / License and AI assistance
+**ES:** Licencia MIT (ver `LICENSE`). Este proyecto se desarrolló con asistencia de IA (Claude, de Anthropic):
+la IA propuso y redactó código y documentación; el autor definió los requisitos, revisó los cambios,
+ejecuta las pruebas y hace cada commit. Scrcpy es un proyecto independiente (Genymobile); este lanzador no está afiliado a él.
+
+**EN:** MIT licensed (see `LICENSE`). This project was built with AI assistance (Claude, by Anthropic):
+the AI proposed and drafted code and documentation; the author set the requirements, reviewed the changes,
+runs the tests and makes every commit. Scrcpy is an independent project (Genymobile); this launcher is not affiliated with it.
