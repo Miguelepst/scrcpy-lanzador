@@ -76,6 +76,7 @@ JSON `scrcpy_wifi_perfiles.json` v1: `{SchemaVersion:1, Perfiles:[{Id,Nombre,Des
 Id estable (GUID); Nombre único sin distinguir mayúsculas; editar conserva Id. No borrar el JSON al actualizar código.
 
 ## Límites y evolución
+Pruebas: mismo tope de 300 líneas por archivo; `tests/pruebas.ps1` orquesta las partes `tests/pruebas-*.ps1`.
 Módulo >250 líneas: avisar; >300: dividir antes de integrar. Contrato >180 líneas: índice raíz + contratos por dominio.
 Nuevas características grandes: primero contrato y prueba; después módulos. No meter CRUD en 50 ni cámara en 20.
 Pruebas de identidad byte a byte sirvieron para la migración inicial; ahora protegen comportamiento, API y datos.

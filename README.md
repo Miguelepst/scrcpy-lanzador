@@ -78,7 +78,12 @@ Si una política de empresa (GPO) está vigente, tiene prioridad. Ejecuta solo s
 | `build.ps1` / `build.bat` | Valida sintaxis, genera `dist/scrcpy_wifi.ps1` y copia el launcher a `dist/` |
 | `launcher/scrcpy_wifi.bat` | Lanzador de doble clic (`pwsh.exe`); fuente del `.bat` que copia el build (se normaliza a CRLF) |
 | `tests/probar-build.ps1` | Prueba del build: el `.bat` llega a `dist/` con CRLF y `pwsh.exe`; sin launcher, el build falla |
-| `tests/pruebas.ps1` / `pruebas.bat` | 41 pruebas automáticas de lógica, datos y controladores (sin WinForms real) |
+| `tests/pruebas.ps1` / `pruebas.bat` | 41 pruebas automáticas de lógica, datos y controladores (sin WinForms real); orquesta las partes de abajo y suma un solo resultado |
+| `tests/lib-pruebas.ps1` | Base común de las pruebas: `Check`, entorno simulado, mocks de adb y controles falsos |
+| `tests/pruebas-adb.ps1` | Pruebas de utilidades, adb, conexión WiFi y reporte (9) |
+| `tests/pruebas-args.ps1` | Pruebas de argumentos scrcpy, INI y cámara (13) |
+| `tests/pruebas-perfiles.ps1` | Pruebas de perfiles: almacenamiento, validación y controlador (14) |
+| `tests/pruebas-equivalencia.ps1` | Conservación de API y datos frente a `original/` (5; se omiten si falta `original/` o `dist/`) |
 | `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sintaxis, duplicados, contrato y build fresco |
 | `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local); su prueba |
 | `tests/probar-auditar.ps1` | Prueba de la auditoría: falla si un archivo de `tools/` o `tests/` no está nombrado en este README |

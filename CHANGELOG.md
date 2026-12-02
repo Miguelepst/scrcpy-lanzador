@@ -12,5 +12,6 @@ Una entrada por cambio aceptado. Fecha | módulos | qué | verificación.
 - 2026-12-02 | tools,tests,docs | Blindaje de docs: regla 'Docs afectadas' (AGENTS 5) y auditar.ps1 exige que todo archivo de tools/ y tests/ este en README. | tests/probar-auditar.ps1 (2 casos); documentado dividir.py.
 - 2026-12-02 | docs | README como portada: resumen EN/ES, captura, requisitos y uso rápido con scrcpy_wifi.bat (pwsh); desarrollo movido al final. | Sin código tocado; falta verificar.bat en Windows.
 - 2026-12-02 | build,launcher,tests,docs | build.ps1 copia launcher/scrcpy_wifi.bat a dist/ (CRLF, falla si falta); README sin el .bat pegado a mano. | tests/probar-build.ps1 (2 casos: normal y sin launcher); smoke 3, 4 y 8 OK; falta verificar.bat en Windows.
+- 2026-12-02 | tests,docs | tests/pruebas.ps1 (360 líneas) dividido por dominio: lib-pruebas + pruebas-adb/args/perfiles/equivalencia; pruebas.ps1 queda como orquestador. Sin cambios de comportamiento ni de src/. | 41 pruebas antes y después (recuento y contenido idénticos); falta verificar.bat en Windows.
 - 2026-12-02 | docs | AGENTS 5: el cierre de tarea exige HANDOFF.md actualizado y mensaje de arranque del chat nuevo. | Sin código tocado.
 - 2026-12-02 | 00 | Comentario de cabecera: el .ps1 y el .bat salen de dist/. Solo comentario. | verificar.bat (build regenera dist/).

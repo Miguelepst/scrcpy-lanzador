@@ -14,8 +14,8 @@ Si la IA pide más contexto, que indique la función o contrato concreto que fal
 |---|---|
 | Opción booleana nueva | `30-datos-opciones.ps1`; solo si >16 opciones, también 45 |
 | Cámara: layout | `46-gui-camara.ps1` + 40 (o ejemplo GUI si 46 aún no existe) |
-| Cámara: argumentos/INI | `50-ajustes.ps1` + 70 + pruebas de argumentos |
-| Perfiles: almacenamiento | `31-perfiles.ps1` + pruebas de perfiles |
+| Cámara: argumentos/INI | `50-ajustes.ps1` + 70 + `tests/pruebas-args.ps1` |
+| Perfiles: almacenamiento | `31-perfiles.ps1` + `tests/pruebas-perfiles.ps1` |
 | Perfiles: layout | `47-gui-perfiles.ps1` + 40 |
 | Perfiles: controlador/eventos | `67-perfiles-ui.ps1` + 70 + 90 |
 | Reporte de conexión | `25-reporte.ps1` |
