@@ -33,7 +33,8 @@ Ante la duda, la opcion mas pequena y reversible gana.
 ## 5. Definicion de terminado
 Contrato actualizado -> codigo en src/ (ASCII) -> prueba del caso normal y del error ->
 verificar.bat en verde -> smoke manual si toca GUI/camara/perfiles/lanzamiento ->
-CHANGELOG.md -> docs afectadas -> commit (Conventional Commits: feat/fix/docs/test/refactor).
+CHANGELOG.md -> docs afectadas -> commit (Conventional Commits: feat/fix/docs/test/refactor) ->
+cierre: HANDOFF.md actualizado y mensaje de arranque del chat nuevo entregado (ver 6).
 Docs afectadas: grep de cada nombre tocado (archivo, funcion, clave, comando) en README.md,
 ARQUITECTURA.md y PLANTILLA-CHAT.md; actualizar lo que quede desfasado o declarar 'sin cambios'.
 auditar.ps1 exige que todo archivo de tools/ y tests/ este nombrado en README.md.
