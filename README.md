@@ -114,7 +114,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `tests/probar-auditar.ps1` | Prueba de la auditoría: falla si un archivo de `tools/` o `tests/` no está nombrado en este README |
 | `tools/resumen-logs.ps1` / `tests/probar-resumen-logs.ps1` | Resume los logs en una línea por sesión (ver «Revisar logs»); su prueba corre en `verificar.bat` |
 | `tools/dividir.py` | Ayuda para dividir un módulo que supera el límite de líneas |
-| `.githooks/post-commit` | Hook que llama a ese script tras cada commit (ver paso 6 de Empezar) |
+| `.githooks/post-commit`, `post-merge`, `post-rewrite` | Hooks que llaman a ese script tras cada commit, merge/pull y rebase/amend (ver paso 6 de Empezar) |
 | `verificar.bat` | Puerta de calidad: build + tests (incluida la del hook) + auditoría |
 | `PRUEBAS-SMOKE.md` | Checklist manual en Windows/celular |
 | `CHANGELOG.md` | Historial de cambios aceptados |
