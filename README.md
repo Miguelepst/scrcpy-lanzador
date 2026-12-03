@@ -2,12 +2,12 @@
 
 **EN:** A Windows GUI launcher (PowerShell 7 + WinForms) for [scrcpy](https://github.com/Genymobile/scrcpy).
 List several Android phones, connect them over WiFi, tune common options, use the phone camera as a
-source, and save named argument profiles. It is a hands-on learning project built with AI assistance
+source, browse and copy files between the PC and the phone, and save named argument profiles. It is a hands-on learning project built with AI assistance
 (Claude); see the license and AI notice at the end. Quick start below (in Spanish).
 
 **ES:** Ventana para Windows 11 que facilita usar scrcpy sin escribir comandos: muestra tus celulares
 Android, los conecta por WiFi, ofrece las opciones más comunes (audio, bitrate, fps, logs), permite usar
-la **cámara** del celular y guardar **perfiles** de argumentos con nombre.
+la **cámara** del celular, copiar **archivos** entre el PC y el celular, y guardar **perfiles** de argumentos con nombre.
 
 ![Ventana principal de Scrcpy WiFi: lista de dispositivos, reporte de conexión y comando resultante](docs/ima/gui.png)
 
@@ -35,6 +35,16 @@ Pestaña **Perfiles**: crear, editar, eliminar y usar combinaciones de argumento
 Se guardan en `scrcpy_wifi_perfiles.json` (esquema v1, respaldo `.bak`). **Usar** reemplaza
 `Argumentos extra` y actualiza la vista previa; no lanza scrcpy automáticamente. Guarda solo argumentos:
 no incluyas `scrcpy.exe`, `-s` ni `--window-title`. No importes perfiles de terceros sin revisar.
+
+### Archivos (FTP)
+**EN:** The **Archivos (FTP)** tab shows two panels, PC and phone, to browse and copy files between them. Despite the name it does not use the FTP protocol: it runs `adb push/pull` over the existing USB or WiFi connection. Select a ready phone in the first tab, then open the tab.
+
+Pestaña **Archivos (FTP)**: dos paneles, **PC** a la izquierda y **Celular** a la derecha. A pesar del nombre no usa el protocolo FTP: ejecuta `adb push/pull` por la conexión USB o WiFi que ya tienes. Primero selecciona un celular listo en la primera pestaña y luego abre esta.
+- **Navegar:** doble clic o Enter entran a una carpeta; **Subir** o Retroceso suben un nivel; también puedes escribir una ruta y pulsar Enter. **Home** va al inicio del panel (PC: tu carpeta de usuario; celular: `/sdcard`).
+- **Copiar:** arrastra de un panel al otro, o usa Ctrl+C y Ctrl+V. Si sueltas sobre una carpeta, copia dentro de ella; desde el Explorador de Windows puedes soltar archivos en el panel Celular. Si el nombre ya existe, una ventana te deja elegir Sobrescribir, Omitir, Ambos o Cancelar (y aplicarlo a todos). Una ventana de progreso muestra cuántos elementos van; adb no informa porcentaje, así que la barra avanza por elemento. Solo copia: no mueve ni borra el origen.
+- **Nueva carpeta** y **F2** (renombrar): validan el nombre y nunca pisan uno existente.
+- **Supr (borrar):** pide confirmación (por defecto "No"). En el PC va a la Papelera (en unidades sin Papelera, como un USB, es permanente y el aviso lo dice). **En el celular borra con `rm -rf` y no se puede deshacer.** Las raíces (`/sdcard`, `Android/data`, `C:\Windows`, tu carpeta de usuario) están protegidas.
+- Límite de Android: desde Android 11 no se pueden listar `Android/data` ni `Android/obb`.
 
 ## Solución de problemas: SecurityError / "is not digitally signed"
 Causa habitual: política de ejecución (`RemoteSigned`/`AllSigned`) y/o marca de Internet del zip.
