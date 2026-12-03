@@ -21,6 +21,7 @@ Si la IA pide más contexto, que indique la función o contrato concreto que fal
 | Reporte de conexión | `25-reporte.ps1` |
 | Dispositivos/WiFi | `20-adb.ps1` |
 | Lanzamiento/logs | `65-sesiones.ps1` + `tests/pruebas-lanzamiento.ps1` |
+| Pestaña FTP (layout y navegación) | `48-gui-ftp.ps1` + `49-ftp-ui.ps1` + `35`/`55` (solo lectura) + `tests/pruebas-ftp.ps1` |
 | Transferencia de archivos (motor) | `32-transfer-listado.ps1` + `33-transfer-copia.ps1` + `tests/pruebas-transferencia.ps1` |
 | Lista/selección | `60-lista-ui.ps1` o `55-ui-estado.ps1`, según el síntoma |
 

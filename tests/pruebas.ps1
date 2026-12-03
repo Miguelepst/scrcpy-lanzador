@@ -3,13 +3,13 @@
 # Ejecutar:  pwsh -NoProfile -File tests/pruebas.ps1   (o doble clic en pruebas.bat)
 # Si Windows lo bloquea ("is not digitally signed"): ver README.md, Solucion de problemas.
 # Orquesta las partes por dominio y suma un unico resultado:
-#   lib-pruebas.ps1 (base), pruebas-adb, pruebas-args, pruebas-perfiles, pruebas-equivalencia, pruebas-lanzamiento, pruebas-transferencia.
+#   lib-pruebas.ps1 (base), pruebas-adb, pruebas-args, pruebas-perfiles, pruebas-equivalencia, pruebas-lanzamiento, pruebas-transferencia, pruebas-ftp.
 param([string]$Root = (Split-Path -Parent $PSScriptRoot))
 $ErrorActionPreference = 'Stop'
 $script:Total = 0
 $script:Fallos = 0
 
-foreach ($parte in 'lib-pruebas','pruebas-adb','pruebas-args','pruebas-perfiles','pruebas-equivalencia','pruebas-lanzamiento','pruebas-transferencia') {
+foreach ($parte in 'lib-pruebas','pruebas-adb','pruebas-args','pruebas-perfiles','pruebas-equivalencia','pruebas-lanzamiento','pruebas-transferencia','pruebas-ftp') {
     . (Join-Path $PSScriptRoot ($parte + '.ps1'))
 }
 

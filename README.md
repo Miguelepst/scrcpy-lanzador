@@ -95,6 +95,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `tests/pruebas-perfiles.ps1` | Pruebas de perfiles: almacenamiento, validación y controlador (14) |
 | `tests/pruebas-lanzamiento.ps1` | Lanzamiento directo de scrcpy sin `cmd.exe`, dos celulares a la vez y unión de logs y pausa entre celulares (10) |
 | `tests/pruebas-transferencia.ps1` | Listado y copia PC ↔ celular (módulos 32 y 33, sin adb real): rutas, parseo de `ls`, conflictos y errores (21) |
+| `tests/pruebas-ftp.ps1` | Partes puras de la pestaña FTP (módulo 49): formato de tamaños, carpeta padre del PC y dispositivo elegido (5) |
 | `tests/pruebas-equivalencia.ps1` | Conservación de API y datos frente a `original/` (5; se omiten si falta `original/` o `dist/`) |
 | `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sintaxis, duplicados, contrato y build fresco |
 | `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local); su prueba |

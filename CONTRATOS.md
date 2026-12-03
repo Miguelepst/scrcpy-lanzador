@@ -59,6 +59,12 @@ IDs y resoluciones dependen del dispositivo; no prometer que 0/1 o 1080p funcion
 ### 47-gui-perfiles.ps1 [layout]
 `$lbPerfiles`, `$txtPerfilNombre`, `$txtPerfilDesc`, `$txtPerfilArgs`,
 `$btnPerfilNuevo/Guardar/Eliminar/Usar`, `$lblPerfilEstado`. Sin lógica.
+### 48-gui-ftp.ps1 [layout]
+Agrega `$tp5` 'Archivos (FTP)' a `$tabs` (no toca 40). Por panel: `$lblFtpPc/$txtFtpPc/$btnFtpPcUp/$lvFtpPc` y `$lblFtpCel/$txtFtpCel/$btnFtpCelUp/$lvFtpCel`; `$btnFtpRef`, `$lblFtpInfo`. Sin logica.
+### 49-ftp-ui.ps1 [orquestación]
+`Format-Tam`, `Get-PadrePc` (puras), `Get-FtpDispositivo` (primer seleccionado en estado `device`), `Fill-FtpLista`, `Update-FtpPc`, `Update-FtpCel`, `Enter-FtpTab`, `Open-FtpItem 'pc'|'cel'`, `Go-FtpUp`, `Go-FtpRuta`.
+Estado: `$script:FtpRutaPc` (inicio: perfil del usuario), `$script:FtpRutaCel` (inicio: `/sdcard`). Cada item de lista guarda su entrada `{Nombre,Tipo,Tam,Fecha}` en `Tag`.
+Solo lista y navega (B1): copiar, arrastrar, Ctrl+C/V y Supr llegan en B2. Si el listado nuevo falla, se vuelve a la ruta anterior y se avisa. Celular ocupado = no lista.
 ### 50-ajustes.ps1
 `Get-ScrcpyArgs` → string; `Audio-Tocado`; `Save-Ajustes`; `Load-Ajustes`.
 Cámara solo emite flags si `$cbVid` ≠ 0. `--camera-size` excluye `--max-size`,
@@ -79,7 +85,7 @@ que `Check-Procs` une al `.log` al cerrar el proceso (un log por celular). Sin l
 Usar REEMPLAZA `$txtExtra` y actualiza vista previa; no lanza scrcpy ni acumula perfiles.
 Eliminar requiere confirmación desde 70. La descripción nunca se pasa al comando.
 ### 70-eventos.ps1
-Handlers de controles, confirmación de borrado, timer 2 s y Shown. Delega en 50/55/60/65/67.
+Handlers de controles, confirmación de borrado, timer 2 s y Shown. Delega en 49/50/55/60/65/67.
 ### 90-main.ps1
 Inicializa perfiles, carga ajustes, muestra ventana y registra cierre.
 

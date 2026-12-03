@@ -1,6 +1,6 @@
 # ============================================================
 # Modulo 70 - Eventos: cableado de controles + timer
-# Solo asigna handlers. La logica vive en 50/55/60/65.
+# Solo asigna handlers. La logica vive en 49/50/55/60/65.
 # Crea $timer (2000 ms -> Check-Procs) y el handler Shown.
 # ============================================================
 foreach ($o in $opts) { $chk[$o.Id].Add_CheckedChanged({ Update-Cmd }) }
@@ -99,6 +99,18 @@ $btnPerfilEliminar.Add_Click({
     if ($r -eq [System.Windows.Forms.DialogResult]::Yes) { Remove-PerfilUI -Confirmed }
 })
 $btnPerfilUsar.Add_Click({ Use-PerfilUI })
+
+# --- Pestana FTP (48/49): solo delega ---
+$tabs.Add_SelectedIndexChanged({ if ($tabs.SelectedTab -eq $tp5) { Enter-FtpTab } })
+$btnFtpRef.Add_Click({ Enter-FtpTab })
+$btnFtpPcUp.Add_Click({ Go-FtpUp 'pc' })
+$btnFtpCelUp.Add_Click({ Go-FtpUp 'cel' })
+$lvFtpPc.Add_DoubleClick({ Open-FtpItem 'pc' })
+$lvFtpCel.Add_DoubleClick({ Open-FtpItem 'cel' })
+$lvFtpPc.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'pc' } elseif ($_.KeyCode -eq 'Back') { Go-FtpUp 'pc' } })
+$lvFtpCel.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'cel' } elseif ($_.KeyCode -eq 'Back') { Go-FtpUp 'cel' } })
+$txtFtpPc.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Go-FtpRuta 'pc' $txtFtpPc.Text.Trim() } })
+$txtFtpCel.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Go-FtpRuta 'cel' $txtFtpCel.Text.Trim() } })
 
 $btnCerrar.Add_Click({ $form.Close() })
 
