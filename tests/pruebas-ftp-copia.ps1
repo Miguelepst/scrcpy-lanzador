@@ -1,9 +1,11 @@
 # pruebas-ftp-copia.ps1 - Copia entre paneles FTP (modulo 68): partes puras y ejecutor async con un adb falso (pwsh).
+# (69: partes puras de progreso y soltar sobre carpeta.)
 # Parte de tests/pruebas.ps1: se carga con dot-source, no se ejecuta sola.
 . (Join-Path $Root 'src/32-transfer-listado.ps1')
 . (Join-Path $Root 'src/33-transfer-copia.ps1')
 . (Join-Path $Root 'src/49-ftp-ui.ps1')
 . (Join-Path $Root 'src/68-ftp-copia.ps1')
+. (Join-Path $Root 'src/69-ftp-dialogos.ps1')
 
 Check 'ConvertTo-ArgWin: simple, espacios, comillas, vacio, barra final y apostrofe' {
     ((ConvertTo-ArgWin 'push') -eq 'push') -and
@@ -43,6 +45,20 @@ Check 'Get-FtpResumenCopia: ok, cancelado y con errores' {
     $b = Get-FtpResumenCopia ([pscustomobject]@{ Hechos = 1; Omitidos = 0; Errores = @(); Cancelado = $true })
     $c = Get-FtpResumenCopia ([pscustomobject]@{ Hechos = 0; Omitidos = 0; Errores = @('x.txt: fallo'); Cancelado = $false })
     ($a.Tipo -eq 'ok') -and ($a.Texto -eq 'Copiados 2, omitidos 1') -and ($b.Tipo -eq 'warn') -and ($c.Tipo -eq 'err') -and ($c.Texto -match 'x\.txt: fallo')
+}
+Check 'Get-FtpProgresoInfo: lee n, total y nombre (con dos puntos); otro texto da $null' {
+    $a = Get-FtpProgresoInfo 'Transfiriendo 2 de 5: a b: c.txt'
+    ($a.N -eq 2) -and ($a.Total -eq 5) -and ($a.Nombre -eq 'a b: c.txt') -and ($null -eq (Get-FtpProgresoInfo 'Listo')) -and ($null -eq (Get-FtpProgresoInfo ''))
+}
+Check 'Format-Duracion: m:ss, minutos sin tope de 59 y negativo = 0:00' {
+    ((Format-Duracion 0) -eq '0:00') -and ((Format-Duracion 65.9) -eq '1:05') -and ((Format-Duracion 3599) -eq '59:59') -and ((Format-Duracion 3725) -eq '62:05') -and ((Format-Duracion -4) -eq '0:00')
+}
+Check 'Get-FtpDirDrop: sobre carpeta va dentro; archivo, enlace o vacio van a la abierta' {
+    $dir = [pscustomobject]@{ Nombre = 'Fotos 1'; Tipo = 'dir' }
+    $arc = [pscustomobject]@{ Nombre = 'a.txt'; Tipo = 'file' }
+    $lnk = [pscustomobject]@{ Nombre = 'enl'; Tipo = 'link' }
+    ((Get-FtpDirDrop 'cel' '/sdcard' $dir) -eq '/sdcard/Fotos 1') -and ((Get-FtpDirDrop 'pc' 'C:\Users\ana' $dir) -eq (Join-Path 'C:\Users\ana' 'Fotos 1')) -and
+    ((Get-FtpDirDrop 'cel' '/sdcard' $arc) -eq '/sdcard') -and ((Get-FtpDirDrop 'cel' '/sdcard' $lnk) -eq '/sdcard') -and ((Get-FtpDirDrop 'pc' 'C:\x' $null) -eq 'C:\x')
 }
 
 # Ejecutor async: pwsh hace de adb falso (mismo contrato: devuelve el texto de stdout + stderr).

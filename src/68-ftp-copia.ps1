@@ -2,10 +2,11 @@
 # Modulo 68 - Orquestacion: copia entre paneles de la pestana FTP (solo copiar, no mover)
 # Funciones: ConvertTo-ArgWin, Invoke-AdbAsync (ejecutor async que se inyecta a 33),
 # Get-FtpSentido, Get-FtpEfectoDrop, Get-FtpOrigenDrop, Get-FtpRutaPanel,
-# New-FtpItemsCopia, ConvertTo-FtpItemsPc, Get-FtpResumenCopia, Show-FtpConflicto,
+# New-FtpItemsCopia, ConvertTo-FtpItemsPc, Get-FtpResumenCopia,
 # Start-FtpCopia, Copy-FtpSeleccion, Set-FtpPortapapeles, Invoke-FtpPegar,
 # Start-FtpArrastre, Receive-FtpDrop, Invoke-FtpDropPendiente.
-# Usa 33 (Invoke-Transfer, intacto), 49 (rutas, seleccion), 10 (Wait-Ms), 35 (Set-Estado).
+# Usa 33 (Invoke-Transfer, intacto), 49 (rutas, seleccion), 10 (Wait-Ms), 35 (Set-Estado)
+# y 69 (conflicto, progreso, carpeta destino del soltar y resaltado).
 # ============================================================
 $script:FtpPortapapeles = $null   # @{Lado; Items; DevId}
 $script:FtpCopiando = $false      # true durante la copia: bloquea cerrar la ventana (70)
@@ -105,44 +106,6 @@ function Get-FtpResumenCopia($r) {
     return [pscustomobject]@{ Texto = $t; Tipo = $tipo }
 }
 
-# Ventana de conflicto. Devuelve {Accion,Todos}; cerrar con X o Esc = Cancelar. Enter = Omitir (nunca pisa).
-function Show-FtpConflicto($info) {
-    $f = New-Object System.Windows.Forms.Form
-    $f.Text = 'Ya existe'
-    $f.FormBorderStyle = 'FixedDialog'
-    $f.StartPosition = 'CenterParent'
-    $f.MaximizeBox = $false
-    $f.MinimizeBox = $false
-    $f.ShowInTaskbar = $false
-    $f.ClientSize = New-Object System.Drawing.Size(448, 150)
-    $f.Tag = ''
-    $f.Controls.Add((New-Label ('En el destino ya existe: ' + $info.Nombre) 12 10 424 20))
-    $f.Controls.Add((New-Label ('Destino: ' + $info.Destino) 12 30 424 20))
-    if ($info.Tipo -eq 'dir') { $f.Controls.Add((New-Label 'Sobrescribir fusiona el contenido con la carpeta existente.' 12 52 424 20)) }
-    $chkT = New-Object System.Windows.Forms.CheckBox
-    $chkT.Text = 'Aplicar a todos'
-    $chkT.Location = New-Object System.Drawing.Point(12, 78)
-    $chkT.Size = New-Object System.Drawing.Size(200, 22)
-    $f.Controls.Add($chkT)
-    $botones = @{}
-    $x = 12
-    foreach ($acc in 'Sobrescribir', 'Omitir', 'Ambos', 'Cancelar') {
-        $b = New-Button $acc $x 108 100 28
-        $b.Add_Click({ $f.Tag = $acc; $f.Close() }.GetNewClosure())
-        $f.Controls.Add($b)
-        $botones[$acc] = $b
-        $x += 108
-    }
-    $f.AcceptButton = $botones['Omitir']
-    $f.CancelButton = $botones['Cancelar']
-    [void]$f.ShowDialog($form)
-    $acc = [string]$f.Tag
-    $todos = [bool]$chkT.Checked
-    $f.Dispose()
-    if ($acc -eq '') { $acc = 'Cancelar' }
-    return [pscustomobject]@{ Accion = $acc; Todos = $todos }
-}
-
 # Copia $items al $dirDestino del panel destino. Ocupa $script:Ocupado y deshabilita la pestana.
 function Start-FtpCopia([string]$sentido, [object[]]$items, [string]$dirDestino) {
     $items = @($items)
@@ -153,11 +116,12 @@ function Start-FtpCopia([string]$sentido, [object[]]$items, [string]$dirDestino)
     $script:Ocupado = $true
     $script:FtpCopiando = $true
     $tp5.Enabled = $false
+    $script:FtpProgreso = Show-FtpProgreso $items.Count
     $r = $null
     try {
         $r = Invoke-Transfer -Id $d.Id -Sentido $sentido -Items $items -DirDestino $dirDestino `
             -Conflicto { param($i) Show-FtpConflicto $i } `
-            -Progreso { param($t) Set-Estado $t 'info' } `
+            -Progreso { param($t) Set-Estado $t 'info'; Update-FtpProgreso $script:FtpProgreso $t } `
             -Ejecutar { param($a) Invoke-AdbAsync $a }
     }
     catch {
@@ -165,6 +129,8 @@ function Start-FtpCopia([string]$sentido, [object[]]$items, [string]$dirDestino)
         Set-Estado ('No pude copiar: ' + $_.Exception.Message) 'err'
     }
     finally {
+        Close-FtpProgreso $script:FtpProgreso
+        $script:FtpProgreso = $null
         $script:Ocupado = $false
         $script:FtpCopiando = $false
         $tp5.Enabled = $true
@@ -224,22 +190,28 @@ function Start-FtpArrastre([string]$lado) {
     [void]$lvx.DoDragDrop($do, [System.Windows.Forms.DragDropEffects]::Copy)
 }
 
-# Soltar sobre $destino: arma lo pendiente ahora y lo ejecuta fuera del drag (si no, el
-# Explorador queda congelado esperando que termine la copia).
-function Receive-FtpDrop([string]$destino, $data) {
+# Soltar sobre el panel $destino ($e = DragEventArgs): arma lo pendiente ahora y lo ejecuta fuera del
+# drag (si no, el Explorador queda congelado). Sobre una carpeta copia DENTRO de ella; si no, a la abierta.
+function Receive-FtpDrop([string]$destino, $e) {
+    $data = $e.Data
+    $it = Get-FtpItemBajo $destino $e
+    $bajo = $null
+    if ($null -ne $it) { $bajo = $it.Tag }
+    Clear-FtpDropHover
     if ($script:FtpCopiando) { return }
     $origen = Get-FtpOrigenDrop $data
     if ((Get-FtpEfectoDrop $destino $origen) -ne 'Copy') { return }
+    $dir = Get-FtpDirDrop $destino (Get-FtpRutaPanel $destino) $bajo
     if ($origen -eq 'explorador') {
         $rutas = @($data.GetData([System.Windows.Forms.DataFormats]::FileDrop))
-        $script:FtpDropPend = @{ Sentido = 'Enviar'; Items = @(ConvertTo-FtpItemsPc $rutas); Dir = $script:FtpRutaCel }
+        $script:FtpDropPend = @{ Sentido = 'Enviar'; Items = @(ConvertTo-FtpItemsPc $rutas); Dir = $dir }
     }
     else {
         $ent = @(Get-FtpSeleccionados $origen)
         $script:FtpDropPend = @{
             Sentido = (Get-FtpSentido $origen $destino)
             Items = @(New-FtpItemsCopia $origen (Get-FtpRutaPanel $origen) $ent)
-            Dir = (Get-FtpRutaPanel $destino)
+            Dir = $dir
         }
     }
     [void]$form.BeginInvoke([System.Windows.Forms.MethodInvoker]{ Invoke-FtpDropPendiente })

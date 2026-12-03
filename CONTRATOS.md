@@ -91,11 +91,15 @@ Eliminar requiere confirmación desde 70. La descripción nunca se pasa al coman
 ### 68-ftp-copia.ps1 [orquestación]
 Copia entre paneles (solo copiar, sin mover). `ConvertTo-ArgWin`, `Invoke-AdbAsync` (ejecutor async: `Start-Process` + `Wait-Ms`, mismo contrato que `Run-Adb`; se inyecta en `Invoke-Transfer -Ejecutar`, 33 intacto).
 Puras: `Get-FtpSentido pc->cel Enviar|cel->pc Recibir`, `Get-FtpEfectoDrop $destino $origen` (`Copy|None`; el Explorador solo suelta en `cel`), `Get-FtpOrigenDrop`, `New-FtpItemsCopia`, `ConvertTo-FtpItemsPc`, `Get-FtpResumenCopia`.
-`Show-FtpConflicto` (Sobrescribir/Omitir/Ambos/Cancelar + "Aplicar a todos"; Enter = Omitir, X/Esc = Cancelar), `Start-FtpCopia $sentido $items $dirDestino` (pone `$script:Ocupado` y `$script:FtpCopiando`, deshabilita `$tp5`, refresca el panel destino), `Copy-FtpSeleccion`, `Set-FtpPortapapeles`/`Invoke-FtpPegar` (Ctrl+C/V, portapapeles interno `$script:FtpPortapapeles`), `Start-FtpArrastre`, `Receive-FtpDrop` (lo soltado se ejecuta fuera del drag con `BeginInvoke`).
-Soltar va a la carpeta abierta del panel destino; mismo panel y Explorador->PC se ignoran. Con `$script:FtpCopiando` la ventana no se cierra (FormClosing en 70).
+`Start-FtpCopia $sentido $items $dirDestino` (pone `$script:Ocupado` y `$script:FtpCopiando`, deshabilita `$tp5`, refresca el panel destino), `Copy-FtpSeleccion`, `Set-FtpPortapapeles`/`Invoke-FtpPegar` (Ctrl+C/V, portapapeles interno `$script:FtpPortapapeles`), `Start-FtpArrastre`, `Receive-FtpDrop $destino $e` (recibe el `DragEventArgs`; lo soltado se ejecuta fuera del drag con `BeginInvoke`).
+Soltar SOBRE una carpeta del panel destino copia dentro de ella; en espacio vacio o sobre un archivo, a la carpeta abierta. Mismo panel y Explorador->PC se ignoran. Con `$script:FtpCopiando` la ventana no se cierra (FormClosing en 70). `Start-FtpCopia` abre y cierra la ventana de progreso de 69.
+### 69-ftp-dialogos.ps1 [orquestación]
+Dialogos y avisos visuales de la copia (los llaman 68 y 70). `Show-FtpConflicto` (Sobrescribir/Omitir/Ambos/Cancelar + "Aplicar a todos"; Enter = Omitir, X/Esc = Cancelar).
+Progreso: `Show-FtpProgreso $total` (ventana no modal: barra n de total, nombre y tiempo con Timer; adb no da %, la barra avanza por item), `Update-FtpProgreso`, `Close-FtpProgreso`; puras `Get-FtpProgresoInfo` (lee el texto `Transfiriendo n de total: nombre` de 33) y `Format-Duracion`.
+Soltar: `Get-FtpDirDrop $lado $abierta $entrada` (pura: carpeta destino), `Get-FtpItemBajo`, `Set-FtpDropHover`/`Clear-FtpDropHover` (resalta la carpeta bajo el cursor). Estado: `$script:FtpProgreso`, `$script:FtpHover`.
 ### 70-eventos.ps1
 Handlers de controles, confirmación de borrado, timer 2 s y Shown. Delega en 49/50/55/60/65/67.
-Arrastre, Ctrl+C/V y cierre bloqueado durante la copia solo delegan en 68. `Confirm-FtpBorrar` (Supr; MessageBox con 'No' por defecto) y `Request-FtpNuevaCarpeta` (InputBox) viven aquí; la lógica está en 49/34.
+Arrastre (con resaltado de 69), Ctrl+C/V y cierre bloqueado durante la copia solo delegan en 68/69. `Confirm-FtpBorrar` (Supr; MessageBox con 'No' por defecto) y `Request-FtpNuevaCarpeta` (InputBox) viven aquí; la lógica está en 49/34.
 ### 90-main.ps1
 Inicializa perfiles, carga ajustes, muestra ventana y registra cierre.
 
