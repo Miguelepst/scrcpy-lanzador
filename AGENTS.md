@@ -3,6 +3,10 @@
 Proyecto: lanzador WinForms de scrcpy (PowerShell 7, Windows 11). Este archivo es la
 puerta de entrada. No es memoria de chat ni SSOT: el SSOT es CONTRATOS.md + codigo + pruebas.
 
+Filosofia: este proyecto esta hecho para que anadir una funcion cueste pocos tokens. Capas con
+dependencias de una sola direccion, contrato = indice de firmas, modulos <250 lineas y pruebas
+como juez. Si lo respetas, una funcion nueva se estima y se hace leyendo el contrato y 1-3 modulos.
+
 ## 1. Orientacion barata (en este orden, y parar cuando alcance)
 1. Este archivo. 2. CONTRATOS.md. 3. Solo los modulos de la tarea (mapa en PLANTILLA-CHAT.md).
 No leer: original/, dist/, logs, GUIA-APRENDIZAJE.md, ni src/ completo, salvo que la tarea lo exija.
@@ -16,6 +20,17 @@ desactualizado' y tratarlo como parcial. Ante contradiccion manda git, no el HAN
 Antes de hacer algo caro, DETENERSE: dar estimacion (archivos, KB, minutos) y esperar autorizacion.
 Es caro: leer >3 modulos o >30 KB, explorar carpetas completas, ejecuciones largas, refactors.
 Lo barato se hace sin preguntar: leer contrato + 1-3 modulos, editar, correr verificar.bat.
+
+### Receta para una funcion nueva (sin leer codigo)
+0. Si el usuario solo dio el objetivo (sin modulos ni criterios), devuelve una FICHA antes de editar: capas y modulos,
+   costo, fuera de alcance propuesto, criterios y decisiones que le tocan (con tu recomendacion); espera su OK.
+1. Decide que capas toca (prefijo del modulo): 00-25 base/adb, 30-34 motor/datos (sin GUI), 35-48 layout,
+   49-69 orquestacion, 70 eventos, 90 main. Una funcion bien hecha toca motor + orquestacion + eventos (+ layout si hay control).
+2. Lee solo la entrada de CONTRATOS.md de esos modulos; el codigo, solo donde vas a editar (grep de firmas, no el archivo entero).
+3. Costo: `pwsh tools/indice-modulos.ps1 -Prefijo 34,68,70` da lineas y KB. Mas de 3 modulos o 30 KB = compuerta.
+   Sin pwsh (agente en Linux): `wc -l -c src/34-*.ps1 src/68-*.ps1 src/70-*.ps1` da lo mismo. El usuario puede correr la herramienta y pegar la tabla.
+4. Si un modulo queda >250 lineas, la funcion nueva va en un modulo nuevo, no en ese.
+5. Si la tarea no esta en el mapa de PLANTILLA-CHAT.md, aplica la regla por capas de ese archivo y anade la fila al cerrar.
 
 ## 3. Una tarea = un chat = un diff = un commit
 Chat largo o confuso: cerrarlo y abrir otro con la plantilla. El chat no guarda decisiones;
