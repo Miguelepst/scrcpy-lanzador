@@ -36,6 +36,8 @@ Contrato actualizado -> codigo en src/ (ASCII) -> prueba del caso normal y del e
 verificar.bat en verde -> smoke manual si toca GUI/camara/perfiles/lanzamiento ->
 CHANGELOG.md -> docs afectadas -> commit (Conventional Commits: feat/fix/docs/test/refactor) ->
 cierre: HANDOFF.md actualizado y mensaje de arranque del chat nuevo entregado (ver 6).
+Tras merge, rebase o pull: `git log -1 --format=%h` debe coincidir con `commit=` de HANDOFF (lo reescriben los hooks
+post-commit/post-merge/post-rewrite); si no coincide, correr `pwsh tools/actualizar-handoff.ps1` y reportar el fallo del hook.
 Docs afectadas: grep de cada nombre tocado (archivo, funcion, clave, comando) en README.md,
 ARQUITECTURA.md y PLANTILLA-CHAT.md; actualizar lo que quede desfasado o declarar 'sin cambios'.
 auditar.ps1 exige que todo archivo de tools/ y tests/ este nombrado en README.md.
