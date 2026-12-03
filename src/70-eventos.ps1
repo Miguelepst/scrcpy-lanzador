@@ -100,15 +100,32 @@ $btnPerfilEliminar.Add_Click({
 })
 $btnPerfilUsar.Add_Click({ Use-PerfilUI })
 
+# --- Pestana FTP: confirmaciones y dialogos (la logica vive en 49/34) ---
+function Confirm-FtpBorrar([string]$lado) {
+    $items = @(Get-FtpSeleccionados $lado)
+    if ($items.Count -eq 0) { return }
+    if ($lado -eq 'pc') { $modo = Get-ModoBorradoPc $script:FtpRutaPc } else { $modo = 'Celular' }
+    $r = [System.Windows.Forms.MessageBox]::Show((Get-FtpMensajeBorrar $items $modo), 'Borrar', 'YesNo', 'Warning', 'Button2')
+    if ($r -eq [System.Windows.Forms.DialogResult]::Yes) { Remove-FtpSeleccion $lado }
+}
+
+function Request-FtpNuevaCarpeta([string]$lado) {
+    $n = [Microsoft.VisualBasic.Interaction]::InputBox('Nombre de la carpeta nueva:', 'Nueva carpeta', 'Nueva carpeta')
+    if ($n.Trim() -eq '') { return }
+    [void](New-FtpCarpeta $lado $n)
+}
+
 # --- Pestana FTP (48/49): solo delega ---
 $tabs.Add_SelectedIndexChanged({ if ($tabs.SelectedTab -eq $tp5) { Enter-FtpTab } })
 $btnFtpRef.Add_Click({ Enter-FtpTab })
 $btnFtpPcUp.Add_Click({ Go-FtpUp 'pc' })
 $btnFtpCelUp.Add_Click({ Go-FtpUp 'cel' })
+$btnFtpPcNueva.Add_Click({ Request-FtpNuevaCarpeta 'pc' })
+$btnFtpCelNueva.Add_Click({ Request-FtpNuevaCarpeta 'cel' })
 $lvFtpPc.Add_DoubleClick({ Open-FtpItem 'pc' })
 $lvFtpCel.Add_DoubleClick({ Open-FtpItem 'cel' })
-$lvFtpPc.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'pc' } elseif ($_.KeyCode -eq 'Back') { Go-FtpUp 'pc' } })
-$lvFtpCel.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'cel' } elseif ($_.KeyCode -eq 'Back') { Go-FtpUp 'cel' } })
+$lvFtpPc.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'pc' } elseif ($_.KeyCode -eq 'Back') { Go-FtpUp 'pc' } elseif ($_.KeyCode -eq 'Delete') { Confirm-FtpBorrar 'pc' } })
+$lvFtpCel.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'cel' } elseif ($_.KeyCode -eq 'Back') { Go-FtpUp 'cel' } elseif ($_.KeyCode -eq 'Delete') { Confirm-FtpBorrar 'cel' } })
 $txtFtpPc.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Go-FtpRuta 'pc' $txtFtpPc.Text.Trim() } })
 $txtFtpCel.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Go-FtpRuta 'cel' $txtFtpCel.Text.Trim() } })
 

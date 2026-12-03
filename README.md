@@ -84,7 +84,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `CONTRATOS.md` | Mapa de API, controles, persistencia y reglas; contexto para la IA |
 | `PLANTILLA-CHAT.md` | Prompt reutilizable y mapa tarea→módulo |
 | `docs/decisiones/` | Notas de decisiones de diseño (ADR); la 0002 explica por qué scrcpy se lanza directo, sin `cmd.exe` (la 0001 queda como historia) |
-| `src/*.ps1` | 18 módulos editables; aquí se hacen los cambios |
+| `src/*.ps1` | 23 módulos editables; aquí se hacen los cambios |
 | `build.ps1` / `build.bat` | Valida sintaxis, genera `dist/scrcpy_wifi.ps1` y copia el launcher a `dist/` |
 | `launcher/scrcpy_wifi.bat` | Lanzador de doble clic (`pwsh.exe`); fuente del `.bat` que copia el build (se normaliza a CRLF) |
 | `tests/probar-build.ps1` | Prueba del build: el `.bat` llega a `dist/` con CRLF y `pwsh.exe`; sin launcher, el build falla |
@@ -96,6 +96,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `tests/pruebas-lanzamiento.ps1` | Lanzamiento directo de scrcpy sin `cmd.exe`, dos celulares a la vez y unión de logs y pausa entre celulares (10) |
 | `tests/pruebas-transferencia.ps1` | Listado y copia PC ↔ celular (módulos 32 y 33, sin adb real): rutas, parseo de `ls`, conflictos y errores (21) |
 | `tests/pruebas-ftp.ps1` | Partes puras de la pestaña FTP (módulo 49): formato de tamaños, carpeta padre del PC y dispositivo elegido (5) |
+| `tests/pruebas-gestion.ps1` | Crear carpeta y borrar (módulo 34 y su orquestación en 49, sin adb real): validación de nombres, rutas protegidas, comandos exactos y errores (17) |
 | `tests/pruebas-equivalencia.ps1` | Conservación de API y datos frente a `original/` (5; se omiten si falta `original/` o `dist/`) |
 | `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sintaxis, duplicados, contrato y build fresco |
 | `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local); su prueba |

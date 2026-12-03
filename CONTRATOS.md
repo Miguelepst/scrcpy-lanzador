@@ -46,6 +46,10 @@ Celular: `ls -lA '<ruta>/'` (toybox, Android 6+); en Android 11+ `Android/data` 
 `Invoke-Transfer -Id -Sentido Enviar|Recibir -Items @{Origen,Nombre,Tipo} -DirDestino -Conflicto -Progreso -Ejecutar` → `{Hechos,Omitidos,Errores,Cancelado}`.
 `-Conflicto` recibe `{Nombre,Tipo,Destino}` y devuelve `Sobrescribir|Omitir|Ambos|Cancelar` (texto u objeto `{Accion,Todos}`); sin callback = Omitir (nunca pisa).
 Carpeta existente + Sobrescribir = fusión. `-Ejecutar` es inyectable (la GUI pondrá uno asíncrono). Sin cmd.exe: el shell del celular solo recibe rutas con `ConvertTo-ShQuote`.
+### 34-transfer-gestion.ps1 [motor, sin GUI]
+`Test-NombreEntrada`, `Test-RutaCelularProtegida` (/, /sdcard, almacenamientos, Android/data), `Test-RutaPcProtegida`, `Get-ModoBorradoPc` (`Papelera` si la unidad es fija; si no, `Permanente`).
+`New-CarpetaPc $dir $nombre` y `New-CarpetaCelular $id $dir $nombre` → ruta; `Remove-EntradaPc $ruta [-Enviar]` (Papelera; ejecutor inyectable) y `Remove-EntradaCelular $id $ruta` (`rm -rf`, irreversible).
+Todo error es excepción con la causa; el fallo de `mkdir`/`rm` se detecta por la salida (`$script:RxFalloShell`). Sin cmd.exe: rutas solo con `ConvertTo-ShQuote`.
 ### 35-gui-helpers.ps1
 `Set-Estado`, `Set-Reporte`, `Set-DoubleBuffer`, `New-Label`, `New-Button`, `New-Combo`, `Add-Ayuda`.
 ### 40-gui-ventana.ps1 [layout]
@@ -60,11 +64,11 @@ IDs y resoluciones dependen del dispositivo; no prometer que 0/1 o 1080p funcion
 `$lbPerfiles`, `$txtPerfilNombre`, `$txtPerfilDesc`, `$txtPerfilArgs`,
 `$btnPerfilNuevo/Guardar/Eliminar/Usar`, `$lblPerfilEstado`. Sin lógica.
 ### 48-gui-ftp.ps1 [layout]
-Agrega `$tp5` 'Archivos (FTP)' a `$tabs` (no toca 40). Por panel: `$lblFtpPc/$txtFtpPc/$btnFtpPcUp/$lvFtpPc` y `$lblFtpCel/$txtFtpCel/$btnFtpCelUp/$lvFtpCel`; `$btnFtpRef`, `$lblFtpInfo`. Sin logica.
+Agrega `$tp5` 'Archivos (FTP)' a `$tabs` (no toca 40). Por panel: `$lblFtpPc/$txtFtpPc/$btnFtpPcUp/$lvFtpPc` y `$lblFtpCel/$txtFtpCel/$btnFtpCelUp/$lvFtpCel`; `$btnFtpPcNueva/$btnFtpCelNueva` ('Nueva carpeta' junto al titulo); `$btnFtpRef`, `$lblFtpInfo`. Sin logica.
 ### 49-ftp-ui.ps1 [orquestación]
 `Format-Tam`, `Get-PadrePc` (puras), `Get-FtpDispositivo` (primer seleccionado en estado `device`), `Fill-FtpLista`, `Update-FtpPc`, `Update-FtpCel`, `Enter-FtpTab`, `Open-FtpItem 'pc'|'cel'`, `Go-FtpUp`, `Go-FtpRuta`.
 Estado: `$script:FtpRutaPc` (inicio: perfil del usuario), `$script:FtpRutaCel` (inicio: `/sdcard`). Cada item de lista guarda su entrada `{Nombre,Tipo,Tam,Fecha}` en `Tag`.
-Solo lista y navega (B1): copiar, arrastrar, Ctrl+C/V y Supr llegan en B2. Si el listado nuevo falla, se vuelve a la ruta anterior y se avisa. Celular ocupado = no lista.
+B2a: `Get-FtpSeleccionados`, `Get-FtpMensajeBorrar` (pura), `Remove-FtpSeleccion` (PC: Papelera; celular: `rm -rf`), `New-FtpCarpeta`. Copiar, arrastrar y Ctrl+C/V llegan en B2b. Si el listado nuevo falla, se vuelve a la ruta anterior y se avisa. Celular ocupado = no lista.
 ### 50-ajustes.ps1
 `Get-ScrcpyArgs` → string; `Audio-Tocado`; `Save-Ajustes`; `Load-Ajustes`.
 Cámara solo emite flags si `$cbVid` ≠ 0. `--camera-size` excluye `--max-size`,
@@ -86,6 +90,7 @@ Usar REEMPLAZA `$txtExtra` y actualiza vista previa; no lanza scrcpy ni acumula 
 Eliminar requiere confirmación desde 70. La descripción nunca se pasa al comando.
 ### 70-eventos.ps1
 Handlers de controles, confirmación de borrado, timer 2 s y Shown. Delega en 49/50/55/60/65/67.
+`Confirm-FtpBorrar` (Supr; MessageBox con 'No' por defecto) y `Request-FtpNuevaCarpeta` (InputBox) viven aquí; la lógica está en 49/34.
 ### 90-main.ps1
 Inicializa perfiles, carga ajustes, muestra ventana y registra cierre.
 

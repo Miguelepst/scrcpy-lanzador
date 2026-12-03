@@ -1,8 +1,9 @@
 # ============================================================
-# Modulo 49 - Orquestacion: pestana FTP (listar y navegar; no copia)
+# Modulo 49 - Orquestacion: pestana FTP (listar, navegar, crear carpeta y borrar; no copia)
 # Funciones: Format-Tam, Get-PadrePc, Get-FtpDispositivo, Fill-FtpLista,
 # Update-FtpPc, Update-FtpCel, Enter-FtpTab, Open-FtpItem, Go-FtpUp,
-# Go-FtpRuta. Usa 32 (listado), 55 (Get-Seleccion) y controles de 48.
+# Go-FtpRuta, Get-FtpSeleccionados, Get-FtpMensajeBorrar, Remove-FtpSeleccion,
+# New-FtpCarpeta. Usa 32/34 (motor), 55 (Get-Seleccion) y controles de 48.
 # ============================================================
 $script:FtpRutaPc = [Environment]::GetFolderPath('UserProfile')
 $script:FtpRutaCel = '/sdcard'
@@ -126,4 +127,67 @@ function Go-FtpRuta([string]$lado, [string]$ruta) {
     $ant = $script:FtpRutaCel
     $script:FtpRutaCel = $ruta
     if (-not (Update-FtpCel)) { $script:FtpRutaCel = $ant; $txtFtpCel.Text = $ant }
+}
+
+# Entradas {Nombre,Tipo,Tam,Fecha} seleccionadas en el panel ('pc' | 'cel').
+function Get-FtpSeleccionados([string]$lado) {
+    if ($lado -eq 'pc') { $lvx = $lvFtpPc } else { $lvx = $lvFtpCel }
+    $r = @()
+    foreach ($it in $lvx.SelectedItems) { $r += $it.Tag }
+    return $r
+}
+
+# Texto de la confirmacion de borrado (puro). $modo: 'Papelera' | 'Permanente' (PC) | 'Celular'.
+function Get-FtpMensajeBorrar([object[]]$items, [string]$modo) {
+    $n = @($items).Count
+    $nombres = @($items | Select-Object -First 5 | ForEach-Object { '- ' + $_.Nombre })
+    if ($n -gt 5) { $nombres += ('... y ' + ($n - 5) + ' mas') }
+    if ($n -eq 1) { $que = '1 elemento' } else { $que = [string]$n + ' elementos' }
+    if ($modo -eq 'Papelera') { $cab = 'Enviar a la Papelera ' + $que + '?' }
+    elseif ($modo -eq 'Permanente') { $cab = 'Borrar ' + $que + ' del PC? Esta unidad no tiene Papelera: NO se puede deshacer.' }
+    else { $cab = 'Borrar ' + $que + ' del celular? NO se puede deshacer.' }
+    return ($cab + "`r`n`r`n" + ($nombres -join "`r`n"))
+}
+
+# Borra lo seleccionado (la confirmacion la pide 70). PC = Papelera; celular = rm -rf.
+function Remove-FtpSeleccion([string]$lado) {
+    $items = @(Get-FtpSeleccionados $lado)
+    if ($items.Count -eq 0) { return }
+    $d = $null
+    if ($lado -eq 'cel') {
+        $d = Get-FtpDispositivo
+        if ($null -eq $d) { Set-Estado 'Selecciona un celular listo en la primera pestana.' 'warn'; return }
+    }
+    $ok = 0
+    $err = @()
+    foreach ($e in $items) {
+        try {
+            if ($lado -eq 'pc') { Remove-EntradaPc (Join-Path $script:FtpRutaPc $e.Nombre) }
+            else { Remove-EntradaCelular $d.Id (Join-RutaCelular $script:FtpRutaCel $e.Nombre) }
+            $ok++
+        }
+        catch { $err += ($e.Nombre + ': ' + $_.Exception.Message) }
+    }
+    if ($lado -eq 'pc') { [void](Update-FtpPc) } else { [void](Update-FtpCel) }
+    foreach ($m in $err) { Write-Log ('Borrar fallo: ' + $m) }
+    if ($err.Count -gt 0) { Set-Estado ('Borrados ' + $ok + ', con error ' + $err.Count + ': ' + $err[0]) 'err' }
+    else { Set-Estado ('Borrados ' + $ok + ' elemento(s)') 'ok' }
+}
+
+# Crea una carpeta en la ruta actual del panel y refresca. Devuelve $true si la creo.
+function New-FtpCarpeta([string]$lado, [string]$nombre) {
+    $nombre = $nombre.Trim()
+    if (-not (Test-NombreEntrada $nombre)) { Set-Estado ('Nombre no valido: ' + $nombre) 'warn'; return $false }
+    try {
+        if ($lado -eq 'pc') { [void](New-CarpetaPc $script:FtpRutaPc $nombre) }
+        else {
+            $d = Get-FtpDispositivo
+            if ($null -eq $d) { Set-Estado 'Selecciona un celular listo en la primera pestana.' 'warn'; return $false }
+            [void](New-CarpetaCelular $d.Id $script:FtpRutaCel $nombre)
+        }
+    }
+    catch { Set-Estado ('No pude crear la carpeta: ' + $_.Exception.Message) 'err'; return $false }
+    if ($lado -eq 'pc') { [void](Update-FtpPc) } else { [void](Update-FtpCel) }
+    Set-Estado ('Carpeta creada: ' + $nombre) 'ok'
+    return $true
 }
