@@ -36,6 +36,16 @@ Hasta 16 caben en el layout actual; la 17ª exige cambiar 45. `$ayudaSrc`: ayuda
 Helpers internos: `Get-PerfilStorePath`, `Write-PerfilStore`. Archivo ausente = lista vacía.
 JSON corrupto o versión desconocida: error, NO sobrescribir. Escritura con `.tmp` y respaldo `.bak`.
 Solo argumentos scrcpy; rechaza ejecutables, shell, `-s/--serial/--window-title` y `--camera-size` + `--max-size/-m`.
+### 32-transfer-listado.ps1 [datos, sin GUI]
+`$script:CarpetaCelular` (`/sdcard/Download/ScrcpyLanzador`); `Get-CarpetaRecibidos -Base` → `<Base>\transferencias\recibidos`.
+`Test-RutaCelular` (absoluta, sin `..` ni control), `ConvertTo-ShQuote`, `Join-RutaCelular`, `Get-PadreCelular`, `ConvertFrom-LsCelular`.
+`Get-EntradasCelular $id $ruta` y `Get-EntradasPc $ruta` → `@{Nombre,Tipo(dir|file|link),Tam,Fecha}`, carpetas primero; error = excepción con la causa.
+Celular: `ls -lA '<ruta>/'` (toybox, Android 6+); en Android 11+ `Android/data` y `Android/obb` no se pueden listar.
+### 33-transfer-copia.ps1 [motor, sin GUI]
+`Test-ExisteCelular`, `Get-NombreAlterno $nombre $existe $esCarpeta` (`x (2).ext`), `Get-ComandoTransfer` → args de `adb push|pull` (puro).
+`Invoke-Transfer -Id -Sentido Enviar|Recibir -Items @{Origen,Nombre,Tipo} -DirDestino -Conflicto -Progreso -Ejecutar` → `{Hechos,Omitidos,Errores,Cancelado}`.
+`-Conflicto` recibe `{Nombre,Tipo,Destino}` y devuelve `Sobrescribir|Omitir|Ambos|Cancelar` (texto u objeto `{Accion,Todos}`); sin callback = Omitir (nunca pisa).
+Carpeta existente + Sobrescribir = fusión. `-Ejecutar` es inyectable (la GUI pondrá uno asíncrono). Sin cmd.exe: el shell del celular solo recibe rutas con `ConvertTo-ShQuote`.
 ### 35-gui-helpers.ps1
 `Set-Estado`, `Set-Reporte`, `Set-DoubleBuffer`, `New-Label`, `New-Button`, `New-Combo`, `Add-Ayuda`.
 ### 40-gui-ventana.ps1 [layout]
