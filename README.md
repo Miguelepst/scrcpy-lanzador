@@ -2,12 +2,12 @@
 
 **EN:** A Windows GUI launcher (PowerShell 7 + WinForms) for [scrcpy](https://github.com/Genymobile/scrcpy).
 List several Android phones, connect them over WiFi, tune common options, use the phone camera as a
-source, and save named argument profiles. It is a hands-on learning project built with AI assistance
+source, browse and copy files between the PC and the phone, and save named argument profiles. It is a hands-on learning project built with AI assistance
 (Claude); see the license and AI notice at the end. Quick start below (in Spanish).
 
 **ES:** Ventana para Windows 11 que facilita usar scrcpy sin escribir comandos: muestra tus celulares
 Android, los conecta por WiFi, ofrece las opciones más comunes (audio, bitrate, fps, logs), permite usar
-la **cámara** del celular y guardar **perfiles** de argumentos con nombre.
+la **cámara** del celular, copiar **archivos** entre el PC y el celular, y guardar **perfiles** de argumentos con nombre.
 
 ![Ventana principal de Scrcpy WiFi: lista de dispositivos, reporte de conexión y comando resultante](docs/ima/gui.png)
 
@@ -35,6 +35,16 @@ Pestaña **Perfiles**: crear, editar, eliminar y usar combinaciones de argumento
 Se guardan en `scrcpy_wifi_perfiles.json` (esquema v1, respaldo `.bak`). **Usar** reemplaza
 `Argumentos extra` y actualiza la vista previa; no lanza scrcpy automáticamente. Guarda solo argumentos:
 no incluyas `scrcpy.exe`, `-s` ni `--window-title`. No importes perfiles de terceros sin revisar.
+
+### Archivos (FTP)
+**EN:** The **Archivos (FTP)** tab shows two panels, PC and phone, to browse and copy files between them. Despite the name it does not use the FTP protocol: it runs `adb push/pull` over the existing USB or WiFi connection. Select a ready phone in the first tab, then open the tab.
+
+Pestaña **Archivos (FTP)**: dos paneles, **PC** a la izquierda y **Celular** a la derecha. A pesar del nombre no usa el protocolo FTP: ejecuta `adb push/pull` por la conexión USB o WiFi que ya tienes. Primero selecciona un celular listo en la primera pestaña y luego abre esta.
+- **Navegar:** doble clic o Enter entran a una carpeta; **Subir** o Retroceso suben un nivel; también puedes escribir una ruta y pulsar Enter. **Home** va al inicio del panel (PC: tu carpeta de usuario; celular: `/sdcard`).
+- **Copiar:** arrastra de un panel al otro, o usa Ctrl+C y Ctrl+V. Si sueltas sobre una carpeta, copia dentro de ella; desde el Explorador de Windows puedes soltar archivos en el panel Celular. Si el nombre ya existe, una ventana te deja elegir Sobrescribir, Omitir, Ambos o Cancelar (y aplicarlo a todos). Una ventana de progreso muestra cuántos elementos van; adb no informa porcentaje, así que la barra avanza por elemento. Solo copia: no mueve ni borra el origen.
+- **Nueva carpeta** y **F2** (renombrar): validan el nombre y nunca pisan uno existente.
+- **Supr (borrar):** pide confirmación (por defecto "No"). En el PC va a la Papelera (en unidades sin Papelera, como un USB, es permanente y el aviso lo dice). **En el celular borra con `rm -rf` y no se puede deshacer.** Las raíces (`/sdcard`, `Android/data`, `C:\Windows`, tu carpeta de usuario) están protegidas.
+- Límite de Android: desde Android 11 no se pueden listar `Android/data` ni `Android/obb`.
 
 ## Solución de problemas: SecurityError / "is not digitally signed"
 Causa habitual: política de ejecución (`RemoteSigned`/`AllSigned`) y/o marca de Internet del zip.
@@ -84,16 +94,20 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `CONTRATOS.md` | Mapa de API, controles, persistencia y reglas; contexto para la IA |
 | `PLANTILLA-CHAT.md` | Prompt reutilizable y mapa tarea→módulo |
 | `docs/decisiones/` | Notas de decisiones de diseño (ADR); la 0002 explica por qué scrcpy se lanza directo, sin `cmd.exe` (la 0001 queda como historia) |
-| `src/*.ps1` | 18 módulos editables; aquí se hacen los cambios |
+| `src/*.ps1` | 23 módulos editables; aquí se hacen los cambios |
 | `build.ps1` / `build.bat` | Valida sintaxis, genera `dist/scrcpy_wifi.ps1` y copia el launcher a `dist/` |
 | `launcher/scrcpy_wifi.bat` | Lanzador de doble clic (`pwsh.exe`); fuente del `.bat` que copia el build (se normaliza a CRLF) |
 | `tests/probar-build.ps1` | Prueba del build: el `.bat` llega a `dist/` con CRLF y `pwsh.exe`; sin launcher, el build falla |
-| `tests/pruebas.ps1` / `pruebas.bat` | 51 pruebas automáticas de lógica, datos y controladores (sin WinForms real); orquesta las partes de abajo y suma un solo resultado |
+| `tests/pruebas.ps1` / `pruebas.bat` | 72 pruebas automáticas de lógica, datos y controladores (sin WinForms real); orquesta las partes de abajo y suma un solo resultado |
 | `tests/lib-pruebas.ps1` | Base común de las pruebas: `Check`, entorno simulado, mocks de adb y controles falsos |
 | `tests/pruebas-adb.ps1` | Pruebas de utilidades, adb, conexión WiFi y reporte (9) |
 | `tests/pruebas-args.ps1` | Pruebas de argumentos scrcpy, INI y cámara (13) |
 | `tests/pruebas-perfiles.ps1` | Pruebas de perfiles: almacenamiento, validación y controlador (14) |
 | `tests/pruebas-lanzamiento.ps1` | Lanzamiento directo de scrcpy sin `cmd.exe`, dos celulares a la vez y unión de logs y pausa entre celulares (10) |
+| `tests/pruebas-transferencia.ps1` | Listado y copia PC ↔ celular (módulos 32 y 33, sin adb real): rutas, parseo de `ls`, conflictos y errores (21) |
+| `tests/pruebas-ftp.ps1` | Partes puras de la pestaña FTP (módulo 49): formato de tamaños, carpeta padre del PC y dispositivo elegido y botón Home (6) |
+| `tests/pruebas-ftp-copia.ps1` | Copia entre paneles (módulos 68/69): sentido, efecto de soltar, carpeta destino, progreso, items, resumen y ejecutor async con un adb falso (13) |
+| `tests/pruebas-gestion.ps1` | Crear carpeta, borrar y renombrar (módulo 34 y su orquestación en 49, sin adb real): validación de nombres, rutas protegidas, comandos exactos y errores (24) |
 | `tests/pruebas-equivalencia.ps1` | Conservación de API y datos frente a `original/` (5; se omiten si falta `original/` o `dist/`) |
 | `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sintaxis, duplicados, contrato y build fresco |
 | `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local); su prueba |
@@ -108,7 +122,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `.gitignore` | Excluye artefactos, logs y datos personales del repositorio |
 
 ## Verificación y límites honestos
-- `verificar.bat` (build, 51/51 pruebas y auditoría) pasa en Windows con PowerShell 7; la GUI solo corre en Windows.
+- `verificar.bat` (build, 72/72 pruebas y auditoría) pasa en Windows con PowerShell 7; la GUI solo corre en Windows.
 - **No se pudo ejecutar WinForms ni un celular real aquí.** La GUI y el lanzamiento deben pasar smoke en Windows.
 - Las pruebas de identidad byte a byte de la migración inicial ya no son una puerta permanente:
   ahora se protege comportamiento, API y compatibilidad de datos mientras el código evoluciona.

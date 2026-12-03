@@ -36,6 +36,21 @@ Hasta 16 caben en el layout actual; la 17ª exige cambiar 45. `$ayudaSrc`: ayuda
 Helpers internos: `Get-PerfilStorePath`, `Write-PerfilStore`. Archivo ausente = lista vacía.
 JSON corrupto o versión desconocida: error, NO sobrescribir. Escritura con `.tmp` y respaldo `.bak`.
 Solo argumentos scrcpy; rechaza ejecutables, shell, `-s/--serial/--window-title` y `--camera-size` + `--max-size/-m`.
+### 32-transfer-listado.ps1 [datos, sin GUI]
+`$script:CarpetaCelular` (`/sdcard/Download/ScrcpyLanzador`); `Get-CarpetaRecibidos -Base` → `<Base>\transferencias\recibidos`.
+`Test-RutaCelular` (absoluta, sin `..` ni control), `ConvertTo-ShQuote`, `Join-RutaCelular`, `Get-PadreCelular`, `ConvertFrom-LsCelular`.
+`Get-EntradasCelular $id $ruta` y `Get-EntradasPc $ruta` → `@{Nombre,Tipo(dir|file|link),Tam,Fecha}`, carpetas primero; error = excepción con la causa.
+Celular: `ls -lA '<ruta>/'` (toybox, Android 6+); en Android 11+ `Android/data` y `Android/obb` no se pueden listar.
+### 33-transfer-copia.ps1 [motor, sin GUI]
+`Test-ExisteCelular`, `Get-NombreAlterno $nombre $existe $esCarpeta` (`x (2).ext`), `Get-ComandoTransfer` → args de `adb push|pull` (puro).
+`Invoke-Transfer -Id -Sentido Enviar|Recibir -Items @{Origen,Nombre,Tipo} -DirDestino -Conflicto -Progreso -Ejecutar` → `{Hechos,Omitidos,Errores,Cancelado}`.
+`-Conflicto` recibe `{Nombre,Tipo,Destino}` y devuelve `Sobrescribir|Omitir|Ambos|Cancelar` (texto u objeto `{Accion,Todos}`); sin callback = Omitir (nunca pisa).
+Carpeta existente + Sobrescribir = fusión. `-Ejecutar` es inyectable (la GUI pondrá uno asíncrono). Sin cmd.exe: el shell del celular solo recibe rutas con `ConvertTo-ShQuote`.
+### 34-transfer-gestion.ps1 [motor, sin GUI]
+`Test-NombreEntrada`, `Test-RutaCelularProtegida` (/, /sdcard, almacenamientos, Android/data), `Test-RutaPcProtegida`, `Get-ModoBorradoPc` (`Papelera` si la unidad es fija; si no, `Permanente`).
+`New-CarpetaPc $dir $nombre` y `New-CarpetaCelular $id $dir $nombre` → ruta; `Remove-EntradaPc $ruta [-Enviar]` (Papelera; ejecutor inyectable) y `Remove-EntradaCelular $id $ruta` (`rm -rf`, irreversible).
+B2d: `Rename-EntradaPc $dir $viejo $nuevo` y `Rename-EntradaCelular $id $dir $viejo $nuevo` (`mv`) → ruta nueva. Validan con `Test-NombreEntrada`, rechazan rutas protegidas y NUNCA pisan un nombre existente (`Ya existe`). Solo en PC se permite cambiar únicamente mayúsculas (Windows no distingue); el celular sí distingue.
+Todo error es excepción con la causa; el fallo de `mkdir`/`rm` se detecta por la salida (`$script:RxFalloShell`). Sin cmd.exe: rutas solo con `ConvertTo-ShQuote`.
 ### 35-gui-helpers.ps1
 `Set-Estado`, `Set-Reporte`, `Set-DoubleBuffer`, `New-Label`, `New-Button`, `New-Combo`, `Add-Ayuda`.
 ### 40-gui-ventana.ps1 [layout]
@@ -49,6 +64,12 @@ IDs y resoluciones dependen del dispositivo; no prometer que 0/1 o 1080p funcion
 ### 47-gui-perfiles.ps1 [layout]
 `$lbPerfiles`, `$txtPerfilNombre`, `$txtPerfilDesc`, `$txtPerfilArgs`,
 `$btnPerfilNuevo/Guardar/Eliminar/Usar`, `$lblPerfilEstado`. Sin lógica.
+### 48-gui-ftp.ps1 [layout]
+Agrega `$tp5` 'Archivos (FTP)' a `$tabs` (no toca 40). Por panel: `$lblFtpPc/$txtFtpPc/$btnFtpPcUp/$lvFtpPc` y `$lblFtpCel/$txtFtpCel/$btnFtpCelUp/$lvFtpCel`; `$btnFtpPcNueva/$btnFtpCelNueva` ('Nueva carpeta' junto al titulo); `$btnFtpPcHome/$btnFtpCelHome` ('Home' junto a la ruta); las listas tienen `LabelEdit`; `$btnFtpRef`, `$lblFtpInfo`. Sin logica.
+### 49-ftp-ui.ps1 [orquestación]
+`Format-Tam`, `Get-PadrePc` (puras), `Get-FtpDispositivo` (primer seleccionado en estado `device`), `Fill-FtpLista`, `Update-FtpPc`, `Update-FtpCel`, `Enter-FtpTab`, `Open-FtpItem 'pc'|'cel'`, `Go-FtpUp`, `Go-FtpRuta`, `Go-FtpHome 'pc'|'cel'` (PC = perfil del usuario, celular = `/sdcard`).
+Estado: `$script:FtpRutaPc` (inicio: perfil del usuario), `$script:FtpRutaCel` (inicio: `/sdcard`). Cada item de lista guarda su entrada `{Nombre,Tipo,Tam,Fecha}` en `Tag`.
+B2a: `Get-FtpSeleccionados`, `Get-FtpMensajeBorrar` (pura), `Remove-FtpSeleccion` (PC: Papelera; celular: `rm -rf`), `New-FtpCarpeta`. El renombrado (B2d) vive en 66. La copia vive en 68. Si el listado nuevo falla, se vuelve a la ruta anterior y se avisa. Celular ocupado = no lista.
 ### 50-ajustes.ps1
 `Get-ScrcpyArgs` → string; `Audio-Tocado`; `Save-Ajustes`; `Load-Ajustes`.
 Cámara solo emite flags si `$cbVid` ≠ 0. `--camera-size` excluye `--max-size`,
@@ -63,13 +84,25 @@ incluso si `--camera-size` viene en Argumentos extra. INI antiguo sin claves cá
 `Join-LogsTemp $log` → `$true` si unio todo (un temporal en uso devuelve `$false`; `Check-Procs` reintenta hasta 5 ticks), `Start-ScrcpySel`, `Check-Procs`. Lanza y vigila; título y serial los aporta el lanzador.
 Lanza `$ScrcpyExe` directo (sin `cmd.exe`, sin `|| pause`, sin `>>`). Con log: oculto y salida a `<log>.out/.err`,
 que `Check-Procs` une al `.log` al cerrar el proceso (un log por celular). Sin log: consola visible; si falla, aviso de activar el log.
+### 66-ftp-renombrar.ps1 [orquestación]
+`Rename-FtpItem $lado $e $nuevo` (recorta, ignora vacío o igual, valida, llama al motor 34, refresca; no actúa con `$script:Ocupado`), `Start-FtpRenombrar` (F2 → `BeginEdit`), `Complete-FtpRenombrar $lado $ev` (AfterLabelEdit: siempre `CancelEdit`, aplaza el cambio con `BeginInvoke` en `Invoke-FtpRenombrarPendiente`; estado `$script:FtpRenPend`).
 ### 67-perfiles-ui.ps1 [orquestación]
 `Initialize-PerfilesUI`, `Select-PerfilUI`, `New-PerfilUI`, `Save-PerfilUI`,
 `Remove-PerfilUI -Confirmed`, `Use-PerfilUI`; helper `Get-PerfilUISeleccionado`.
 Usar REEMPLAZA `$txtExtra` y actualiza vista previa; no lanza scrcpy ni acumula perfiles.
 Eliminar requiere confirmación desde 70. La descripción nunca se pasa al comando.
+### 68-ftp-copia.ps1 [orquestación]
+Copia entre paneles (solo copiar, sin mover). `ConvertTo-ArgWin`, `Invoke-AdbAsync` (ejecutor async: `Start-Process` + `Wait-Ms`, mismo contrato que `Run-Adb`; se inyecta en `Invoke-Transfer -Ejecutar`, 33 intacto).
+Puras: `Get-FtpSentido pc->cel Enviar|cel->pc Recibir`, `Get-FtpEfectoDrop $destino $origen` (`Copy|None`; el Explorador solo suelta en `cel`), `Get-FtpOrigenDrop`, `New-FtpItemsCopia`, `ConvertTo-FtpItemsPc`, `Get-FtpResumenCopia`.
+`Start-FtpCopia $sentido $items $dirDestino` (pone `$script:Ocupado` y `$script:FtpCopiando`, deshabilita `$tp5`, refresca el panel destino), `Copy-FtpSeleccion`, `Set-FtpPortapapeles`/`Invoke-FtpPegar` (Ctrl+C/V, portapapeles interno `$script:FtpPortapapeles`), `Start-FtpArrastre`, `Receive-FtpDrop $destino $e` (recibe el `DragEventArgs`; lo soltado se ejecuta fuera del drag con `BeginInvoke`).
+Soltar SOBRE una carpeta del panel destino copia dentro de ella; en espacio vacio o sobre un archivo, a la carpeta abierta. Mismo panel y Explorador->PC se ignoran. Con `$script:FtpCopiando` la ventana no se cierra (FormClosing en 70). `Start-FtpCopia` abre y cierra la ventana de progreso de 69.
+### 69-ftp-dialogos.ps1 [orquestación]
+Dialogos y avisos visuales de la copia (los llaman 68 y 70). `Show-FtpConflicto` (Sobrescribir/Omitir/Ambos/Cancelar + "Aplicar a todos"; Enter = Omitir, X/Esc = Cancelar).
+Progreso: `Show-FtpProgreso $total` (ventana no modal: barra n de total, nombre y tiempo con Timer; adb no da %, la barra avanza por item), `Update-FtpProgreso`, `Close-FtpProgreso`; puras `Get-FtpProgresoInfo` (lee el texto `Transfiriendo n de total: nombre` de 33) y `Format-Duracion`.
+Soltar: `Get-FtpDirDrop $lado $abierta $entrada` (pura: carpeta destino), `Get-FtpItemBajo`, `Set-FtpDropHover`/`Clear-FtpDropHover` (resalta la carpeta bajo el cursor). Estado: `$script:FtpProgreso`, `$script:FtpHover`.
 ### 70-eventos.ps1
-Handlers de controles, confirmación de borrado, timer 2 s y Shown. Delega en 50/55/60/65/67.
+Handlers de controles, confirmación de borrado, timer 2 s y Shown. Delega en 49/50/55/60/65/67.
+Arrastre (con resaltado de 69), Ctrl+C/V y cierre bloqueado durante la copia solo delegan en 68/69. Home, F2 y AfterLabelEdit solo delegan en 49/66. `Confirm-FtpBorrar` (Supr; MessageBox con 'No' por defecto) y `Request-FtpNuevaCarpeta` (InputBox) viven aquí; la lógica está en 49/34.
 ### 90-main.ps1
 Inicializa perfiles, carga ajustes, muestra ventana y registra cierre.
 
