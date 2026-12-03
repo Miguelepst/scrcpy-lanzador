@@ -4,6 +4,7 @@
 . (Join-Path $Root 'src/33-transfer-copia.ps1')
 . (Join-Path $Root 'src/34-transfer-gestion.ps1')
 . (Join-Path $Root 'src/49-ftp-ui.ps1')
+. (Join-Path $Root 'src/66-ftp-renombrar.ps1')
 
 # adb falso que ademas anota cada llamada (para comprobar el comando exacto y que no se llame de mas)
 $script:CallsG = @()

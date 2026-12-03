@@ -69,7 +69,7 @@ Agrega `$tp5` 'Archivos (FTP)' a `$tabs` (no toca 40). Por panel: `$lblFtpPc/$tx
 ### 49-ftp-ui.ps1 [orquestación]
 `Format-Tam`, `Get-PadrePc` (puras), `Get-FtpDispositivo` (primer seleccionado en estado `device`), `Fill-FtpLista`, `Update-FtpPc`, `Update-FtpCel`, `Enter-FtpTab`, `Open-FtpItem 'pc'|'cel'`, `Go-FtpUp`, `Go-FtpRuta`, `Go-FtpHome 'pc'|'cel'` (PC = perfil del usuario, celular = `/sdcard`).
 Estado: `$script:FtpRutaPc` (inicio: perfil del usuario), `$script:FtpRutaCel` (inicio: `/sdcard`). Cada item de lista guarda su entrada `{Nombre,Tipo,Tam,Fecha}` en `Tag`.
-B2a: `Get-FtpSeleccionados`, `Get-FtpMensajeBorrar` (pura), `Remove-FtpSeleccion` (PC: Papelera; celular: `rm -rf`), `New-FtpCarpeta`. B2d: `Rename-FtpItem $lado $e $nuevo` (recorta, ignora vacío o igual, valida, llama al motor 34, refresca; no actúa con `$script:Ocupado`), `Start-FtpRenombrar` (F2 → `BeginEdit`), `Complete-FtpRenombrar $lado $ev` (AfterLabelEdit: siempre `CancelEdit`, aplaza el cambio con `BeginInvoke` en `Invoke-FtpRenombrarPendiente`; estado `$script:FtpRenPend`). La copia vive en 68. Si el listado nuevo falla, se vuelve a la ruta anterior y se avisa. Celular ocupado = no lista.
+B2a: `Get-FtpSeleccionados`, `Get-FtpMensajeBorrar` (pura), `Remove-FtpSeleccion` (PC: Papelera; celular: `rm -rf`), `New-FtpCarpeta`. El renombrado (B2d) vive en 66. La copia vive en 68. Si el listado nuevo falla, se vuelve a la ruta anterior y se avisa. Celular ocupado = no lista.
 ### 50-ajustes.ps1
 `Get-ScrcpyArgs` → string; `Audio-Tocado`; `Save-Ajustes`; `Load-Ajustes`.
 Cámara solo emite flags si `$cbVid` ≠ 0. `--camera-size` excluye `--max-size`,
@@ -84,6 +84,8 @@ incluso si `--camera-size` viene en Argumentos extra. INI antiguo sin claves cá
 `Join-LogsTemp $log` → `$true` si unio todo (un temporal en uso devuelve `$false`; `Check-Procs` reintenta hasta 5 ticks), `Start-ScrcpySel`, `Check-Procs`. Lanza y vigila; título y serial los aporta el lanzador.
 Lanza `$ScrcpyExe` directo (sin `cmd.exe`, sin `|| pause`, sin `>>`). Con log: oculto y salida a `<log>.out/.err`,
 que `Check-Procs` une al `.log` al cerrar el proceso (un log por celular). Sin log: consola visible; si falla, aviso de activar el log.
+### 66-ftp-renombrar.ps1 [orquestación]
+`Rename-FtpItem $lado $e $nuevo` (recorta, ignora vacío o igual, valida, llama al motor 34, refresca; no actúa con `$script:Ocupado`), `Start-FtpRenombrar` (F2 → `BeginEdit`), `Complete-FtpRenombrar $lado $ev` (AfterLabelEdit: siempre `CancelEdit`, aplaza el cambio con `BeginInvoke` en `Invoke-FtpRenombrarPendiente`; estado `$script:FtpRenPend`).
 ### 67-perfiles-ui.ps1 [orquestación]
 `Initialize-PerfilesUI`, `Select-PerfilUI`, `New-PerfilUI`, `Save-PerfilUI`,
 `Remove-PerfilUI -Confirmed`, `Use-PerfilUI`; helper `Get-PerfilUISeleccionado`.
@@ -100,7 +102,7 @@ Progreso: `Show-FtpProgreso $total` (ventana no modal: barra n de total, nombre 
 Soltar: `Get-FtpDirDrop $lado $abierta $entrada` (pura: carpeta destino), `Get-FtpItemBajo`, `Set-FtpDropHover`/`Clear-FtpDropHover` (resalta la carpeta bajo el cursor). Estado: `$script:FtpProgreso`, `$script:FtpHover`.
 ### 70-eventos.ps1
 Handlers de controles, confirmación de borrado, timer 2 s y Shown. Delega en 49/50/55/60/65/67.
-Arrastre (con resaltado de 69), Ctrl+C/V y cierre bloqueado durante la copia solo delegan en 68/69. Home, F2 y AfterLabelEdit solo delegan en 49. `Confirm-FtpBorrar` (Supr; MessageBox con 'No' por defecto) y `Request-FtpNuevaCarpeta` (InputBox) viven aquí; la lógica está en 49/34.
+Arrastre (con resaltado de 69), Ctrl+C/V y cierre bloqueado durante la copia solo delegan en 68/69. Home, F2 y AfterLabelEdit solo delegan en 49/66. `Confirm-FtpBorrar` (Supr; MessageBox con 'No' por defecto) y `Request-FtpNuevaCarpeta` (InputBox) viven aquí; la lógica está en 49/34.
 ### 90-main.ps1
 Inicializa perfiles, carga ajustes, muestra ventana y registra cierre.
 
