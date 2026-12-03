@@ -68,7 +68,7 @@ Agrega `$tp5` 'Archivos (FTP)' a `$tabs` (no toca 40). Por panel: `$lblFtpPc/$tx
 ### 49-ftp-ui.ps1 [orquestación]
 `Format-Tam`, `Get-PadrePc` (puras), `Get-FtpDispositivo` (primer seleccionado en estado `device`), `Fill-FtpLista`, `Update-FtpPc`, `Update-FtpCel`, `Enter-FtpTab`, `Open-FtpItem 'pc'|'cel'`, `Go-FtpUp`, `Go-FtpRuta`.
 Estado: `$script:FtpRutaPc` (inicio: perfil del usuario), `$script:FtpRutaCel` (inicio: `/sdcard`). Cada item de lista guarda su entrada `{Nombre,Tipo,Tam,Fecha}` en `Tag`.
-B2a: `Get-FtpSeleccionados`, `Get-FtpMensajeBorrar` (pura), `Remove-FtpSeleccion` (PC: Papelera; celular: `rm -rf`), `New-FtpCarpeta`. Copiar, arrastrar y Ctrl+C/V llegan en B2b. Si el listado nuevo falla, se vuelve a la ruta anterior y se avisa. Celular ocupado = no lista.
+B2a: `Get-FtpSeleccionados`, `Get-FtpMensajeBorrar` (pura), `Remove-FtpSeleccion` (PC: Papelera; celular: `rm -rf`), `New-FtpCarpeta`. La copia vive en 68. Si el listado nuevo falla, se vuelve a la ruta anterior y se avisa. Celular ocupado = no lista.
 ### 50-ajustes.ps1
 `Get-ScrcpyArgs` → string; `Audio-Tocado`; `Save-Ajustes`; `Load-Ajustes`.
 Cámara solo emite flags si `$cbVid` ≠ 0. `--camera-size` excluye `--max-size`,
@@ -88,9 +88,14 @@ que `Check-Procs` une al `.log` al cerrar el proceso (un log por celular). Sin l
 `Remove-PerfilUI -Confirmed`, `Use-PerfilUI`; helper `Get-PerfilUISeleccionado`.
 Usar REEMPLAZA `$txtExtra` y actualiza vista previa; no lanza scrcpy ni acumula perfiles.
 Eliminar requiere confirmación desde 70. La descripción nunca se pasa al comando.
+### 68-ftp-copia.ps1 [orquestación]
+Copia entre paneles (solo copiar, sin mover). `ConvertTo-ArgWin`, `Invoke-AdbAsync` (ejecutor async: `Start-Process` + `Wait-Ms`, mismo contrato que `Run-Adb`; se inyecta en `Invoke-Transfer -Ejecutar`, 33 intacto).
+Puras: `Get-FtpSentido pc->cel Enviar|cel->pc Recibir`, `Get-FtpEfectoDrop $destino $origen` (`Copy|None`; el Explorador solo suelta en `cel`), `Get-FtpOrigenDrop`, `New-FtpItemsCopia`, `ConvertTo-FtpItemsPc`, `Get-FtpResumenCopia`.
+`Show-FtpConflicto` (Sobrescribir/Omitir/Ambos/Cancelar + "Aplicar a todos"; Enter = Omitir, X/Esc = Cancelar), `Start-FtpCopia $sentido $items $dirDestino` (pone `$script:Ocupado` y `$script:FtpCopiando`, deshabilita `$tp5`, refresca el panel destino), `Copy-FtpSeleccion`, `Set-FtpPortapapeles`/`Invoke-FtpPegar` (Ctrl+C/V, portapapeles interno `$script:FtpPortapapeles`), `Start-FtpArrastre`, `Receive-FtpDrop` (lo soltado se ejecuta fuera del drag con `BeginInvoke`).
+Soltar va a la carpeta abierta del panel destino; mismo panel y Explorador->PC se ignoran. Con `$script:FtpCopiando` la ventana no se cierra (FormClosing en 70).
 ### 70-eventos.ps1
 Handlers de controles, confirmación de borrado, timer 2 s y Shown. Delega en 49/50/55/60/65/67.
-`Confirm-FtpBorrar` (Supr; MessageBox con 'No' por defecto) y `Request-FtpNuevaCarpeta` (InputBox) viven aquí; la lógica está en 49/34.
+Arrastre, Ctrl+C/V y cierre bloqueado durante la copia solo delegan en 68. `Confirm-FtpBorrar` (Supr; MessageBox con 'No' por defecto) y `Request-FtpNuevaCarpeta` (InputBox) viven aquí; la lógica está en 49/34.
 ### 90-main.ps1
 Inicializa perfiles, carga ajustes, muestra ventana y registra cierre.
 

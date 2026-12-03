@@ -23,6 +23,7 @@ function New-PanelFtp([string]$titulo, [int]$x) {
     $lv2.FullRowSelect = $true
     $lv2.MultiSelect = $true
     $lv2.HideSelection = $false
+    $lv2.AllowDrop = $true
     $lv2.Location = New-Object System.Drawing.Point($x, 60)
     $lv2.Size = New-Object System.Drawing.Size(330, 330)
     [void]$lv2.Columns.Add('Nombre', 160)

@@ -1,6 +1,6 @@
 # ============================================================
 # Modulo 70 - Eventos: cableado de controles + timer
-# Solo asigna handlers. La logica vive en 49/50/55/60/65.
+# Solo asigna handlers. La logica vive en 49/50/55/60/65/68.
 # Crea $timer (2000 ms -> Check-Procs) y el handler Shown.
 # ============================================================
 foreach ($o in $opts) { $chk[$o.Id].Add_CheckedChanged({ Update-Cmd }) }
@@ -124,8 +124,19 @@ $btnFtpPcNueva.Add_Click({ Request-FtpNuevaCarpeta 'pc' })
 $btnFtpCelNueva.Add_Click({ Request-FtpNuevaCarpeta 'cel' })
 $lvFtpPc.Add_DoubleClick({ Open-FtpItem 'pc' })
 $lvFtpCel.Add_DoubleClick({ Open-FtpItem 'cel' })
-$lvFtpPc.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'pc' } elseif ($_.KeyCode -eq 'Back') { Go-FtpUp 'pc' } elseif ($_.KeyCode -eq 'Delete') { Confirm-FtpBorrar 'pc' } })
-$lvFtpCel.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'cel' } elseif ($_.KeyCode -eq 'Back') { Go-FtpUp 'cel' } elseif ($_.KeyCode -eq 'Delete') { Confirm-FtpBorrar 'cel' } })
+$lvFtpPc.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'pc' } elseif ($_.KeyCode -eq 'Back') { Go-FtpUp 'pc' } elseif ($_.KeyCode -eq 'Delete') { Confirm-FtpBorrar 'pc' } elseif ($_.Control -and $_.KeyCode -eq 'C') { Set-FtpPortapapeles 'pc' } elseif ($_.Control -and $_.KeyCode -eq 'V') { Invoke-FtpPegar 'pc' } })
+$lvFtpCel.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'cel' } elseif ($_.KeyCode -eq 'Back') { Go-FtpUp 'cel' } elseif ($_.KeyCode -eq 'Delete') { Confirm-FtpBorrar 'cel' } elseif ($_.Control -and $_.KeyCode -eq 'C') { Set-FtpPortapapeles 'cel' } elseif ($_.Control -and $_.KeyCode -eq 'V') { Invoke-FtpPegar 'cel' } })
+# Copia entre paneles (68): arrastrar y soltar. El Explorador solo suelta en Celular.
+$lvFtpPc.Add_ItemDrag({ Start-FtpArrastre 'pc' })
+$lvFtpCel.Add_ItemDrag({ Start-FtpArrastre 'cel' })
+$lvFtpPc.Add_DragEnter({ $_.Effect = Get-FtpEfectoDrop 'pc' (Get-FtpOrigenDrop $_.Data) })
+$lvFtpPc.Add_DragOver({ $_.Effect = Get-FtpEfectoDrop 'pc' (Get-FtpOrigenDrop $_.Data) })
+$lvFtpPc.Add_DragDrop({ Receive-FtpDrop 'pc' $_.Data })
+$lvFtpCel.Add_DragEnter({ $_.Effect = Get-FtpEfectoDrop 'cel' (Get-FtpOrigenDrop $_.Data) })
+$lvFtpCel.Add_DragOver({ $_.Effect = Get-FtpEfectoDrop 'cel' (Get-FtpOrigenDrop $_.Data) })
+$lvFtpCel.Add_DragDrop({ Receive-FtpDrop 'cel' $_.Data })
+# Con una copia en curso no se cierra la ventana (adb quedaria huerfano).
+$form.Add_FormClosing({ if ($script:FtpCopiando) { $_.Cancel = $true; Set-Estado 'Hay una copia en curso: espera a que termine.' 'warn' } })
 $txtFtpPc.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Go-FtpRuta 'pc' $txtFtpPc.Text.Trim() } })
 $txtFtpCel.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Go-FtpRuta 'cel' $txtFtpCel.Text.Trim() } })
 

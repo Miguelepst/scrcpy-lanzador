@@ -1,5 +1,5 @@
 # ============================================================
-# Modulo 49 - Orquestacion: pestana FTP (listar, navegar, crear carpeta y borrar; no copia)
+# Modulo 49 - Orquestacion: pestana FTP (listar, navegar, crear carpeta y borrar; la copia vive en 68)
 # Funciones: Format-Tam, Get-PadrePc, Get-FtpDispositivo, Fill-FtpLista,
 # Update-FtpPc, Update-FtpCel, Enter-FtpTab, Open-FtpItem, Go-FtpUp,
 # Go-FtpRuta, Get-FtpSeleccionados, Get-FtpMensajeBorrar, Remove-FtpSeleccion,
