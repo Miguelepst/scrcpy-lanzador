@@ -92,7 +92,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `ARQUITECTURA.md` | Blindaje, límites del diseño, datos versionados, Git y deuda técnica |
 | `AGENTS.md` | Reglas cortas para cualquier IA: orientación barata, compuerta de costo y modo mentor |
 | `CONTRATOS.md` | Mapa de API, controles, persistencia y reglas; contexto para la IA |
-| `PLANTILLA-CHAT.md` | Prompt reutilizable y mapa tarea→módulo |
+| `PLANTILLA-CHAT.md` | Prompt reutilizable, regla por capas y mapa tarea→módulo |
 | `docs/decisiones/` | Notas de decisiones de diseño (ADR); la 0002 explica por qué scrcpy se lanza directo, sin `cmd.exe` (la 0001 queda como historia) |
 | `src/*.ps1` | 23 módulos editables; aquí se hacen los cambios |
 | `build.ps1` / `build.bat` | Valida sintaxis, genera `dist/scrcpy_wifi.ps1` y copia el launcher a `dist/` |
@@ -113,6 +113,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local); su prueba |
 | `tests/probar-auditar.ps1` | Prueba de la auditoría: falla si un archivo de `tools/` o `tests/` no está nombrado en este README |
 | `tools/resumen-logs.ps1` / `tests/probar-resumen-logs.ps1` | Resume los logs en una línea por sesión (ver «Revisar logs»); su prueba corre en `verificar.bat` |
+| `tools/indice-modulos.ps1` / `tests/probar-indice-modulos.ps1` | Tabla de módulos (líneas, KB, capa) para estimar el costo de una tarea sin leer código; `-Prefijo 49,68` filtra; su prueba corre en `verificar.bat` |
 | `tools/dividir.py` | Ayuda para dividir un módulo que supera el límite de líneas |
 | `.githooks/post-commit`, `post-merge`, `post-rewrite` | Hooks que llaman a ese script tras cada commit, merge/pull y rebase/amend (ver paso 6 de Empezar) |
 | `verificar.bat` | Puerta de calidad: build + tests (incluida la del hook) + auditoría |

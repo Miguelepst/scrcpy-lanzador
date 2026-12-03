@@ -9,6 +9,13 @@ Si la IA pide más contexto, que indique la función o contrato concreto que fal
 | **No ve tu carpeta** (chat web sin acceso a archivos) | Versión A | Tú adjuntas `CONTRATOS.md` y los módulos del mapa; el prompt lleva las reglas completas |
 | **Ve tu carpeta** (Claude Project/Code con "Add folder", agentes con acceso al repo) | Versión B | La IA lee `AGENTS.md`, `CONTRATOS.md` y los módulos del mapa por su cuenta; el prompt solo fija tarea, límites y criterios |
 
+## Regla por capas (para tareas que no estan en la tabla)
+El prefijo numerico del modulo dice su capa: 00-25 base/adb, 30-34 motor/datos (sin GUI), 35-48 layout,
+49-69 orquestacion, 70 eventos, 90 main. Una funcion nueva suele tocar: motor (logica y errores) -> orquestacion
+(une GUI y motor) -> 70 (solo delega) -> layout si hay controles nuevos -> su prueba. Lee el contrato de esos modulos;
+`pwsh tools/indice-modulos.ps1 -Prefijo <n,n>` da lineas y KB para estimar el costo antes de abrir codigo.
+Al cerrar una tarea nueva, anade su fila a la tabla de abajo (la tabla es cache; la regla es la fuente).
+
 ## Mapa tarea → contexto
 | Tarea | Adjuntar o leer (además de CONTRATOS.md) |
 |---|---|
@@ -58,6 +65,18 @@ Criterios de aceptacion:
 ```
 Si la IA no encuentra la carpeta, pide "Add folder" (o el acceso equivalente) antes de responder.
 No asume contenido: lee primero. Git lo ejecutas tú.
+
+## Versión mínima: solo sé QUÉ quiero (no sé qué toca)
+Usa esto como primer mensaje cuando conoces el objetivo pero no los módulos ni el costo:
+```text
+Quiero lograr: [una frase, en tus palabras].
+No se que modulos toca ni cuanto cuesta. Lee HANDOFF.md, AGENTS.md y CONTRATOS.md, aplica la receta
+de AGENTS (capas, indice de modulos) y devuelveme una FICHA antes de editar:
+capas y modulos a tocar, costo estimado, fuera de alcance propuesto, criterios de aceptacion
+y las decisiones que me tocan a mi (con tu recomendacion). Git lo ejecuto yo.
+```
+La ficha que te devuelva ES la plantilla Versión B ya rellenada: revísala, corrige lo que no
+te cuadre, y respóndele "OK" o con tus cambios. Si falta algo en la ficha, pídelo antes del OK.
 
 ## Después de recibir la respuesta
 1. Revisa el diff tú mismo. 2. Aplica en `src/`. 3. Ejecuta `verificar.bat`.
