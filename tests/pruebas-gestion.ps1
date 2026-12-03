@@ -1,4 +1,4 @@
-# pruebas-gestion.ps1 - Crear carpeta y borrar (modulo 34) y su orquestacion en 49, sin GUI ni adb real.
+# pruebas-gestion.ps1 - Crear carpeta, borrar y renombrar (modulo 34) y su orquestacion en 49, sin GUI ni adb real.
 # Parte de tests/pruebas.ps1: se carga con dot-source, no se ejecuta sola.
 . (Join-Path $Root 'src/32-transfer-listado.ps1')
 . (Join-Path $Root 'src/33-transfer-copia.ps1')
@@ -169,6 +169,88 @@ Check 'New-FtpCarpeta (PC): recorta el nombre, crea en la ruta del panel y refre
     $script:EstG = @()
     $ok = New-FtpCarpeta 'pc' '  Desde panel  '
     $ok -and (Test-Path -LiteralPath (Join-Path $tG 'Desde panel') -PathType Container) -and ($script:Refrescos -eq 1) -and ($script:EstG[-1][0] -match 'Carpeta creada')
+}
+
+# --- Renombrar (34 y 49) ---
+Check 'Rename-EntradaPc: renombra, no pisa un nombre existente, permite solo mayusculas y rechaza malos nombres/inexistentes' {
+    $a = Join-Path $tG 'ren-a.txt'
+    Set-Content -LiteralPath $a -Value 'a'
+    Set-Content -LiteralPath (Join-Path $tG 'ren-b.txt') -Value 'b'
+    $r = Rename-EntradaPc $tG 'ren-a.txt' 'ren-c.txt'
+    $dup = $false
+    $mal = $false
+    $nox = $false
+    try { [void](Rename-EntradaPc $tG 'ren-c.txt' 'ren-b.txt') } catch { $dup = ($_.Exception.Message -match 'Ya existe') }
+    try { [void](Rename-EntradaPc $tG 'ren-c.txt' 'a/b') } catch { $mal = $true }
+    try { [void](Rename-EntradaPc $tG 'no-hay.txt' 'otro.txt') } catch { $nox = ($_.Exception.Message -match 'No existe') }
+    [void](Rename-EntradaPc $tG 'ren-c.txt' 'REN-C.txt')
+    $nombres = @(Get-ChildItem -LiteralPath $tG -File | ForEach-Object { $_.Name })
+    ($r -eq (Join-Path $tG 'ren-c.txt')) -and $dup -and $mal -and $nox -and ($nombres -ccontains 'REN-C.txt') -and ($nombres -contains 'ren-b.txt') -and -not ($nombres -contains 'ren-a.txt')
+}
+Check 'Rename-EntradaPc: una ruta protegida no se renombra' {
+    $e = $false
+    try { [void](Rename-EntradaPc 'C:\' 'Windows' 'Otro') } catch { $e = ($_.Exception.Message -match 'protegida') }
+    $e
+}
+Check 'Rename-EntradaCelular: manda mv con ambas rutas entre comillas y devuelve la ruta nueva' {
+    $script:CallsG = @()
+    $r = Rename-EntradaCelular 'ABC123' $dirG 'a b' "Mom's"
+    $c = @($script:CallsG | ForEach-Object { $_ -join ' ' })
+    ($r -eq "/sdcard/Download/Mom's") -and ($c -contains "-s ABC123 shell mv '/sdcard/Download/a b' '/sdcard/Download/Mom'\''s'")
+}
+Check 'Rename-EntradaCelular: nombre existente, nombre malo o ruta protegida no llegan a mv; el error de mv se propaga' {
+    $script:AdbMock["-s ABC123 shell test -e '/sdcard/Download/Ocupado' && echo SI || echo NO"] = "SI`n"
+    $script:AdbMock["-s ABC123 shell mv '/sdcard/Download/x' '/sdcard/Download/SinPermiso'"] = "mv: '/sdcard/Download/x': Permission denied`n"
+    $script:CallsG = @()
+    $e1 = $false
+    $e2 = $false
+    $e3 = $false
+    $e4 = $false
+    try { [void](Rename-EntradaCelular 'ABC123' $dirG 'x' 'Ocupado') } catch { $e1 = ($_.Exception.Message -match 'Ya existe') }
+    try { [void](Rename-EntradaCelular 'ABC123' $dirG 'x' 'a/b') } catch { $e2 = $true }
+    try { [void](Rename-EntradaCelular 'ABC123' '/sdcard' 'Android' 'Otro') } catch { $e3 = ($_.Exception.Message -match 'protegida') }
+    $sinMv = -not (@($script:CallsG | ForEach-Object { $_ -join ' ' }) -match ' mv ')
+    try { [void](Rename-EntradaCelular 'ABC123' $dirG 'x' 'SinPermiso') } catch { $e4 = ($_.Exception.Message -match 'Permission denied') }
+    $e1 -and $e2 -and $e3 -and $sinMv -and $e4
+}
+Check 'Rename-FtpItem: vacio, mismo nombre, nombre malo y ocupado no tocan el motor' {
+    $script:EstG = @()
+    $script:CallsG = @()
+    $e = [pscustomobject]@{ Nombre = 'x.txt' }
+    $script:Ocupado = $false
+    $a = Rename-FtpItem 'pc' $e '   '
+    $b = Rename-FtpItem 'pc' $e 'x.txt'
+    $c = Rename-FtpItem 'pc' $e 'a/b'
+    $script:Ocupado = $true
+    $d = Rename-FtpItem 'pc' $e 'y.txt'
+    $script:Ocupado = $false
+    (-not ($a -or $b -or $c -or $d)) -and ($script:EstG.Count -eq 2) -and ($script:EstG[0][1] -eq 'warn') -and (@($script:CallsG).Count -eq 0)
+}
+Check 'Rename-FtpItem (PC): recorta el nombre, renombra en la ruta del panel y refresca; un duplicado avisa con error' {
+    Set-Content -LiteralPath (Join-Path $tG 'p1.txt') -Value '1'
+    Set-Content -LiteralPath (Join-Path $tG 'p2.txt') -Value '2'
+    $script:FtpRutaPc = $tG
+    $script:Refrescos = 0
+    function Update-FtpPc { $script:Refrescos++; return $true }
+    $script:EstG = @()
+    $ok = Rename-FtpItem 'pc' ([pscustomobject]@{ Nombre = 'p1.txt' }) '  p3.txt  '
+    $okEst = $script:EstG[-1][0]
+    $dup = Rename-FtpItem 'pc' ([pscustomobject]@{ Nombre = 'p2.txt' }) 'p3.txt'
+    $ok -and (Test-Path -LiteralPath (Join-Path $tG 'p3.txt')) -and ($script:Refrescos -eq 1) -and ($okEst -match 'Renombrado') -and (-not $dup) -and ($script:EstG[-1][1] -eq 'err') -and ($script:EstG[-1][0] -match 'Ya existe')
+}
+Check 'Rename-FtpItem (celular): sin dispositivo avisa; con dispositivo usa la ruta del panel y refresca una vez' {
+    $script:FtpRutaCel = $dirG
+    $script:Refrescos = 0
+    function Update-FtpCel { $script:Refrescos++; return $true }
+    $script:EstG = @()
+    $script:CallsG = @()
+    $script:SelFake = @()
+    $a = Rename-FtpItem 'cel' ([pscustomobject]@{ Nombre = 'f' }) 'g'
+    $sinAdb = (@($script:CallsG).Count -eq 0) -and ($script:EstG[-1][1] -eq 'warn')
+    $script:SelFake = @([pscustomobject]@{ Id = 'ABC123'; Estado = 'device'; Modelo = 'T' })
+    $b = Rename-FtpItem 'cel' ([pscustomobject]@{ Nombre = 'f' }) 'g'
+    $c = @($script:CallsG | ForEach-Object { $_ -join ' ' })
+    (-not $a) -and $sinAdb -and $b -and ($script:Refrescos -eq 1) -and ($c -contains "-s ABC123 shell mv '/sdcard/Download/f' '/sdcard/Download/g'")
 }
 
 Remove-Item -LiteralPath $tG -Recurse -Force -ErrorAction SilentlyContinue

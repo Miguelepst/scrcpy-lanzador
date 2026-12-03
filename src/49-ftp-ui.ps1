@@ -2,8 +2,9 @@
 # Modulo 49 - Orquestacion: pestana FTP (listar, navegar, crear carpeta y borrar; la copia vive en 68)
 # Funciones: Format-Tam, Get-PadrePc, Get-FtpDispositivo, Fill-FtpLista,
 # Update-FtpPc, Update-FtpCel, Enter-FtpTab, Open-FtpItem, Go-FtpUp,
-# Go-FtpRuta, Get-FtpSeleccionados, Get-FtpMensajeBorrar, Remove-FtpSeleccion,
-# New-FtpCarpeta. Usa 32/34 (motor), 55 (Get-Seleccion) y controles de 48.
+# Go-FtpRuta, Go-FtpHome, Get-FtpSeleccionados, Get-FtpMensajeBorrar, Remove-FtpSeleccion,
+# New-FtpCarpeta, Rename-FtpItem, Start-FtpRenombrar, Complete-FtpRenombrar,
+# Invoke-FtpRenombrarPendiente. Usa 32/34 (motor), 55 (Get-Seleccion) y controles de 48.
 # ============================================================
 $script:FtpRutaPc = [Environment]::GetFolderPath('UserProfile')
 $script:FtpRutaCel = '/sdcard'
@@ -129,6 +130,12 @@ function Go-FtpRuta([string]$lado, [string]$ruta) {
     if (-not (Update-FtpCel)) { $script:FtpRutaCel = $ant; $txtFtpCel.Text = $ant }
 }
 
+# Inicio de cada panel: PC = perfil del usuario, celular = /sdcard.
+function Go-FtpHome([string]$lado) {
+    if ($lado -eq 'pc') { Go-FtpRuta 'pc' ([Environment]::GetFolderPath('UserProfile')) }
+    else { Go-FtpRuta 'cel' '/sdcard' }
+}
+
 # Entradas {Nombre,Tipo,Tam,Fecha} seleccionadas en el panel ('pc' | 'cel').
 function Get-FtpSeleccionados([string]$lado) {
     if ($lado -eq 'pc') { $lvx = $lvFtpPc } else { $lvx = $lvFtpCel }
@@ -190,4 +197,49 @@ function New-FtpCarpeta([string]$lado, [string]$nombre) {
     if ($lado -eq 'pc') { [void](Update-FtpPc) } else { [void](Update-FtpCel) }
     Set-Estado ('Carpeta creada: ' + $nombre) 'ok'
     return $true
+}
+
+# Renombra la entrada $e del panel a $nuevo (el motor valida y nunca pisa). Devuelve $true si renombro.
+function Rename-FtpItem([string]$lado, $e, [string]$nuevo) {
+    if ($script:Ocupado) { Set-Estado 'Espera a que termine la operacion en curso.' 'warn'; return $false }
+    $nuevo = $nuevo.Trim()
+    if ($nuevo -eq '' -or $nuevo -ceq $e.Nombre) { return $false }
+    if (-not (Test-NombreEntrada $nuevo)) { Set-Estado ('Nombre no valido: ' + $nuevo) 'warn'; return $false }
+    try {
+        if ($lado -eq 'pc') { [void](Rename-EntradaPc $script:FtpRutaPc $e.Nombre $nuevo) }
+        else {
+            $d = Get-FtpDispositivo
+            if ($null -eq $d) { Set-Estado 'Selecciona un celular listo en la primera pestana.' 'warn'; return $false }
+            [void](Rename-EntradaCelular $d.Id $script:FtpRutaCel $e.Nombre $nuevo)
+        }
+    }
+    catch { Set-Estado ('No pude renombrar: ' + $_.Exception.Message) 'err'; return $false }
+    if ($lado -eq 'pc') { [void](Update-FtpPc) } else { [void](Update-FtpCel) }
+    Set-Estado ('Renombrado: ' + $e.Nombre + ' -> ' + $nuevo) 'ok'
+    return $true
+}
+
+# F2: empieza la edicion del nombre (LabelEdit) del unico item seleccionado.
+function Start-FtpRenombrar([string]$lado) {
+    if ($lado -eq 'pc') { $lvx = $lvFtpPc } else { $lvx = $lvFtpCel }
+    if ($lvx.SelectedItems.Count -ne 1) { Set-Estado 'Selecciona un solo elemento para renombrar (F2).' 'warn'; return }
+    if ($script:Ocupado) { return }
+    $lvx.SelectedItems[0].BeginEdit()
+}
+
+# AfterLabelEdit: $ev.Label es $null si se cancelo. Siempre CancelEdit: el nombre nuevo lo muestra el refresco
+# (si el motor rechaza, queda el viejo). El cambio real se aplaza con BeginInvoke para no tocar la lista dentro del evento.
+function Complete-FtpRenombrar([string]$lado, $ev) {
+    $ev.CancelEdit = $true
+    if ($null -eq $ev.Label) { return }
+    if ($lado -eq 'pc') { $lvx = $lvFtpPc } else { $lvx = $lvFtpCel }
+    $script:FtpRenPend = @{ Lado = $lado; E = $lvx.Items[$ev.Item].Tag; Nuevo = [string]$ev.Label }
+    [void]$form.BeginInvoke([System.Windows.Forms.MethodInvoker]{ Invoke-FtpRenombrarPendiente })
+}
+
+function Invoke-FtpRenombrarPendiente {
+    $p = $script:FtpRenPend
+    $script:FtpRenPend = $null
+    if ($null -eq $p) { return }
+    [void](Rename-FtpItem $p.Lado $p.E $p.Nuevo)
 }

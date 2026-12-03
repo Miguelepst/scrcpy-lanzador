@@ -22,3 +22,12 @@ Check 'Get-FtpDispositivo: ignora los que no estan listos y toma el primero list
         [pscustomobject]@{ Id = 'Z9'; Estado = 'device' })
     (Get-FtpDispositivo).Id -eq 'ABC123'
 }
+
+Check 'Go-FtpHome: PC va al perfil del usuario y celular a /sdcard' {
+    $script:HomeCalls = @()
+    function Go-FtpRuta([string]$lado, [string]$ruta) { $script:HomeCalls += , @($lado, $ruta) }
+    Go-FtpHome 'pc'
+    Go-FtpHome 'cel'
+    ($script:HomeCalls[0][0] -eq 'pc') -and ($script:HomeCalls[0][1] -eq [Environment]::GetFolderPath('UserProfile')) -and
+    ($script:HomeCalls[1][0] -eq 'cel') -and ($script:HomeCalls[1][1] -eq '/sdcard')
+}

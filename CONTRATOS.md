@@ -49,6 +49,7 @@ Carpeta existente + Sobrescribir = fusión. `-Ejecutar` es inyectable (la GUI po
 ### 34-transfer-gestion.ps1 [motor, sin GUI]
 `Test-NombreEntrada`, `Test-RutaCelularProtegida` (/, /sdcard, almacenamientos, Android/data), `Test-RutaPcProtegida`, `Get-ModoBorradoPc` (`Papelera` si la unidad es fija; si no, `Permanente`).
 `New-CarpetaPc $dir $nombre` y `New-CarpetaCelular $id $dir $nombre` → ruta; `Remove-EntradaPc $ruta [-Enviar]` (Papelera; ejecutor inyectable) y `Remove-EntradaCelular $id $ruta` (`rm -rf`, irreversible).
+B2d: `Rename-EntradaPc $dir $viejo $nuevo` y `Rename-EntradaCelular $id $dir $viejo $nuevo` (`mv`) → ruta nueva. Validan con `Test-NombreEntrada`, rechazan rutas protegidas y NUNCA pisan un nombre existente (`Ya existe`). Solo en PC se permite cambiar únicamente mayúsculas (Windows no distingue); el celular sí distingue.
 Todo error es excepción con la causa; el fallo de `mkdir`/`rm` se detecta por la salida (`$script:RxFalloShell`). Sin cmd.exe: rutas solo con `ConvertTo-ShQuote`.
 ### 35-gui-helpers.ps1
 `Set-Estado`, `Set-Reporte`, `Set-DoubleBuffer`, `New-Label`, `New-Button`, `New-Combo`, `Add-Ayuda`.
@@ -64,11 +65,11 @@ IDs y resoluciones dependen del dispositivo; no prometer que 0/1 o 1080p funcion
 `$lbPerfiles`, `$txtPerfilNombre`, `$txtPerfilDesc`, `$txtPerfilArgs`,
 `$btnPerfilNuevo/Guardar/Eliminar/Usar`, `$lblPerfilEstado`. Sin lógica.
 ### 48-gui-ftp.ps1 [layout]
-Agrega `$tp5` 'Archivos (FTP)' a `$tabs` (no toca 40). Por panel: `$lblFtpPc/$txtFtpPc/$btnFtpPcUp/$lvFtpPc` y `$lblFtpCel/$txtFtpCel/$btnFtpCelUp/$lvFtpCel`; `$btnFtpPcNueva/$btnFtpCelNueva` ('Nueva carpeta' junto al titulo); `$btnFtpRef`, `$lblFtpInfo`. Sin logica.
+Agrega `$tp5` 'Archivos (FTP)' a `$tabs` (no toca 40). Por panel: `$lblFtpPc/$txtFtpPc/$btnFtpPcUp/$lvFtpPc` y `$lblFtpCel/$txtFtpCel/$btnFtpCelUp/$lvFtpCel`; `$btnFtpPcNueva/$btnFtpCelNueva` ('Nueva carpeta' junto al titulo); `$btnFtpPcHome/$btnFtpCelHome` ('Home' junto a la ruta); las listas tienen `LabelEdit`; `$btnFtpRef`, `$lblFtpInfo`. Sin logica.
 ### 49-ftp-ui.ps1 [orquestación]
-`Format-Tam`, `Get-PadrePc` (puras), `Get-FtpDispositivo` (primer seleccionado en estado `device`), `Fill-FtpLista`, `Update-FtpPc`, `Update-FtpCel`, `Enter-FtpTab`, `Open-FtpItem 'pc'|'cel'`, `Go-FtpUp`, `Go-FtpRuta`.
+`Format-Tam`, `Get-PadrePc` (puras), `Get-FtpDispositivo` (primer seleccionado en estado `device`), `Fill-FtpLista`, `Update-FtpPc`, `Update-FtpCel`, `Enter-FtpTab`, `Open-FtpItem 'pc'|'cel'`, `Go-FtpUp`, `Go-FtpRuta`, `Go-FtpHome 'pc'|'cel'` (PC = perfil del usuario, celular = `/sdcard`).
 Estado: `$script:FtpRutaPc` (inicio: perfil del usuario), `$script:FtpRutaCel` (inicio: `/sdcard`). Cada item de lista guarda su entrada `{Nombre,Tipo,Tam,Fecha}` en `Tag`.
-B2a: `Get-FtpSeleccionados`, `Get-FtpMensajeBorrar` (pura), `Remove-FtpSeleccion` (PC: Papelera; celular: `rm -rf`), `New-FtpCarpeta`. La copia vive en 68. Si el listado nuevo falla, se vuelve a la ruta anterior y se avisa. Celular ocupado = no lista.
+B2a: `Get-FtpSeleccionados`, `Get-FtpMensajeBorrar` (pura), `Remove-FtpSeleccion` (PC: Papelera; celular: `rm -rf`), `New-FtpCarpeta`. B2d: `Rename-FtpItem $lado $e $nuevo` (recorta, ignora vacío o igual, valida, llama al motor 34, refresca; no actúa con `$script:Ocupado`), `Start-FtpRenombrar` (F2 → `BeginEdit`), `Complete-FtpRenombrar $lado $ev` (AfterLabelEdit: siempre `CancelEdit`, aplaza el cambio con `BeginInvoke` en `Invoke-FtpRenombrarPendiente`; estado `$script:FtpRenPend`). La copia vive en 68. Si el listado nuevo falla, se vuelve a la ruta anterior y se avisa. Celular ocupado = no lista.
 ### 50-ajustes.ps1
 `Get-ScrcpyArgs` → string; `Audio-Tocado`; `Save-Ajustes`; `Load-Ajustes`.
 Cámara solo emite flags si `$cbVid` ≠ 0. `--camera-size` excluye `--max-size`,
@@ -99,7 +100,7 @@ Progreso: `Show-FtpProgreso $total` (ventana no modal: barra n de total, nombre 
 Soltar: `Get-FtpDirDrop $lado $abierta $entrada` (pura: carpeta destino), `Get-FtpItemBajo`, `Set-FtpDropHover`/`Clear-FtpDropHover` (resalta la carpeta bajo el cursor). Estado: `$script:FtpProgreso`, `$script:FtpHover`.
 ### 70-eventos.ps1
 Handlers de controles, confirmación de borrado, timer 2 s y Shown. Delega en 49/50/55/60/65/67.
-Arrastre (con resaltado de 69), Ctrl+C/V y cierre bloqueado durante la copia solo delegan en 68/69. `Confirm-FtpBorrar` (Supr; MessageBox con 'No' por defecto) y `Request-FtpNuevaCarpeta` (InputBox) viven aquí; la lógica está en 49/34.
+Arrastre (con resaltado de 69), Ctrl+C/V y cierre bloqueado durante la copia solo delegan en 68/69. Home, F2 y AfterLabelEdit solo delegan en 49. `Confirm-FtpBorrar` (Supr; MessageBox con 'No' por defecto) y `Request-FtpNuevaCarpeta` (InputBox) viven aquí; la lógica está en 49/34.
 ### 90-main.ps1
 Inicializa perfiles, carga ajustes, muestra ventana y registra cierre.
 
