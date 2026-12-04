@@ -2,14 +2,15 @@
 # Modulo 34 - Gestion de archivos: crear carpeta, borrar y renombrar (PC y celular)
 # Funciones: Test-NombreEntrada, Test-RutaCelularProtegida, Test-RutaPcProtegida,
 # Get-ModoBorradoPc, New-CarpetaPc, New-CarpetaCelular, Remove-EntradaPc,
-# Remove-EntradaCelular, Rename-EntradaPc, Rename-EntradaCelular. Sin GUI: la confirmacion vive en 70.
+# Remove-EntradaCelular, Rename-EntradaPc, Rename-EntradaCelular, Test-DestinoEnOrigen, Move-EntradaPc,
+# Move-EntradaCelular (mover/copiar dentro del mismo panel). Sin GUI: la confirmacion vive en 70.
 # PC: el borrado va a la Papelera. Celular: rm -rf, irreversible. Renombrar nunca pisa un nombre existente.
 # Depende de: 10-utilidades, 32-transfer-listado y 33 (Test-ExisteCelular).
 # ============================================================
 try { Add-Type -AssemblyName Microsoft.VisualBasic -ErrorAction Stop } catch { }
 
 # Salida de shell/adb que indica fallo (mkdir/rm de toybox no devuelven codigo de salida a Run-Adb).
-$script:RxFalloShell = '(?im)(cannot|couldn''t|denied|not permitted|read-only|failed|^mkdir:|^rm:|^mv:|no such|not found|offline|no devices/emulators|error)'
+$script:RxFalloShell = '(?im)(cannot|couldn''t|denied|not permitted|read-only|failed|^mkdir:|^rm:|^mv:|^cp:|no such|not found|offline|no devices/emulators|error)'
 
 # Nombre de una entrada nueva (carpeta). Vale para PC y celular; el mas estricto gana.
 function Test-NombreEntrada([string]$n) {
@@ -120,5 +121,70 @@ function Rename-EntradaCelular([string]$id, [string]$dir, [string]$viejo, [strin
     if (Test-ExisteCelular $id $destino) { throw ('Ya existe: ' + $nuevo) }
     $o = Run-Adb @('-s', $id, 'shell', ('mv ' + (ConvertTo-ShQuote $origen) + ' ' + (ConvertTo-ShQuote $destino)))
     if ($o -match $script:RxFalloShell) { throw ('mv: ' + $o.Trim()) }
+    return $destino
+}
+
+# --- Mover y copiar dentro del mismo panel (71). Nunca pisa: si el nombre existe, 'x (2)'. ---
+# $true si $dirDestino es $origen o cuelga de el (meter una carpeta dentro de si misma). PC no distingue mayusculas.
+function Test-DestinoEnOrigen([string]$origen, [string]$dirDestino, [bool]$esPc) {
+    if ($esPc) {
+        $o = [System.IO.Path]::GetFullPath($origen).TrimEnd('\', '/')
+        $d = [System.IO.Path]::GetFullPath($dirDestino).TrimEnd('\', '/')
+        $cmp = [System.StringComparison]::OrdinalIgnoreCase
+        $sep = '\'
+    }
+    else {
+        $o = ($origen -replace '/+', '/').TrimEnd('/')
+        $d = ($dirDestino -replace '/+', '/').TrimEnd('/')
+        $cmp = [System.StringComparison]::Ordinal
+        $sep = '/'
+    }
+    return ($d.Equals($o, $cmp) -or $d.StartsWith($o + $sep, $cmp))
+}
+
+# Mueve (o copia con -Copiar) $origen dentro de $dirDestino y devuelve la ruta nueva.
+# Mover a la carpeta donde ya esta no hace nada y devuelve $null.
+function Move-EntradaPc([string]$origen, [string]$dirDestino, [switch]$Copiar) {
+    if (Test-RutaPcProtegida $origen) { throw ('Ruta protegida, no se mueve ni se copia: ' + $origen) }
+    if (-not (Test-Path -LiteralPath $origen)) { throw ('No existe: ' + $origen) }
+    if (-not (Test-Path -LiteralPath $dirDestino -PathType Container)) { throw ('Destino no valido: ' + $dirDestino) }
+    $esDir = Test-Path -LiteralPath $origen -PathType Container
+    $nombre = [System.IO.Path]::GetFileName($origen.TrimEnd('\', '/'))
+    if ($esDir -and (Test-DestinoEnOrigen $origen $dirDestino $true)) { throw ('No se puede meter una carpeta dentro de si misma: ' + $nombre) }
+    $padre = [System.IO.Path]::GetDirectoryName([System.IO.Path]::GetFullPath($origen).TrimEnd('\', '/'))
+    if (-not $Copiar -and ($padre.TrimEnd('\', '/') -ieq [System.IO.Path]::GetFullPath($dirDestino).TrimEnd('\', '/'))) { return $null }
+    $final = $nombre
+    if (Test-Path -LiteralPath (Join-Path $dirDestino $nombre)) {
+        $existe = { param($n) Test-Path -LiteralPath (Join-Path $dirDestino $n) }.GetNewClosure()
+        $final = Get-NombreAlterno $nombre $existe $esDir
+    }
+    $destino = Join-Path $dirDestino $final
+    if ($Copiar) { Copy-Item -LiteralPath $origen -Destination $destino -Recurse -ErrorAction Stop }
+    else { Move-Item -LiteralPath $origen -Destination $destino -ErrorAction Stop }
+    return $destino
+}
+
+# mv / cp -r por adb. $Ejecutar (opcional, recibe string[]) deja que la GUI use el ejecutor async (68).
+function Move-EntradaCelular([string]$id, [string]$origen, [string]$dirDestino, [bool]$esCarpeta, [switch]$Copiar, [scriptblock]$Ejecutar = $null) {
+    if (-not (Test-RutaCelular $origen) -or -not (Test-RutaCelular $dirDestino)) { throw ('Ruta del celular no valida: ' + $origen + ' -> ' + $dirDestino) }
+    $o = ($origen -replace '/+', '/').TrimEnd('/')
+    $dd = ($dirDestino -replace '/+', '/').TrimEnd('/')
+    if (Test-RutaCelularProtegida $o) { throw ('Ruta protegida, no se mueve ni se copia: ' + $o) }
+    $nombre = $o.Substring($o.LastIndexOf('/') + 1)
+    if ($esCarpeta -and (Test-DestinoEnOrigen $o $dd $false)) { throw ('No se puede meter una carpeta dentro de si misma: ' + $nombre) }
+    $t = Run-Adb @('-s', $id, 'shell', ('test -d ' + (ConvertTo-ShQuote $dd) + ' && echo SI || echo NO'))
+    if ($t -match '(?i)offline|no devices/emulators|not found|unauthorized') { throw ('Celular no disponible: ' + $t.Trim()) }
+    if ($t.Trim() -ne 'SI') { throw ('Destino no valido: ' + $dd) }
+    if (-not $Copiar -and ($o.Substring(0, $o.LastIndexOf('/')) -ceq $dd)) { return $null }
+    $final = $nombre
+    if (Test-ExisteCelular $id (Join-RutaCelular $dd $nombre)) {
+        $existe = { param($n) Test-ExisteCelular $id (Join-RutaCelular $dd $n) }.GetNewClosure()
+        $final = Get-NombreAlterno $nombre $existe $esCarpeta
+    }
+    $destino = Join-RutaCelular $dd $final
+    if ($Copiar) { $cmd = 'cp -r ' } else { $cmd = 'mv ' }
+    if ($null -eq $Ejecutar) { $Ejecutar = { param($a) Run-Adb $a } }
+    $r = & $Ejecutar @('-s', $id, 'shell', ($cmd + (ConvertTo-ShQuote $o) + ' ' + (ConvertTo-ShQuote $destino)))
+    if ([string]$r -match $script:RxFalloShell) { throw ($cmd.Trim() + ': ' + ([string]$r).Trim()) }
     return $destino
 }
