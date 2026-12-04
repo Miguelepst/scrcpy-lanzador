@@ -95,11 +95,11 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `CONTRATOS.md` | Mapa de API, controles, persistencia y reglas; contexto para la IA |
 | `PLANTILLA-CHAT.md` | Prompt reutilizable, regla por capas y mapa tarea→módulo |
 | `docs/decisiones/` | Notas de decisiones de diseño (ADR); la 0002 explica por qué scrcpy se lanza directo, sin `cmd.exe` (la 0001 queda como historia) |
-| `src/*.ps1` | 23 módulos editables; aquí se hacen los cambios |
+| `src/*.ps1` | 24 módulos editables; aquí se hacen los cambios |
 | `build.ps1` / `build.bat` | Valida sintaxis, genera `dist/scrcpy_wifi.ps1` y copia el launcher a `dist/` |
 | `launcher/scrcpy_wifi.bat` | Lanzador de doble clic (`pwsh.exe`); fuente del `.bat` que copia el build (se normaliza a CRLF) |
 | `tests/probar-build.ps1` | Prueba del build: el `.bat` llega a `dist/` con CRLF y `pwsh.exe`; sin launcher, el build falla |
-| `tests/pruebas.ps1` / `pruebas.bat` | 149 pruebas automáticas de lógica, datos y controladores (sin WinForms real); orquesta las partes de abajo y suma un solo resultado |
+| `tests/pruebas.ps1` / `pruebas.bat` | 155 pruebas automáticas de lógica, datos y controladores (sin WinForms real); orquesta las partes de abajo y suma un solo resultado |
 | `tests/lib-pruebas.ps1` | Base común de las pruebas: `Check`, entorno simulado, mocks de adb y controles falsos |
 | `tests/pruebas-adb.ps1` | Pruebas de utilidades, adb, conexión WiFi y reporte (9) |
 | `tests/pruebas-args.ps1` | Pruebas de argumentos scrcpy, INI y cámara (13) |
@@ -111,6 +111,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `tests/pruebas-temas.ps1` | Temas de color (módulo 36 y clave `tema` del INI): paletas completas, contraste ≥ 4,5:1 en texto y estados, Oscuro cómodo cerca de 9:1 y INI viejo o desconocido = Claro, acento visible y Oscuro distinto de Oscuro cómodo y guarda contra colores sueltos fuera de 36/53/54 (13) |
 | `tests/pruebas-ftp-mover.ps1` | Mover y copiar dentro de un mismo panel (módulos 34 y 71, adb falso): destino en origen, nombre alterno, protegidas, celular desconectado, Ctrl+X/V y soltar (21) |
 | `tests/pruebas-gestion.ps1` | Crear carpeta, borrar y renombrar (módulo 34 y su orquestación en 49, sin adb real): validación de nombres, rutas protegidas, comandos exactos y errores (24) |
+| `tests/pruebas-scroll.ps1` | Scroll horizontal con Shift (módulo 37): cálculo puro de pasos por muesca y no-op seguro sin lista (6) |
 | `tests/pruebas-equivalencia.ps1` | Conservación de API y datos frente a `original/` (5; se omiten si falta `original/` o `dist/`) |
 | `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sintaxis, duplicados, contrato y build fresco |
 | `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local); su prueba |
