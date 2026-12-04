@@ -1,5 +1,5 @@
 # ============================================================
-# Modulo 68 - Orquestacion: copia entre paneles de la pestana FTP (solo copiar, no mover)
+# Modulo 68 - Orquestacion: copia entre paneles de la pestana FTP (solo copiar; mover/copiar en el mismo panel: 71)
 # Funciones: ConvertTo-ArgWin, Invoke-AdbAsync (ejecutor async que se inyecta a 33),
 # Get-FtpSentido, Get-FtpEfectoDrop, Get-FtpOrigenDrop, Get-FtpRutaPanel,
 # New-FtpItemsCopia, ConvertTo-FtpItemsPc, Get-FtpResumenCopia,
@@ -8,7 +8,7 @@
 # Usa 33 (Invoke-Transfer, intacto), 49 (rutas, seleccion), 10 (Wait-Ms), 35 (Set-Estado)
 # y 69 (conflicto, progreso, carpeta destino del soltar y resaltado).
 # ============================================================
-$script:FtpPortapapeles = $null   # @{Lado; Items; DevId}
+$script:FtpPortapapeles = $null   # @{Lado; Items; DevId; Modo Copy|Move}
 $script:FtpCopiando = $false      # true durante la copia: bloquea cerrar la ventana (70)
 $script:FtpDropPend = $null       # @{Sentido; Items; Dir}: lo soltado, se ejecuta fuera del drag
 
@@ -51,12 +51,13 @@ function Get-FtpSentido([string]$origen, [string]$destino) {
 }
 
 # Efecto del soltar sobre el panel $destino. $origen: 'pc' | 'cel' | 'explorador' | ''.
-# El Explorador solo puede soltar en el panel Celular.
-function Get-FtpEfectoDrop([string]$destino, [string]$origen) {
+# El Explorador solo puede soltar en el panel Celular. Mismo panel (71): Move, o Copy con $ctrl.
+function Get-FtpEfectoDrop([string]$destino, [string]$origen, [bool]$ctrl = $false) {
     if ($origen -eq 'explorador') {
         if ($destino -eq 'cel') { return 'Copy' } else { return 'None' }
     }
     if ($null -ne (Get-FtpSentido $origen $destino)) { return 'Copy' }
+    if ($origen -eq $destino -and ($destino -eq 'pc' -or $destino -eq 'cel')) { if ($ctrl) { return 'Copy' } else { return 'Move' } }
     return 'None'
 }
 
@@ -163,7 +164,7 @@ function Set-FtpPortapapeles([string]$lado) {
         $devId = [string]$d.Id
     }
     $items = @(New-FtpItemsCopia $lado (Get-FtpRutaPanel $lado) $ent)
-    $script:FtpPortapapeles = @{ Lado = $lado; Items = $items; DevId = $devId }
+    $script:FtpPortapapeles = @{ Lado = $lado; Items = $items; DevId = $devId; Modo = 'Copy' }
     Set-Estado ('Copiado: ' + $items.Count + ' elemento(s). Pega con Ctrl+V en el otro panel.') 'info'
 }
 
@@ -171,6 +172,8 @@ function Set-FtpPortapapeles([string]$lado) {
 function Invoke-FtpPegar([string]$destino) {
     $c = $script:FtpPortapapeles
     if ($null -eq $c) { Set-Estado 'Nada que pegar: copia primero con Ctrl+C.' 'warn'; return }
+    if ($c.Lado -eq $destino) { Invoke-FtpPegarMismo $destino; return }
+    if ($c.Modo -eq 'Move') { Set-Estado 'Mover entre PC y celular no esta disponible: usa Ctrl+C para copiar.' 'warn'; return }
     $sentido = Get-FtpSentido $c.Lado $destino
     if ($null -eq $sentido) { Set-Estado 'Pega en el otro panel.' 'warn'; return }
     if ($c.Lado -eq 'cel') {
@@ -187,7 +190,7 @@ function Start-FtpArrastre([string]$lado) {
     if ($lado -eq 'pc') { $lvx = $lvFtpPc } else { $lvx = $lvFtpCel }
     $do = New-Object System.Windows.Forms.DataObject
     $do.SetData('FtpLado', $lado)
-    [void]$lvx.DoDragDrop($do, [System.Windows.Forms.DragDropEffects]::Copy)
+    [void]$lvx.DoDragDrop($do, ([System.Windows.Forms.DragDropEffects]::Copy -bor [System.Windows.Forms.DragDropEffects]::Move))
 }
 
 # Soltar sobre el panel $destino ($e = DragEventArgs): arma lo pendiente ahora y lo ejecuta fuera del
@@ -200,6 +203,7 @@ function Receive-FtpDrop([string]$destino, $e) {
     Clear-FtpDropHover
     if ($script:FtpCopiando) { return }
     $origen = Get-FtpOrigenDrop $data
+    if ($origen -eq $destino) { Receive-FtpDropMismo $destino $e $bajo; return }
     if ((Get-FtpEfectoDrop $destino $origen) -ne 'Copy') { return }
     $dir = Get-FtpDirDrop $destino (Get-FtpRutaPanel $destino) $bajo
     if ($origen -eq 'explorador') {

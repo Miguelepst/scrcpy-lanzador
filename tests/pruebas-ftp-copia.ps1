@@ -19,10 +19,10 @@ Check 'Get-FtpSentido: pc->cel Enviar, cel->pc Recibir, mismo panel o vacio $nul
     ((Get-FtpSentido 'pc' 'cel') -eq 'Enviar') -and ((Get-FtpSentido 'cel' 'pc') -eq 'Recibir') -and
     ($null -eq (Get-FtpSentido 'pc' 'pc')) -and ($null -eq (Get-FtpSentido 'cel' 'cel')) -and ($null -eq (Get-FtpSentido '' 'pc'))
 }
-Check 'Get-FtpEfectoDrop: entre paneles Copy; Explorador solo a cel; mismo panel y desconocido None' {
+Check 'Get-FtpEfectoDrop: entre paneles Copy; Explorador solo a cel; mismo panel Move (71) y desconocido None' {
     ((Get-FtpEfectoDrop 'cel' 'pc') -eq 'Copy') -and ((Get-FtpEfectoDrop 'pc' 'cel') -eq 'Copy') -and
     ((Get-FtpEfectoDrop 'cel' 'explorador') -eq 'Copy') -and ((Get-FtpEfectoDrop 'pc' 'explorador') -eq 'None') -and
-    ((Get-FtpEfectoDrop 'pc' 'pc') -eq 'None') -and ((Get-FtpEfectoDrop 'cel' '') -eq 'None')
+    ((Get-FtpEfectoDrop 'pc' 'pc') -eq 'Move') -and ((Get-FtpEfectoDrop 'cel' '') -eq 'None')
 }
 Check 'Get-FtpOrigenDrop: $null da vacio' { (Get-FtpOrigenDrop $null) -eq '' }
 Check 'New-FtpItemsCopia: arma el Origen por lado (PC con Join-Path, celular con barras y apostrofe)' {

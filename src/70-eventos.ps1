@@ -1,6 +1,6 @@
 # ============================================================
 # Modulo 70 - Eventos: cableado de controles + timer
-# Solo asigna handlers. La logica vive en 49/50/55/60/65/68.
+# Solo asigna handlers. La logica vive en 49/50/55/60/65/68/71.
 # Crea $timer (2000 ms -> Check-Procs) y el handler Shown.
 # ============================================================
 foreach ($o in $opts) { $chk[$o.Id].Add_CheckedChanged({ Update-Cmd }) }
@@ -126,19 +126,19 @@ $btnFtpPcNueva.Add_Click({ Request-FtpNuevaCarpeta 'pc' })
 $btnFtpCelNueva.Add_Click({ Request-FtpNuevaCarpeta 'cel' })
 $lvFtpPc.Add_DoubleClick({ Open-FtpItem 'pc' })
 $lvFtpCel.Add_DoubleClick({ Open-FtpItem 'cel' })
-$lvFtpPc.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'pc' } elseif ($_.KeyCode -eq 'Back') { Go-FtpUp 'pc' } elseif ($_.KeyCode -eq 'Delete') { Confirm-FtpBorrar 'pc' } elseif ($_.KeyCode -eq 'F2') { Start-FtpRenombrar 'pc' } elseif ($_.Control -and $_.KeyCode -eq 'C') { Set-FtpPortapapeles 'pc' } elseif ($_.Control -and $_.KeyCode -eq 'V') { Invoke-FtpPegar 'pc' } })
-$lvFtpCel.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'cel' } elseif ($_.KeyCode -eq 'Back') { Go-FtpUp 'cel' } elseif ($_.KeyCode -eq 'Delete') { Confirm-FtpBorrar 'cel' } elseif ($_.KeyCode -eq 'F2') { Start-FtpRenombrar 'cel' } elseif ($_.Control -and $_.KeyCode -eq 'C') { Set-FtpPortapapeles 'cel' } elseif ($_.Control -and $_.KeyCode -eq 'V') { Invoke-FtpPegar 'cel' } })
+$lvFtpPc.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'pc' } elseif ($_.KeyCode -eq 'Back') { Go-FtpUp 'pc' } elseif ($_.KeyCode -eq 'Delete') { Confirm-FtpBorrar 'pc' } elseif ($_.KeyCode -eq 'F2') { Start-FtpRenombrar 'pc' } elseif ($_.Control -and $_.KeyCode -eq 'C') { Set-FtpPortapapeles 'pc' } elseif ($_.Control -and $_.KeyCode -eq 'X') { Set-FtpCortar 'pc' } elseif ($_.Control -and $_.KeyCode -eq 'V') { Invoke-FtpPegar 'pc' } })
+$lvFtpCel.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'cel' } elseif ($_.KeyCode -eq 'Back') { Go-FtpUp 'cel' } elseif ($_.KeyCode -eq 'Delete') { Confirm-FtpBorrar 'cel' } elseif ($_.KeyCode -eq 'F2') { Start-FtpRenombrar 'cel' } elseif ($_.Control -and $_.KeyCode -eq 'C') { Set-FtpPortapapeles 'cel' } elseif ($_.Control -and $_.KeyCode -eq 'X') { Set-FtpCortar 'cel' } elseif ($_.Control -and $_.KeyCode -eq 'V') { Invoke-FtpPegar 'cel' } })
 $lvFtpPc.Add_AfterLabelEdit({ Complete-FtpRenombrar 'pc' $_ })
 $lvFtpCel.Add_AfterLabelEdit({ Complete-FtpRenombrar 'cel' $_ })
-# Copia entre paneles (68/69): arrastrar y soltar; sobre una carpeta copia dentro (resaltada). El Explorador solo suelta en Celular.
+# Arrastrar y soltar (68/69/71): entre paneles copia; en el mismo panel sobre una carpeta mueve (Ctrl copia). El Explorador solo suelta en Celular.
 $lvFtpPc.Add_ItemDrag({ Start-FtpArrastre 'pc' })
 $lvFtpCel.Add_ItemDrag({ Start-FtpArrastre 'cel' })
-$lvFtpPc.Add_DragEnter({ $_.Effect = Get-FtpEfectoDrop 'pc' (Get-FtpOrigenDrop $_.Data) })
-$lvFtpPc.Add_DragOver({ $_.Effect = Get-FtpEfectoDrop 'pc' (Get-FtpOrigenDrop $_.Data); Set-FtpDropHover 'pc' $_ })
+$lvFtpPc.Add_DragEnter({ $_.Effect = Get-FtpEfectoDrop 'pc' (Get-FtpOrigenDrop $_.Data) ((([int]$_.KeyState) -band 8) -ne 0) })
+$lvFtpPc.Add_DragOver({ $_.Effect = Get-FtpEfectoDrop 'pc' (Get-FtpOrigenDrop $_.Data) ((([int]$_.KeyState) -band 8) -ne 0); Set-FtpDropHover 'pc' $_ })
 $lvFtpPc.Add_DragLeave({ Clear-FtpDropHover })
 $lvFtpPc.Add_DragDrop({ Receive-FtpDrop 'pc' $_ })
-$lvFtpCel.Add_DragEnter({ $_.Effect = Get-FtpEfectoDrop 'cel' (Get-FtpOrigenDrop $_.Data) })
-$lvFtpCel.Add_DragOver({ $_.Effect = Get-FtpEfectoDrop 'cel' (Get-FtpOrigenDrop $_.Data); Set-FtpDropHover 'cel' $_ })
+$lvFtpCel.Add_DragEnter({ $_.Effect = Get-FtpEfectoDrop 'cel' (Get-FtpOrigenDrop $_.Data) ((([int]$_.KeyState) -band 8) -ne 0) })
+$lvFtpCel.Add_DragOver({ $_.Effect = Get-FtpEfectoDrop 'cel' (Get-FtpOrigenDrop $_.Data) ((([int]$_.KeyState) -band 8) -ne 0); Set-FtpDropHover 'cel' $_ })
 $lvFtpCel.Add_DragLeave({ Clear-FtpDropHover })
 $lvFtpCel.Add_DragDrop({ Receive-FtpDrop 'cel' $_ })
 # Con una copia en curso no se cierra la ventana (adb quedaria huerfano).
