@@ -1,10 +1,10 @@
 # ============================================================
 # Modulo 53 - Temas de color: aplicar a la GUI (orquestacion)
-# Funciones: Apply-Tema, Set-TemaControl, Set-TemaEspeciales, Set-TemaNativo,
+# Funciones: Apply-Tema, Set-TemaControl, Set-TemaEspeciales, Set-TemaClasico,
 # Set-TemaTitulo, Set-TemaPestanas, Draw-TemaTab, Set-ListaColores.
-# Usa 36 (paletas) y los controles de 40-48. Lo llaman 69, 70 y 90.
-# Nativos (Windows 11): barra de titulo oscura (DWM), scrollbars y cabeceras
-# (SetWindowTheme DarkMode_Explorer) y pestanas con dibujo propio. Si fallan, se ignoran.
+# Usa 36 (paletas), 54 (listas con dibujo propio) y los controles de 40-48. Lo llaman 69, 70 y 90.
+# Nativos: barra de titulo oscura (DWM) y barra de progreso sin estilo visual. Scrollbars y marco de pestanas
+# son del sistema y no se pueden tematizar en WinForms (ver CONTRATOS). Si un nativo falla, se ignora.
 # ============================================================
 if (-not ('ScrcpyTema.Nativo' -as [type])) {
     Add-Type -Namespace 'ScrcpyTema' -Name 'Nativo' -MemberDefinition @'
@@ -15,13 +15,15 @@ public static extern int SetWindowTheme(System.IntPtr hwnd, string app, string i
 '@
 }
 
+# Barra de titulo: pide el modo oscuro de Windows (atributo 20). Si el sistema no lo soporta, queda como esta.
 function Set-TemaTitulo($f, [bool]$oscuro) {
     try { $v = [int]$oscuro; [void][ScrcpyTema.Nativo]::DwmSetWindowAttribute($f.Handle, 20, [ref]$v, 4) } catch { }
 }
 
-function Set-TemaNativo($c, [bool]$oscuro) {
+# Sin estilo visual (clasico) para que el control respete BackColor/ForeColor (barra de progreso).
+function Set-TemaClasico($c, [bool]$clasico) {
     try {
-        if ($oscuro) { [void][ScrcpyTema.Nativo]::SetWindowTheme($c.Handle, 'DarkMode_Explorer', $null) }
+        if ($clasico) { [void][ScrcpyTema.Nativo]::SetWindowTheme($c.Handle, '', '') }
         else { [void][ScrcpyTema.Nativo]::SetWindowTheme($c.Handle, $null, $null) }
     } catch { }
 }
@@ -40,9 +42,10 @@ function Set-TemaControl($raiz, [string]$tema) {
         if ($c -is [System.Windows.Forms.TabPage]) { $c.UseVisualStyleBackColor = $false }
         if ($c -is [System.Windows.Forms.TextBox] -or $c -is [System.Windows.Forms.ListView] -or $c -is [System.Windows.Forms.ListBox]) {
             $c.BackColor = $panel; $c.ForeColor = $texto
+            # Borde 3D blanco rompe el tema oscuro: en oscuro, borde de una linea.
+            if ($c -is [System.Windows.Forms.TextBox]) { if ($oscuro) { $c.BorderStyle = 'FixedSingle' } else { $c.BorderStyle = 'Fixed3D' } }
             # Claro conserva el aspecto de antes: una caja de solo lectura de una linea queda gris, no blanca.
             if (-not $oscuro -and $c -is [System.Windows.Forms.TextBox] -and $c.ReadOnly -and -not $c.Multiline) { $c.BackColor = $fondo }
-            if ($c -isnot [System.Windows.Forms.TextBox] -or $c.Multiline) { Set-TemaNativo $c $oscuro }
         }
         elseif ($c -is [System.Windows.Forms.ComboBox]) {
             $c.BackColor = $panel; $c.ForeColor = $texto
@@ -54,7 +57,10 @@ function Set-TemaControl($raiz, [string]$tema) {
                 $c.FlatStyle = 'Flat'; $c.BackColor = $boton; $c.FlatAppearance.BorderColor = (Get-ColorTema 'Borde' $tema)
             } else { $c.FlatStyle = 'Standard'; $c.UseVisualStyleBackColor = $true }
         }
-        elseif ($c -is [System.Windows.Forms.ProgressBar]) { }
+        elseif ($c -is [System.Windows.Forms.ProgressBar]) {
+            Set-TemaClasico $c $oscuro
+            if ($oscuro) { $c.BackColor = $panel; $c.ForeColor = (Get-ColorTema 'Acento' $tema) }
+        }
         else { $c.BackColor = $fondo; $c.ForeColor = $texto }
     }
     if ($raiz -is [System.Windows.Forms.Form]) { Set-TemaTitulo $raiz $oscuro }
@@ -89,8 +95,14 @@ function Draw-TemaTab($s, $e) {
 # Cabeceras de pestanas: dibujo propio solo en temas oscuros (el claro queda con el dibujo del sistema).
 function Set-TemaPestanas([bool]$oscuro) {
     if (-not $script:TemaTabsHook) { $tabs.Add_DrawItem({ param($s, $e) Draw-TemaTab $s $e }); $script:TemaTabsHook = $true }
-    if ($oscuro) { $tabs.DrawMode = 'OwnerDrawFixed'; $tabs.ItemSize = New-Object System.Drawing.Size(136, 24) }
-    else { $tabs.DrawMode = 'Normal'; $tabs.ItemSize = New-Object System.Drawing.Size(0, 0) }
+    # SizeMode Fixed: 5 x 136 llena casi todo el ancho (690) y las 5 pestanas quedan visibles sin flechas.
+    if ($oscuro) {
+        $tabs.SizeMode = 'Fixed'; $tabs.DrawMode = 'OwnerDrawFixed'
+        $tabs.ItemSize = New-Object System.Drawing.Size(136, 24)
+    } else {
+        $tabs.SizeMode = 'Normal'; $tabs.DrawMode = 'Normal'
+        $tabs.ItemSize = New-Object System.Drawing.Size(0, 0)
+    }
     $tabs.Invalidate()
 }
 
@@ -102,6 +114,7 @@ function Apply-Tema([string]$nombre) {
     $form.SuspendLayout()
     try {
         Set-TemaControl $form $nombre
+        foreach ($l in @($lv, $lvFtpPc, $lvFtpCel, $lbPerfiles)) { Set-ListaTema $l $oscuro }
         Set-TemaEspeciales $nombre
         Set-ListaColores $nombre
         Set-TemaPestanas $oscuro

@@ -9,6 +9,7 @@
 - Editar `src/`; `build.ps1` concatena en orden numérico a `dist/scrcpy_wifi.ps1` y copia `launcher/scrcpy_wifi.bat` a `dist/` (CRLF).
 - Motor/datos no dependen de controles WinForms. GUI de layout no persiste ni lanza procesos.
 - Orquestación conecta GUI y motor. Eventos solo delegan; no contienen lógica de negocio.
+- Colores: solo vía `Get-ColorTema` (36); una ventana nueva llama `Set-TemaControl $f $script:TemaActual` al crearse y una lista nueva se añade al `foreach` de `Apply-Tema` (53). Un tema nuevo = una entrada en `$script:Temas`; `pruebas-temas.ps1` valida contraste y claves.
 - No renombrar API pública ni claves persistentes sin migración y prueba de compatibilidad.
 - Puerta local: `verificar.bat` (build + tests + auditoría). Luego smoke manual si aplica.
 - No pegar el proyecto completo ni `dist/` en un chat. No pedir refactorizaciones oportunistas.
@@ -55,7 +56,7 @@ Todo error es excepción con la causa; el fallo de `mkdir`/`rm`/`cp` se detecta 
 ### 35-gui-helpers.ps1
 `Set-Estado`, `Set-EstadoColor $tipo` (ok|err|warn, color de la paleta; guarda `$script:EstadoTipo`), `Set-Reporte`, `Set-DoubleBuffer`, `New-Label`, `New-Button`, `New-Combo`, `Add-Ayuda`.
 ### 36-temas-datos.ps1 [datos, sin GUI]
-`$script:Temas` (paletas hex: `Claro`, `Oscuro`, `Oscuro comodo`; un tema nuevo = una entrada con las mismas claves), `$script:TemaActual`. `Get-TemaNombres`, `Resolve-TemaNombre` (vacío o desconocido = `Claro`), `Get-TemaPaleta`, `Get-ColorTema $clave [$tema]` → `Color`, `Get-Luminancia`, `Get-Contraste $hexA $hexB` (WCAG). Todo color de la GUI sale de aquí; ningún módulo pone colores sueltos.
+`$script:Temas` (paletas hex: `Claro`, `Oscuro` = azul pizarra, `Oscuro comodo` = gris cálido; un tema nuevo = una entrada con las mismas 22 claves: fondos, textos, estados ok/err/warn, `Seleccion`/`SelInact`, `Cabecera`, `TextoDes`, `Acento`), `$script:TemaActual`. `Get-TemaNombres`, `Resolve-TemaNombre` (vacío o desconocido = `Claro`), `Get-TemaPaleta`, `Get-ColorTema $clave [$tema]` → `Color`, `Get-Luminancia`, `Get-Contraste $hexA $hexB` (WCAG). Todo color de la GUI sale de aquí; ningún módulo pone colores sueltos.
 ### 40-gui-ventana.ps1 [layout]
 Ventana, estado, pestañas `$tp1..$tp4`, lista `$lv`, reporte, comando y botones principales, selector `$cbTema` (fila inferior; items = `Get-TemaNombres`).
 ### 45-gui-opciones.ps1 [layout]
@@ -79,7 +80,9 @@ Cámara solo emite flags si `$cbVid` ≠ 0. `--camera-size` excluye `--max-size`
 incluso si `--camera-size` viene en Argumentos extra. INI antiguo sin claves cámara = pantalla.
 ### 53-temas.ps1 [orquestación]
 `Apply-Tema $nombre` (aplica al instante a `$form`: colores por tipo de control, cajas de ayuda y estado, filas de `$lv`, pestañas; no guarda), `Set-TemaControl $raiz $tema` (recorre cualquier ventana; lo usa 69 al crear sus ventanas), `Set-TemaEspeciales`, `Set-ListaColores`, `Set-TemaPestanas`, `Draw-TemaTab`.
-Nativos (Windows 11, errores ignorados): `Set-TemaTitulo` (barra de título, DWM) y `Set-TemaNativo` (scrollbars y cabeceras, `DarkMode_Explorer`). Pestañas con dibujo propio solo en temas oscuros. `MessageBox`/`InputBox` quedan claros. No sigue el tema de Windows ni edita colores.
+Nativos: `Set-TemaTitulo` pide el modo oscuro de la barra de título (DWM) y `Set-TemaClasico` quita el estilo visual de las barras de progreso para que respeten el color. Límites de WinForms, documentados: scrollbars y marco de las pestañas son del sistema y quedan claros; la barra de título depende del Windows del usuario. Pestañas con dibujo propio solo en temas oscuros (`SizeMode Fixed`, 5 × 136 px); cajas de texto con borde de una línea en oscuro. `MessageBox`/`InputBox` quedan claros. No sigue el tema de Windows ni edita colores.
+### 54-temas-lista.ps1 [orquestación]
+`Set-ListaTema $lista $oscuro` activa el dibujo propio (owner-draw) en `$lv`, `$lvFtpPc`, `$lvFtpCel` y `$lbPerfiles` solo en temas oscuros; Claro vuelve al dibujo del sistema. `Draw-ListaCabecera`, `Draw-ListaCelda` (selección con foco `Seleccion`, sin foco `SelInact`, deshabilitada `TextoDes`, filas de fallo con su color) y `Draw-ListBoxTema`. Handlers cableados una sola vez (`$script:ListaTemaHook`). Lo llama 53. `MessageBox`/`InputBox` quedan claros. No sigue el tema de Windows ni edita colores.
 ### 55-ui-estado.ps1
 `Get-Seleccion`, `Update-Cmd`, `Update-Botones`, `Disable-Acciones`, `Ayuda-Src`.
 ### 60-lista-ui.ps1

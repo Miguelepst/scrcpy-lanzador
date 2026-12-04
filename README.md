@@ -99,7 +99,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `build.ps1` / `build.bat` | Valida sintaxis, genera `dist/scrcpy_wifi.ps1` y copia el launcher a `dist/` |
 | `launcher/scrcpy_wifi.bat` | Lanzador de doble clic (`pwsh.exe`); fuente del `.bat` que copia el build (se normaliza a CRLF) |
 | `tests/probar-build.ps1` | Prueba del build: el `.bat` llega a `dist/` con CRLF y `pwsh.exe`; sin launcher, el build falla |
-| `tests/pruebas.ps1` / `pruebas.bat` | 146 pruebas automáticas de lógica, datos y controladores (sin WinForms real); orquesta las partes de abajo y suma un solo resultado |
+| `tests/pruebas.ps1` / `pruebas.bat` | 149 pruebas automáticas de lógica, datos y controladores (sin WinForms real); orquesta las partes de abajo y suma un solo resultado |
 | `tests/lib-pruebas.ps1` | Base común de las pruebas: `Check`, entorno simulado, mocks de adb y controles falsos |
 | `tests/pruebas-adb.ps1` | Pruebas de utilidades, adb, conexión WiFi y reporte (9) |
 | `tests/pruebas-args.ps1` | Pruebas de argumentos scrcpy, INI y cámara (13) |
@@ -108,7 +108,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `tests/pruebas-transferencia.ps1` | Listado y copia PC ↔ celular (módulos 32 y 33, sin adb real): rutas, parseo de `ls`, conflictos y errores (21) |
 | `tests/pruebas-ftp.ps1` | Partes puras de la pestaña FTP (módulo 49): formato de tamaños, carpeta padre del PC y dispositivo elegido y botón Home (6) |
 | `tests/pruebas-ftp-copia.ps1` | Copia entre paneles (módulos 68/69): sentido, efecto de soltar, carpeta destino, progreso, items, resumen y ejecutor async con un adb falso (13) |
-| `tests/pruebas-temas.ps1` | Temas de color (módulo 36 y clave `tema` del INI): paletas completas, contraste ≥ 4,5:1 en texto y estados, Oscuro cómodo cerca de 9:1 y INI viejo o desconocido = Claro (10) |
+| `tests/pruebas-temas.ps1` | Temas de color (módulo 36 y clave `tema` del INI): paletas completas, contraste ≥ 4,5:1 en texto y estados, Oscuro cómodo cerca de 9:1 y INI viejo o desconocido = Claro, acento visible y Oscuro distinto de Oscuro cómodo y guarda contra colores sueltos fuera de 36/53/54 (13) |
 | `tests/pruebas-ftp-mover.ps1` | Mover y copiar dentro de un mismo panel (módulos 34 y 71, adb falso): destino en origen, nombre alterno, protegidas, celular desconectado, Ctrl+X/V y soltar (21) |
 | `tests/pruebas-gestion.ps1` | Crear carpeta, borrar y renombrar (módulo 34 y su orquestación en 49, sin adb real): validación de nombres, rutas protegidas, comandos exactos y errores (24) |
 | `tests/pruebas-equivalencia.ps1` | Conservación de API y datos frente a `original/` (5; se omiten si falta `original/` o `dist/`) |

@@ -30,7 +30,7 @@ Al cerrar una tarea nueva, anade su fila a la tabla de abajo (la tabla es cache;
 | Lanzamiento/logs | `65-sesiones.ps1` + `tests/pruebas-lanzamiento.ps1` |
 | Pestaña FTP (layout, navegación, borrar, crear carpeta, renombrar, Home, copiar y mover/copiar en el mismo panel) | `48-gui-ftp.ps1` + `49-ftp-ui.ps1` + `66-ftp-renombrar.ps1` + `35`/`55` (solo lectura) + `34-transfer-gestion.ps1` + `tests/pruebas-ftp.ps1` + `tests/pruebas-gestion.ps1` + `68-ftp-copia.ps1` + `69-ftp-dialogos.ps1` + `71-ftp-mover.ps1` + `tests/pruebas-ftp-copia.ps1` + `tests/pruebas-ftp-mover.ps1` |
 | Transferencia de archivos (motor) | `32-transfer-listado.ps1` + `33-transfer-copia.ps1` + `34-transfer-gestion.ps1` + `tests/pruebas-transferencia.ps1` + `tests/pruebas-gestion.ps1` |
-| Temas de color (paletas, aplicar, selector, INI `tema`) | `36-temas-datos.ps1` + `53-temas.ps1` + `35`/`40`/`50`/`70` + `tests/pruebas-temas.ps1` |
+| Temas de color (paletas, aplicar, selector, INI `tema`) | `36-temas-datos.ps1` + `53-temas.ps1` + `54-temas-lista.ps1` + `35`/`40`/`50`/`70` + `tests/pruebas-temas.ps1` |
 | Lista/selección | `60-lista-ui.ps1` o `55-ui-estado.ps1`, según el síntoma |
 
 ## Versión A: IA sin acceso a carpetas (copiar y rellenar)

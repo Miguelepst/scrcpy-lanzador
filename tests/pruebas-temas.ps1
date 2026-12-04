@@ -2,11 +2,12 @@
 # Parte de tests/pruebas.ps1: se carga con dot-source, no se ejecuta sola.
 Add-Type -AssemblyName System.Drawing
 
-$script:ClavesTema = 'Fondo','Panel','Texto','Boton','Borde','Ayuda','AyudaTxt','OkBg','OkFg','ErrBg','ErrFg','WarnBg','WarnFg','Fallo'
+$script:ClavesTema = 'Fondo','Panel','Texto','Boton','Borde','Ayuda','AyudaTxt','OkBg','OkFg','ErrBg','ErrFg','WarnBg','WarnFg','Fallo','Seleccion','SeleccionTxt','SelInact','SelInactTxt','Cabecera','CabeceraTxt','TextoDes','Acento'
 # Pares (texto, fondo) que deben leerse bien: texto normal y los estados ok/err/warn.
 $script:ParesTema = @(
     @('Texto','Fondo'), @('Texto','Panel'), @('Texto','Boton'), @('AyudaTxt','Ayuda'),
-    @('OkFg','OkBg'), @('ErrFg','ErrBg'), @('WarnFg','WarnBg'), @('Fallo','Panel'), @('Fallo','Fondo'))
+    @('OkFg','OkBg'), @('ErrFg','ErrBg'), @('WarnFg','WarnBg'), @('Fallo','Panel'), @('Fallo','Fondo'),
+    @('SeleccionTxt','Seleccion'), @('SelInactTxt','SelInact'), @('CabeceraTxt','Cabecera'), @('TextoDes','Panel'))
 
 Check 'Temas: Claro (por defecto), Oscuro y Oscuro comodo, en ese orden' {
     ((Get-TemaNombres) -join '|') -eq 'Claro|Oscuro|Oscuro comodo'
@@ -33,6 +34,17 @@ Check 'Contraste: >= 4,5:1 en texto/fondo y en estados ok/err/warn de cada palet
     }
     $ok
 }
+Check 'Contraste: el acento (barra de progreso) se distingue del panel (>= 3:1)' {
+    $ok = $true
+    foreach ($n in Get-TemaNombres) { $p = Get-TemaPaleta $n; if ((Get-Contraste $p.Acento $p.Panel) -lt 3) { $ok = $false } }
+    $ok
+}
+Check 'Temas oscuros: Oscuro y Oscuro comodo tienen fondos de distinto tono (no son el mismo gris)' {
+    $a = (Get-TemaPaleta 'Oscuro').Fondo; $b = (Get-TemaPaleta 'Oscuro comodo').Fondo
+    $dif = [math]::Abs([Convert]::ToInt32($a.Substring(4, 2), 16) - [Convert]::ToInt32($a.Substring(0, 2), 16)) -
+           [math]::Abs([Convert]::ToInt32($b.Substring(4, 2), 16) - [Convert]::ToInt32($b.Substring(0, 2), 16))
+    ($a -ne $b) -and ($dif -ge 10)
+}
 Check 'Get-Contraste: negro sobre blanco = 21 y mismo color = 1' {
     ([math]::Round((Get-Contraste '000000' 'FFFFFF'), 1) -eq 21) -and ([math]::Round((Get-Contraste '808080' '808080'), 1) -eq 1)
 }
@@ -48,6 +60,13 @@ Check 'Get-ColorTema: convierte hex a Color y usa Claro si el tema es desconocid
     ($a.R -eq 0xD0) -and ($a.G -eq 0xCC) -and ($a.B -eq 0xC2) -and ($b.R -eq 0xF0)
 }
 
+Check 'Guarda: ningun modulo fuera de 36/53/54 pone colores sueltos (todo sale de Get-ColorTema)' {
+    $malos = @(Get-ChildItem (Join-Path $Root 'src') -Filter '*.ps1' |
+        Where-Object { $_.Name -notmatch '^(36|53|54)-' } |
+        Where-Object { (Get-Content -Raw $_.FullName) -match '\[System\.Drawing\.Color\]::' })
+    if ($malos.Count -gt 0) { Write-Host ('  con color suelto: ' + (($malos | ForEach-Object Name) -join ', ')) }
+    $malos.Count -eq 0
+}
 Check 'INI: sin clave tema (INI viejo) abre en Claro' {
     Reset-Fakes
     Set-Content -Path $IniFile -Value @('bitrate=8M', 'auto=1') -Encoding UTF8

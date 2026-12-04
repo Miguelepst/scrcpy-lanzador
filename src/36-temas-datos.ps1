@@ -11,18 +11,26 @@ $script:Temas = [ordered]@{
         Ayuda = 'FFFCE6'; AyudaTxt = '000000'
         OkBg = 'D4EDDA'; OkFg = '14532D'; ErrBg = 'F8D7DA'; ErrFg = '7F1D1D'; WarnBg = 'FFF3CD'; WarnFg = '7A5B00'
         Fallo = 'B22222'
+        Seleccion = '0063B1'; SeleccionTxt = 'FFFFFF'; SelInact = 'D9D9D9'; SelInactTxt = '000000'
+        Cabecera = 'F0F0F0'; CabeceraTxt = '000000'; TextoDes = '6D6D6D'; Acento = '1E7B34'
     }
+    # Oscuro: azul pizarra (ambiente de noche).
     'Oscuro' = @{
-        Oscuro = $true; Fondo = '1E1E1E'; Panel = '2A2A2A'; Texto = 'E8E8E8'; Boton = '3A3A3A'; Borde = '555555'
-        Ayuda = '33301F'; AyudaTxt = 'E8E8E8'
-        OkBg = '1E3A2B'; OkFg = 'A8E0B8'; ErrBg = '4A2326'; ErrFg = 'F4B8BB'; WarnBg = '4A3D14'; WarnFg = 'F0D58A'
-        Fallo = 'FF8A80'
+        Oscuro = $true; Fondo = '1F2430'; Panel = '262C3A'; Texto = 'B8C2D0'; Boton = '313A4C'; Borde = '4A566B'
+        Ayuda = '2B3342'; AyudaTxt = 'B8C2D0'
+        OkBg = '1F3A33'; OkFg = 'A3D9C0'; ErrBg = '462A33'; ErrFg = 'F0B6C0'; WarnBg = '3F3A24'; WarnFg = 'E6D08C'
+        Fallo = 'F09098'
+        Seleccion = '3D5A80'; SeleccionTxt = 'E6EDF5'; SelInact = '33425A'; SelInactTxt = 'B8C2D0'
+        Cabecera = '2D3547'; CabeceraTxt = 'B8C2D0'; TextoDes = '8794A8'; Acento = '5B8DEF'
     }
+    # Oscuro comodo: gris calido, texto hueso (sin blanco ni negro puros).
     'Oscuro comodo' = @{
         Oscuro = $true; Fondo = '2B2B2B'; Panel = '333333'; Texto = 'D0CCC2'; Boton = '3E3E3C'; Borde = '5A5A56'
         Ayuda = '38352B'; AyudaTxt = 'D0CCC2'
         OkBg = '2F3D33'; OkFg = 'B5D3BC'; ErrBg = '45302F'; ErrFg = 'E6BDB8'; WarnBg = '453D28'; WarnFg = 'E3CF9A'
         Fallo = 'E6948C'
+        Seleccion = '5A5448'; SeleccionTxt = 'E4E0D6'; SelInact = '45423B'; SelInactTxt = 'D0CCC2'
+        Cabecera = '3A3A38'; CabeceraTxt = 'D0CCC2'; TextoDes = 'A29E94'; Acento = 'C9A66B'
     }
 }
 
