@@ -19,7 +19,7 @@ function Fill-Lista($devs, [string[]]$selIds) {
                 [void]$it.SubItems.Add($d.Serie)
                 [void]$it.SubItems.Add($d.Estado)
                 $it.Tag = $d.Id
-                if ($d.Estado -ne 'device') { $it.ForeColor = [System.Drawing.Color]::Firebrick }
+                if ($d.Estado -ne 'device') { $it.ForeColor = Get-ColorTema 'Fallo' }
                 [void]$lv.Items.Add($it)
             }
             $lv.EndUpdate()

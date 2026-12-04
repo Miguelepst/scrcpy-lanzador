@@ -49,7 +49,7 @@ foreach ($b in @($btnPerfilNuevo,$btnPerfilGuardar,$btnPerfilEliminar,$btnPerfil
 
 $lblPerfilEstado = New-Label 'Usar reemplaza Argumentos extra con este perfil. Revisa el comando antes de Lanzar. No guarda ni ejecuta archivos de video: guarda parametros.' 10 360 635 34
 $lblPerfilEstado.BorderStyle = 'FixedSingle'
-$lblPerfilEstado.BackColor = [System.Drawing.Color]::FromArgb(255,252,230)
+$lblPerfilEstado.BackColor = Get-ColorTema 'Ayuda'
 $gbPerfiles.Controls.Add($lblPerfilEstado)
 $tt.SetToolTip($btnPerfilUsar, 'Copia los argumentos guardados al campo Argumentos extra. No lanza scrcpy automaticamente. Puedes editarlos despues en Opciones.')
 $tt.SetToolTip($txtPerfilArgs, 'Ejemplo: --video-bit-rate 4M --max-size 1280 --max-fps 30 --no-audio. Para rutas con espacios usa comillas dobles. No pegues scrcpy.exe ni una linea de cmd.')

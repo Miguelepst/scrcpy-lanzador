@@ -3,7 +3,7 @@
 # Funciones: Show-FtpConflicto, Get-FtpProgresoInfo, Format-Duracion, Show-FtpProgreso,
 # Update-FtpProgreso, Close-FtpProgreso, Get-FtpDirDrop, Get-FtpItemBajo,
 # Set-FtpDropHover, Clear-FtpDropHover.
-# Usa 35 (New-Label, New-Button) y $form/$lvFtpPc/$lvFtpCel; los llaman 68 y 70.
+# Usa 35 (New-Label, New-Button), 53 (Set-TemaControl: las ventanas toman el tema al crearse) y $form/$lvFtpPc/$lvFtpCel; los llaman 68 y 70.
 # ============================================================
 $script:FtpProgreso = $null   # ventana de progreso de la copia en curso (o $null)
 $script:FtpHover = $null      # @{Item; Back; Fore}: fila resaltada durante el arrastre
@@ -36,6 +36,7 @@ function Show-FtpConflicto($info) {
         $botones[$acc] = $b
         $x += 108
     }
+    Set-TemaControl $f $script:TemaActual
     $f.AcceptButton = $botones['Omitir']
     $f.CancelButton = $botones['Cancelar']
     [void]$f.ShowDialog($form)
@@ -80,6 +81,7 @@ function Show-FtpProgreso([int]$total) {
     $bar.Value = 0
     $lt = New-Label 'Tiempo: 0:00' 12 66 396 20
     foreach ($c in @($lbl, $bar, $lt)) { $f.Controls.Add($c) }
+    Set-TemaControl $f $script:TemaActual
     $tm = New-Object System.Windows.Forms.Timer
     $tm.Interval = 500
     $p = [pscustomobject]@{ Form = $f; Bar = $bar; Lbl = $lbl; Tm = $tm; Inicio = [datetime]::Now }

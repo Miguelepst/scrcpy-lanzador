@@ -1,6 +1,6 @@
 # ============================================================
 # Modulo 35 - GUI: helpers de controles y estado visual
-# Funciones: Set-Estado, Set-Reporte, Set-DoubleBuffer, New-Label,
+# Funciones: Set-Estado, Set-EstadoColor, Set-Reporte, Set-DoubleBuffer, New-Label,
 # New-Button, New-Combo, Add-Ayuda. Usan $lblEstado, $txtReporte, $tt,
 # $lblAyuda (creados en 40). Sin logica de negocio.
 # ============================================================
@@ -9,12 +9,20 @@ function Set-Estado([string]$txt, [string]$tipo) {
     if ($script:UltEstado -eq $key) { return }
     $script:UltEstado = $key
     $lblEstado.Text = '  ' + $txt
-    switch ($tipo) {
-        'ok'   { $lblEstado.BackColor = [System.Drawing.Color]::FromArgb(212,237,218); $lblEstado.ForeColor = [System.Drawing.Color]::FromArgb(20,83,45) }
-        'err'  { $lblEstado.BackColor = [System.Drawing.Color]::FromArgb(248,215,218); $lblEstado.ForeColor = [System.Drawing.Color]::FromArgb(127,29,29) }
-        default { $lblEstado.BackColor = [System.Drawing.Color]::FromArgb(255,243,205); $lblEstado.ForeColor = [System.Drawing.Color]::FromArgb(122,91,0) }
-    }
+    Set-EstadoColor $tipo
     [System.Windows.Forms.Application]::DoEvents()
+}
+
+# Colores de la barra de estado segun el tema actual (36); 53 la repinta al cambiar de tema.
+function Set-EstadoColor([string]$tipo) {
+    $script:EstadoTipo = $tipo
+    switch ($tipo) {
+        'ok'   { $k = 'Ok' }
+        'err'  { $k = 'Err' }
+        default { $k = 'Warn' }
+    }
+    $lblEstado.BackColor = Get-ColorTema ($k + 'Bg')
+    $lblEstado.ForeColor = Get-ColorTema ($k + 'Fg')
 }
 
 function Set-Reporte([string]$t) {

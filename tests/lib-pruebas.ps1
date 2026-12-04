@@ -25,6 +25,7 @@ $script:AdbMock = @{}
 . (Join-Path $Root 'src/20-adb.ps1')
 . (Join-Path $Root 'src/25-reporte.ps1')
 . (Join-Path $Root 'src/30-datos-opciones.ps1')
+. (Join-Path $Root 'src/36-temas-datos.ps1')
 . (Join-Path $Root 'src/50-ajustes.ps1')
 
 # Mocks: adb falso (respuestas por comando) y espera sin GUI
@@ -57,6 +58,7 @@ function Reset-Fakes {
     $script:cbCamId = New-FakeCombo @('Por defecto','0','1') 0
     $script:cbCamSize = New-FakeCombo @('Por defecto','640x480','1280x720','1920x1080') 0
     $script:cbCamFps = New-FakeCombo @('Por defecto','30','60') 0
+    $script:cbTema = New-FakeCombo @('Claro','Oscuro','Oscuro comodo') 0
     $script:txtExtra = [pscustomobject]@{ Text = '' }
     $script:chkAuto = New-FakeChk $true
     $script:chkLog  = New-FakeChk $true

@@ -1,6 +1,6 @@
 # ============================================================
 # Modulo 40 - GUI: ventana principal (solo layout)
-# Crea $tt, $lblAyuda, $form, $lblEstado, $tabs, $tp1, $tp2, lista de
+# Crea $tt, $lblAyuda, selector $cbTema, $form, $lblEstado, $tabs, $tp1, $tp2, lista de
 # dispositivos ($lv, botones, $chkAuto), reporte ($txtReporte), caja de
 # comando ($txtCmd) y botones principales. Sin logica: eventos en 70.
 # ============================================================
@@ -11,7 +11,7 @@ $tt.ReshowDelay = 200
 
 $lblAyuda = New-Label 'Pasa el mouse sobre una opcion para ver su explicacion.' 12 334 636 54
 $lblAyuda.BorderStyle = 'FixedSingle'
-$lblAyuda.BackColor = [System.Drawing.Color]::FromArgb(255,252,230)
+$lblAyuda.BackColor = Get-ColorTema 'Ayuda'
 $lblAyuda.Padding = New-Object System.Windows.Forms.Padding(4)
 
 $wa = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
@@ -106,7 +106,7 @@ $txtReporte = New-Object System.Windows.Forms.TextBox
 $txtReporte.Multiline = $true
 $txtReporte.ReadOnly = $true
 $txtReporte.ScrollBars = 'Vertical'
-$txtReporte.BackColor = [System.Drawing.Color]::White
+$txtReporte.BackColor = Get-ColorTema 'Panel'
 $txtReporte.Font = New-Object System.Drawing.Font('Consolas', 9)
 $txtReporte.Location = New-Object System.Drawing.Point(10, 20)
 $txtReporte.Size = New-Object System.Drawing.Size(640, 185)
@@ -129,16 +129,20 @@ $txtCmd.Size = New-Object System.Drawing.Size(660, 24)
 $gbCmd.Controls.Add($txtCmd)
 
 # --- Botones principales ---
-$btnLanzar = New-Button 'Lanzar scrcpy (seleccionados)' 15 594 230 40
+$btnLanzar = New-Button 'Lanzar scrcpy (seleccionados)' 15 594 200 40
 $btnLanzar.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
 $btnLanzar.Enabled = $false
 $form.Controls.Add($btnLanzar)
 
-$btnCopiar = New-Button 'Copiar comando' 255 594 140 40
+$btnCopiar = New-Button 'Copiar comando' 225 594 110 40
 $form.Controls.Add($btnCopiar)
 
-$btnLogs = New-Button 'Abrir carpeta de logs' 405 594 175 40
+$btnLogs = New-Button 'Abrir carpeta de logs' 345 594 130 40
 $form.Controls.Add($btnLogs)
 
-$btnCerrar = New-Button 'Cerrar' 590 594 105 40
+$btnCerrar = New-Button 'Cerrar' 605 594 90 40
 $form.Controls.Add($btnCerrar)
+
+# Selector de tema (fila inferior, visible en todas las pestanas). Handler en 70; colores en 53.
+$cbTema = New-Combo (Get-TemaNombres) 0 485 601 113
+$form.Controls.Add($cbTema)
