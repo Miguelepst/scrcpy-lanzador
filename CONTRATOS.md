@@ -53,9 +53,11 @@ B2d: `Rename-EntradaPc $dir $viejo $nuevo` y `Rename-EntradaCelular $id $dir $vi
 B3 (mismo panel): `Test-DestinoEnOrigen $origen $dirDestino $esPc` (pura) y `Move-EntradaPc $origen $dirDestino [-Copiar]` / `Move-EntradaCelular $id $origen $dirDestino $esCarpeta [-Copiar] [-Ejecutar]` (`mv` / `cp -r`; `-Ejecutar` inyectable, la GUI pone el async de 68) → ruta nueva, o `$null` si mover no cambia nada (ya está en esa carpeta). NUNCA pisan: si el nombre existe usan `Get-NombreAlterno` (`x (2)`). Rechazan origen protegido, carpeta dentro de sí misma, destino que no es carpeta y celular desconectado (`Celular no disponible`).
 Todo error es excepción con la causa; el fallo de `mkdir`/`rm`/`cp` se detecta por la salida (`$script:RxFalloShell`). Sin cmd.exe: rutas solo con `ConvertTo-ShQuote`.
 ### 35-gui-helpers.ps1
-`Set-Estado`, `Set-Reporte`, `Set-DoubleBuffer`, `New-Label`, `New-Button`, `New-Combo`, `Add-Ayuda`.
+`Set-Estado`, `Set-EstadoColor $tipo` (ok|err|warn, color de la paleta; guarda `$script:EstadoTipo`), `Set-Reporte`, `Set-DoubleBuffer`, `New-Label`, `New-Button`, `New-Combo`, `Add-Ayuda`.
+### 36-temas-datos.ps1 [datos, sin GUI]
+`$script:Temas` (paletas hex: `Claro`, `Oscuro`, `Oscuro comodo`; un tema nuevo = una entrada con las mismas claves), `$script:TemaActual`. `Get-TemaNombres`, `Resolve-TemaNombre` (vacío o desconocido = `Claro`), `Get-TemaPaleta`, `Get-ColorTema $clave [$tema]` → `Color`, `Get-Luminancia`, `Get-Contraste $hexA $hexB` (WCAG). Todo color de la GUI sale de aquí; ningún módulo pone colores sueltos.
 ### 40-gui-ventana.ps1 [layout]
-Ventana, estado, pestañas `$tp1..$tp4`, lista `$lv`, reporte, comando y botones principales.
+Ventana, estado, pestañas `$tp1..$tp4`, lista `$lv`, reporte, comando y botones principales, selector `$cbTema` (fila inferior; items = `Get-TemaNombres`).
 ### 45-gui-opciones.ps1 [layout]
 `$chk`, `$cbBit`, `$cbSize`, `$cbFps`, `$cbSrc`, `$cbBuf`, `$cbLog`, `$chkLog`, `$txtExtra`.
 Índice 0 = por defecto/sin límite. `$txtExtra` se añade al final del comando.
@@ -72,13 +74,16 @@ Agrega `$tp5` 'Archivos (FTP)' a `$tabs` (no toca 40). Por panel: `$lblFtpPc/$tx
 Estado: `$script:FtpRutaPc` (inicio: perfil del usuario), `$script:FtpRutaCel` (inicio: `/sdcard`). Cada item de lista guarda su entrada `{Nombre,Tipo,Tam,Fecha}` en `Tag`.
 B2a: `Get-FtpSeleccionados`, `Get-FtpMensajeBorrar` (pura), `Remove-FtpSeleccion` (PC: Papelera; celular: `rm -rf`), `New-FtpCarpeta`. El renombrado (B2d) vive en 66. La copia vive en 68. Si el listado nuevo falla, se vuelve a la ruta anterior y se avisa. Celular ocupado = no lista.
 ### 50-ajustes.ps1
-`Get-ScrcpyArgs` → string; `Audio-Tocado`; `Save-Ajustes`; `Load-Ajustes`.
+`Get-ScrcpyArgs` → string; `Audio-Tocado`; `Save-Ajustes`; `Load-Ajustes` (también `tema`: valor desconocido o ausente = `Claro`).
 Cámara solo emite flags si `$cbVid` ≠ 0. `--camera-size` excluye `--max-size`,
 incluso si `--camera-size` viene en Argumentos extra. INI antiguo sin claves cámara = pantalla.
+### 53-temas.ps1 [orquestación]
+`Apply-Tema $nombre` (aplica al instante a `$form`: colores por tipo de control, cajas de ayuda y estado, filas de `$lv`, pestañas; no guarda), `Set-TemaControl $raiz $tema` (recorre cualquier ventana; lo usa 69 al crear sus ventanas), `Set-TemaEspeciales`, `Set-ListaColores`, `Set-TemaPestanas`, `Draw-TemaTab`.
+Nativos (Windows 11, errores ignorados): `Set-TemaTitulo` (barra de título, DWM) y `Set-TemaNativo` (scrollbars y cabeceras, `DarkMode_Explorer`). Pestañas con dibujo propio solo en temas oscuros. `MessageBox`/`InputBox` quedan claros. No sigue el tema de Windows ni edita colores.
 ### 55-ui-estado.ps1
 `Get-Seleccion`, `Update-Cmd`, `Update-Botones`, `Disable-Acciones`, `Ayuda-Src`.
 ### 60-lista-ui.ps1
-`Fill-Lista`, `Refresh-Lista`. Guards de ocupación y anti-parpadeo.
+`Fill-Lista`, `Refresh-Lista` (filas que no están en `device` usan el color `Fallo` de la paleta). Guards de ocupación y anti-parpadeo.
 ### 65-sesiones.ps1
 `Get-LanzamientoScrcpy $d $argsStr $logFile $exe $dir` → `{Params, Comando}` (pura; `Params` es el splat de `Start-Process`).
 `Get-PausaLanzamiento $i $n` → ms (3000 entre celulares; 0 con uno solo o tras el ultimo; evita la carrera al abrir el tunel de adb).
@@ -100,19 +105,19 @@ Soltar SOBRE una carpeta del panel destino copia dentro de ella; en espacio vaci
 ### 69-ftp-dialogos.ps1 [orquestación]
 Dialogos y avisos visuales de la copia (los llaman 68 y 70). `Show-FtpConflicto` (Sobrescribir/Omitir/Ambos/Cancelar + "Aplicar a todos"; Enter = Omitir, X/Esc = Cancelar).
 Progreso: `Show-FtpProgreso $total` (ventana no modal: barra n de total, nombre y tiempo con Timer; adb no da %, la barra avanza por item), `Update-FtpProgreso`, `Close-FtpProgreso`; puras `Get-FtpProgresoInfo` (lee el texto `Transfiriendo n de total: nombre` de 33) y `Format-Duracion`.
-Soltar: `Get-FtpDirDrop $lado $abierta $entrada` (pura: carpeta destino), `Get-FtpItemBajo`, `Set-FtpDropHover`/`Clear-FtpDropHover` (resalta la carpeta bajo el cursor). Estado: `$script:FtpProgreso`, `$script:FtpHover`.
+Las ventanas de conflicto y progreso llaman `Set-TemaControl` al crearse (toman el tema actual). Soltar: `Get-FtpDirDrop $lado $abierta $entrada` (pura: carpeta destino), `Get-FtpItemBajo`, `Set-FtpDropHover`/`Clear-FtpDropHover` (resalta la carpeta bajo el cursor). Estado: `$script:FtpProgreso`, `$script:FtpHover`.
 ### 70-eventos.ps1
-Handlers de controles, confirmación de borrado, timer 2 s y Shown. Delega en 49/50/55/60/65/67.
+Handlers de controles (`$cbTema` → `Apply-Tema` + `Save-Ajustes`, salvo durante `Load-Ajustes`), confirmación de borrado, timer 2 s y Shown. Delega en 49/50/55/60/65/67.
 Arrastre (con resaltado de 69), Ctrl+C/X/V y cierre bloqueado durante la copia o el mover solo delegan en 68/69/71. Home, F2 y AfterLabelEdit solo delegan en 49/66. `Confirm-FtpBorrar` (Supr; MessageBox con 'No' por defecto) y `Request-FtpNuevaCarpeta` (InputBox) viven aquí; la lógica está en 49/34.
 ### 71-ftp-mover.ps1 [orquestación]
 Mover y copiar DENTRO de un mismo panel (PC con PC, celular con celular). `Get-FtpResumenMover $modo $hechos $omitidos $errores` (pura), `Start-FtpMoverCopiar $lado $items $dirDestino 'Move'|'Copy'` (llama al motor 34 por item; PC síncrono, celular con el ejecutor async de 68; pone `$script:Ocupado` y `$script:FtpCopiando`, deshabilita `$tp5`, refresca el panel; un error en un item no detiene a los demás).
 `Set-FtpCortar $lado` (Ctrl+X: portapapeles con `Modo='Move'`), `Invoke-FtpPegarMismo $lado` (lo llama `Invoke-FtpPegar` de 68; Move mueve y vacía el portapapeles, Copy duplica con `x (2)`), `Receive-FtpDropMismo $lado $e $bajo` (solo sobre una carpeta; sin Ctrl mueve, con Ctrl copia; se ejecuta fuera del drag con `BeginInvoke` en `Invoke-FtpMoverPendiente`; estado `$script:FtpMoverPend`). Mover entre PC y celular NO existe (solo copia, 68).
 ### 90-main.ps1
-Inicializa perfiles, carga ajustes, muestra ventana y registra cierre.
+Inicializa perfiles, carga ajustes, aplica el tema (`Apply-Tema`), muestra ventana y registra cierre.
 
 ## Persistencia
 INI `scrcpy_wifi.ini`: `chk_<Id>`, `bitrate`, `size`, `fps`, `asrc`, `abuf`, `loglevel`,
-`vsrc`, `camid`, `camsize`, `camfps`, `extra`, `auto`, `log`. Claves nuevas son opcionales al leer.
+`vsrc`, `camid`, `camsize`, `camfps`, `extra`, `tema`, `auto`, `log`. Claves nuevas son opcionales al leer; `tema` ausente o desconocido = `Claro`.
 JSON `scrcpy_wifi_perfiles.json` v1: `{SchemaVersion:1, Perfiles:[{Id,Nombre,Descripcion,Argumentos}]}`.
 Id estable (GUID); Nombre único sin distinguir mayúsculas; editar conserva Id. No borrar el JSON al actualizar código.
 

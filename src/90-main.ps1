@@ -11,6 +11,7 @@ try {
 
     Initialize-PerfilesUI
     Load-Ajustes
+    Apply-Tema ([string]$cbTema.SelectedItem)
     Update-Cmd
     Set-Estado 'Buscando dispositivos...' 'warn'
     [void]$form.ShowDialog()

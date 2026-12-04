@@ -35,6 +35,6 @@ $tt.SetToolTip($cbCamFps, '--camera-fps: cuadros por segundo de la camara. 30 es
 
 $lblAyudaCam = New-Label 'Uso tipico (webcam para OBS): Fuente=Camara, id=1 (frontal), 1280x720, 30 fps. En la pestana Opciones marca "Sin audio" y "Solo ver (sin controlar)" si el audio lo maneja otra herramienta (p. ej. scrcpy-mic.vbs). Los parametros de camara solo se aplican cuando Fuente=Camara; con Fuente=Pantalla el lanzador funciona exactamente igual que antes.' 12 170 636 110
 $lblAyudaCam.BorderStyle = 'FixedSingle'
-$lblAyudaCam.BackColor = [System.Drawing.Color]::FromArgb(255,252,230)
+$lblAyudaCam.BackColor = Get-ColorTema 'Ayuda'
 $lblAyudaCam.Padding = New-Object System.Windows.Forms.Padding(4)
 $gbCam.Controls.Add($lblAyudaCam)

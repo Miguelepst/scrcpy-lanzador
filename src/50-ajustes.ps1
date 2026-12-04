@@ -79,6 +79,7 @@ function Save-Ajustes {
         $lines += ('camsize=' + $cbCamSize.SelectedItem)
         $lines += ('camfps=' + $cbCamFps.SelectedItem)
         $lines += ('extra=' + $txtExtra.Text)
+        $lines += ('tema=' + $cbTema.SelectedItem)
         if ($chkAuto.Checked) { $lines += 'auto=1' } else { $lines += 'auto=0' }
         if ($chkLog.Checked) { $lines += 'log=1' } else { $lines += 'log=0' }
         Set-Content -Path $IniFile -Value $lines -Encoding UTF8
@@ -109,6 +110,7 @@ function Load-Ajustes {
             elseif ($k -eq 'camsize')  { $ix = $cbCamSize.Items.IndexOf($v); if ($ix -ge 0) { $cbCamSize.SelectedIndex = $ix } }
             elseif ($k -eq 'camfps')   { $ix = $cbCamFps.Items.IndexOf($v); if ($ix -ge 0) { $cbCamFps.SelectedIndex = $ix } }
             elseif ($k -eq 'extra')    { $txtExtra.Text = $v }
+            elseif ($k -eq 'tema')     { $ix = $cbTema.Items.IndexOf($v); if ($ix -ge 0) { $cbTema.SelectedIndex = $ix } }
             elseif ($k -eq 'auto')     { $chkAuto.Checked = ($v -eq '1') }
             elseif ($k -eq 'log')      { $chkLog.Checked = ($v -eq '1') }
         }

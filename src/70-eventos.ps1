@@ -1,6 +1,6 @@
 # ============================================================
 # Modulo 70 - Eventos: cableado de controles + timer
-# Solo asigna handlers. La logica vive en 49/50/55/60/65/68/71.
+# Solo asigna handlers. La logica vive en 49/50/53/55/60/65/68/71.
 # Crea $timer (2000 ms -> Check-Procs) y el handler Shown.
 # ============================================================
 foreach ($o in $opts) { $chk[$o.Id].Add_CheckedChanged({ Update-Cmd }) }
@@ -17,6 +17,8 @@ $cbVid.Add_SelectedIndexChanged({ Update-Cmd })
 $cbCamId.Add_SelectedIndexChanged({ Update-Cmd })
 $cbCamSize.Add_SelectedIndexChanged({ Update-Cmd })
 $cbCamFps.Add_SelectedIndexChanged({ Update-Cmd })
+# Tema: aplica al instante y guarda; durante Load-Ajustes solo lo aplica 90.
+$cbTema.Add_SelectedIndexChanged({ if (-not $script:Cargando) { Apply-Tema ([string]$cbTema.SelectedItem); Save-Ajustes } })
 $txtExtra.Add_TextChanged({ Update-Cmd })
 $lv.Add_SelectedIndexChanged({ if (-not $script:Llenando) { Update-Botones; Update-Cmd } })
 
