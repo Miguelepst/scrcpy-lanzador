@@ -71,7 +71,7 @@ IDs y resoluciones dependen del dispositivo; no prometer que 0/1 o 1080p funcion
 `$lbPerfiles`, `$txtPerfilNombre`, `$txtPerfilDesc`, `$txtPerfilArgs`,
 `$btnPerfilNuevo/Guardar/Eliminar/Usar`, `$lblPerfilEstado`. Sin lógica.
 ### 48-gui-ftp.ps1 [layout]
-Agrega `$tp5` 'Archivos (FTP)' a `$tabs` (no toca 40). Por panel: `$lblFtpPc/$txtFtpPc/$btnFtpPcUp/$lvFtpPc` y `$lblFtpCel/$txtFtpCel/$btnFtpCelUp/$lvFtpCel`; `$btnFtpPcNueva/$btnFtpCelNueva` ('Nueva carpeta' junto al titulo); `$btnFtpPcHome/$btnFtpCelHome` ('Home' junto a la ruta); las listas tienen `LabelEdit`; `$btnFtpRef`, `$lblFtpInfo`. Sin logica.
+Agrega `$tp5` 'Archivos (FTP)' a `$tabs` (no toca 40). Por panel: `$lblFtpPc/$txtFtpPc/$btnFtpPcUp/$lvFtpPc` y `$lblFtpCel/$txtFtpCel/$btnFtpCelUp/$lvFtpCel`; `$btnFtpPcNueva/$btnFtpCelNueva` ('Nueva carpeta' junto al titulo); `$btnFtpPcHome/$btnFtpCelHome` ('Home' junto a la ruta); las listas tienen `LabelEdit`, columnas Nombre 140 / Tamano 75 / Fecha 95 y globo `$ttFtp` (lo usa 51); `$btnFtpRef`, `$lblFtpInfo`. Sin logica.
 ### 49-ftp-ui.ps1 [orquestación]
 `Format-Tam`, `Get-PadrePc` (puras), `Get-FtpDispositivo` (primer seleccionado en estado `device`), `Fill-FtpLista`, `Update-FtpPc`, `Update-FtpCel`, `Enter-FtpTab`, `Open-FtpItem 'pc'|'cel'`, `Go-FtpUp`, `Go-FtpRuta`, `Go-FtpHome 'pc'|'cel'` (PC = perfil del usuario, celular = `/sdcard`).
 Estado: `$script:FtpRutaPc` (inicio: perfil del usuario), `$script:FtpRutaCel` (inicio: `/sdcard`). Cada item de lista guarda su entrada `{Nombre,Tipo,Tam,Fecha}` en `Tag`.
@@ -80,6 +80,9 @@ B2a: `Get-FtpSeleccionados`, `Get-FtpMensajeBorrar` (pura), `Remove-FtpSeleccion
 `Get-ScrcpyArgs` → string; `Audio-Tocado`; `Save-Ajustes`; `Load-Ajustes` (también `tema`: valor desconocido o ausente = `Claro`).
 Cámara solo emite flags si `$cbVid` ≠ 0. `--camera-size` excluye `--max-size`,
 incluso si `--camera-size` viene en Argumentos extra. INI antiguo sin claves cámara = pantalla.
+### 51-ftp-orden.ps1 [orquestación]
+`Get-FtpOrdenado $entradas $col $asc` y `Get-FtpTooltip $entrada` (puras; carpetas primero; tamano en bytes). `Invoke-FtpOrdenar 'pc'|'cel' $col` (clic en encabezado: misma columna invierte, otra asc), `Set-FtpEncabezados` (^ / v en el titulo), `Update-FtpTooltip $lado $ev` y `Hide-FtpTooltip` (globo con `$ttFtp` de 48; solo redibuja al cambiar de entrada). Estado: `$script:FtpOrden` `{pc,cel}` = `{Col,Asc}`; `$script:FtpEntradas` = ultimo listado sin ordenar (reordena sin ir al celular).
+
 ### 53-temas.ps1 [orquestación]
 `Apply-Tema $nombre` (aplica al instante a `$form`: colores por tipo de control, cajas de ayuda y estado, filas de `$lv`, pestañas; no guarda), `Set-TemaControl $raiz $tema` (recorre cualquier ventana; lo usa 69 al crear sus ventanas), `Set-TemaEspeciales`, `Set-ListaColores`, `Set-TemaPestanas`, `Draw-TemaTab`.
 Nativos: `Set-TemaTitulo` pide el modo oscuro de la barra de título (DWM) y `Set-TemaClasico` quita el estilo visual de las barras de progreso para que respeten el color. Límites de WinForms, documentados: scrollbars y marco de las pestañas son del sistema y quedan claros; la barra de título depende del Windows del usuario. Pestañas con dibujo propio solo en temas oscuros (`SizeMode Fixed`, 5 × 136 px); cajas de texto con borde de una línea en oscuro. `MessageBox`/`InputBox` quedan claros. No sigue el tema de Windows ni edita colores.

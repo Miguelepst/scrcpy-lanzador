@@ -29,8 +29,8 @@ function New-PanelFtp([string]$titulo, [int]$x) {
     $lv2.LabelEdit = $true
     $lv2.Location = New-Object System.Drawing.Point($x, 60)
     $lv2.Size = New-Object System.Drawing.Size(330, 330)
-    [void]$lv2.Columns.Add('Nombre', 160)
-    [void]$lv2.Columns.Add('Tamano', 70)
+    [void]$lv2.Columns.Add('Nombre', 140)
+    [void]$lv2.Columns.Add('Tamano', 75)
     [void]$lv2.Columns.Add('Fecha', 95)
     foreach ($c in @($lbl, $txt, $btnH, $btn, $nueva, $lv2)) { $tp5.Controls.Add($c) }
     Set-DoubleBuffer $lv2
@@ -46,3 +46,7 @@ $btnFtpRef = New-Button 'Actualizar paneles' 6 398 150 30
 $tp5.Controls.Add($btnFtpRef)
 $lblFtpInfo = New-Label 'Selecciona un celular en la primera pestana.' 166 404 510 20
 $tp5.Controls.Add($lblFtpInfo)
+
+# Globo de las listas FTP: lo muestra 51 al pasar el mouse.
+$ttFtp = New-Object System.Windows.Forms.ToolTip
+$ttFtp.InitialDelay = 400

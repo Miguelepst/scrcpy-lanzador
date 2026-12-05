@@ -135,6 +135,12 @@ $lvFtpPc.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'pc' } elseif
 $lvFtpCel.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { Open-FtpItem 'cel' } elseif ($_.KeyCode -eq 'Back') { Go-FtpUp 'cel' } elseif ($_.KeyCode -eq 'Delete') { Confirm-FtpBorrar 'cel' } elseif ($_.KeyCode -eq 'F2') { Start-FtpRenombrar 'cel' } elseif ($_.Control -and $_.KeyCode -eq 'C') { Set-FtpPortapapeles 'cel' } elseif ($_.Control -and $_.KeyCode -eq 'X') { Set-FtpCortar 'cel' } elseif ($_.Control -and $_.KeyCode -eq 'V') { Invoke-FtpPegar 'cel' } })
 $lvFtpPc.Add_AfterLabelEdit({ Complete-FtpRenombrar 'pc' $_ })
 $lvFtpCel.Add_AfterLabelEdit({ Complete-FtpRenombrar 'cel' $_ })
+$lvFtpPc.Add_ColumnClick({ Invoke-FtpOrdenar 'pc' $_.Column })
+$lvFtpCel.Add_ColumnClick({ Invoke-FtpOrdenar 'cel' $_.Column })
+$lvFtpPc.Add_MouseMove({ Update-FtpTooltip 'pc' $_ })
+$lvFtpCel.Add_MouseMove({ Update-FtpTooltip 'cel' $_ })
+$lvFtpPc.Add_MouseLeave({ Hide-FtpTooltip })
+$lvFtpCel.Add_MouseLeave({ Hide-FtpTooltip })
 # Arrastrar y soltar (68/69/71): entre paneles copia; en el mismo panel sobre una carpeta mueve (Ctrl copia). El Explorador solo suelta en Celular.
 $lvFtpPc.Add_ItemDrag({ Start-FtpArrastre 'pc' })
 $lvFtpCel.Add_ItemDrag({ Start-FtpArrastre 'cel' })

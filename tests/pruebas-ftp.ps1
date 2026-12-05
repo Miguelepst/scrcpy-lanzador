@@ -2,6 +2,7 @@
 # Parte de tests/pruebas.ps1: se carga con dot-source, no se ejecuta sola.
 . (Join-Path $Root 'src/32-transfer-listado.ps1')
 . (Join-Path $Root 'src/49-ftp-ui.ps1')
+. (Join-Path $Root 'src/51-ftp-orden.ps1')
 
 Check 'Format-Tam: bytes, KB, MB, GB y decimal' {
     ((Format-Tam 0) -eq '0 B') -and ((Format-Tam 1023) -eq '1023 B') -and ((Format-Tam 1024) -eq '1 KB') -and
@@ -30,4 +31,27 @@ Check 'Go-FtpHome: PC va al perfil del usuario y celular a /sdcard' {
     Go-FtpHome 'cel'
     ($script:HomeCalls[0][0] -eq 'pc') -and ($script:HomeCalls[0][1] -eq [Environment]::GetFolderPath('UserProfile')) -and
     ($script:HomeCalls[1][0] -eq 'cel') -and ($script:HomeCalls[1][1] -eq '/sdcard')
+}
+
+$ftpMuestra = @(
+    [pscustomobject]@{ Nombre = 'zeta'; Tipo = 'file'; Tam = 9; Fecha = '2026-01-02 10:00' },
+    [pscustomobject]@{ Nombre = 'beta'; Tipo = 'dir'; Tam = $null; Fecha = '2026-01-01 10:00' },
+    [pscustomobject]@{ Nombre = 'alfa'; Tipo = 'file'; Tam = 10; Fecha = '2026-01-03 10:00' })
+Check 'Get-FtpOrdenado: carpetas primero y tamano numerico (9 antes de 10)' {
+    $r = @(Get-FtpOrdenado $ftpMuestra 1 $true)
+    ($r[0].Nombre -eq 'beta') -and ($r[1].Nombre -eq 'zeta') -and ($r[2].Nombre -eq 'alfa')
+}
+Check 'Get-FtpOrdenado: nombre descendente invierte solo dentro del grupo' {
+    $r = @(Get-FtpOrdenado $ftpMuestra 0 $false)
+    ($r[0].Nombre -eq 'beta') -and ($r[1].Nombre -eq 'zeta') -and ($r[2].Nombre -eq 'alfa')
+}
+Check 'Get-FtpOrdenado: fecha ascendente' {
+    $r = @(Get-FtpOrdenado $ftpMuestra 2 $true)
+    ($r[1].Nombre -eq 'zeta') -and ($r[2].Nombre -eq 'alfa')
+}
+Check 'Get-FtpTooltip: archivo con tipo, tamano exacto y fecha; carpeta sin tamano' {
+    $f = Get-FtpTooltip $ftpMuestra[2]
+    $d = Get-FtpTooltip $ftpMuestra[1]
+    ($f -match 'Tipo: Archivo') -and ($f -match 'Tamano: 10 B \(10 bytes\)') -and ($f -match 'Fecha: 2026-01-03 10:00') -and
+    ($d -match 'Tipo: Carpeta') -and ($d -match 'Tamano: no aplica')
 }

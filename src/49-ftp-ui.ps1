@@ -56,7 +56,9 @@ function Fill-FtpLista($lvCtl, $entradas) {
 function Update-FtpPc {
     try {
         $e = @(Get-EntradasPc $script:FtpRutaPc)
-        Fill-FtpLista $lvFtpPc $e
+        $script:FtpEntradas.pc = $e
+        Fill-FtpLista $lvFtpPc (Get-FtpOrdenado $e $script:FtpOrden.pc.Col $script:FtpOrden.pc.Asc)
+        Set-FtpEncabezados $lvFtpPc $script:FtpOrden.pc
         $txtFtpPc.Text = $script:FtpRutaPc
         Set-Estado ('PC: ' + $script:FtpRutaPc + ' (' + $e.Count + ' elementos)') 'ok'
         return $true
@@ -79,7 +81,9 @@ function Update-FtpCel {
     if ($script:Ocupado) { return $false }
     try {
         $e = @(Get-EntradasCelular $d.Id $script:FtpRutaCel)
-        Fill-FtpLista $lvFtpCel $e
+        $script:FtpEntradas.cel = $e
+        Fill-FtpLista $lvFtpCel (Get-FtpOrdenado $e $script:FtpOrden.cel.Col $script:FtpOrden.cel.Asc)
+        Set-FtpEncabezados $lvFtpCel $script:FtpOrden.cel
         $txtFtpCel.Text = $script:FtpRutaCel
         Set-Estado ('Celular: ' + $script:FtpRutaCel + ' (' + $e.Count + ' elementos)') 'ok'
         return $true
