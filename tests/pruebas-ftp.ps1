@@ -2,6 +2,7 @@
 # Parte de tests/pruebas.ps1: se carga con dot-source, no se ejecuta sola.
 . (Join-Path $Root 'src/32-transfer-listado.ps1')
 . (Join-Path $Root 'src/49-ftp-ui.ps1')
+. (Join-Path $Root 'src/32b-tamanos.ps1')
 . (Join-Path $Root 'src/51-ftp-orden.ps1')
 
 Check 'Format-Tam: bytes, KB, MB, GB y decimal' {
@@ -53,5 +54,28 @@ Check 'Get-FtpTooltip: archivo con tipo, tamano exacto y fecha; carpeta sin tama
     $f = Get-FtpTooltip $ftpMuestra[2]
     $d = Get-FtpTooltip $ftpMuestra[1]
     ($f -match 'Tipo: Archivo') -and ($f -match 'Tamano: 10 B \(10 bytes\)') -and ($f -match 'Fecha: 2026-01-03 10:00') -and
-    ($d -match 'Tipo: Carpeta') -and ($d -match 'Tamano: no aplica')
+    ($d -match 'Tipo: Carpeta') -and ($d -match 'Tamano: ')
+}
+
+Check 'Get-FtpFiltrado: Carpetas deja solo carpetas; Todos deja todo' {
+    ((@(Get-FtpFiltrado $ftpMuestra 'Carpetas')).Count -eq 1) -and ((@(Get-FtpFiltrado $ftpMuestra 'Todos')).Count -eq 3)
+}
+Check 'Get-FtpOrdenado: columna Size ordena archivos por tamano y carpetas primero' {
+    $r = @(Get-FtpOrdenado $ftpMuestra 4 $true 'pc')
+    ($r[0].Nombre -eq 'beta') -and ($r[1].Nombre -eq 'zeta') -and ($r[2].Nombre -eq 'alfa')
+}
+Check 'ConvertFrom-DuCelular: convierte KB a bytes y falla si el codigo no es 0' {
+    $a = ConvertFrom-DuCelular "12`t/sdcard/x/" 0
+    $b = ConvertFrom-DuCelular "12`t/sdcard/x/" 1
+    ($a.Estado -eq 'ok') -and ($a.Bytes -eq 12288) -and ($b.Estado -eq 'error')
+}
+Check 'Get-TamanoPc: suma archivos de subcarpetas y respeta el tope' {
+    $dir = Join-Path ([System.IO.Path]::GetTempPath()) ('ftptam-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path (Join-Path $dir 'sub') -Force | Out-Null
+    [IO.File]::WriteAllBytes((Join-Path $dir 'a.bin'), [byte[]](1, 2))
+    [IO.File]::WriteAllBytes((Join-Path $dir 'sub\b.bin'), [byte[]](1, 2, 3))
+    $ok = Get-TamanoPc $dir
+    $tope = Get-TamanoPc $dir 4
+    Remove-Item -LiteralPath $dir -Recurse -Force
+    ($ok.Estado -eq 'ok') -and ($ok.Bytes -eq 5) -and ($tope.Estado -eq 'tope') -and ($tope.Bytes -eq 4)
 }

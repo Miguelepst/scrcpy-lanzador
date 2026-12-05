@@ -30,6 +30,9 @@ Set-DoubleBuffer $form
 $lblEstado = New-Label '  Buscando dispositivos...' 15 10 680 32
 $lblEstado.Font = New-Object System.Drawing.Font('Segoe UI', 10, [System.Drawing.FontStyle]::Bold)
 $lblEstado.TextAlign = 'MiddleLeft'
+$menuEstado = New-Object System.Windows.Forms.ContextMenuStrip
+[void]$menuEstado.Items.Add('Copiar texto')
+$lblEstado.ContextMenuStrip = $menuEstado
 $form.Controls.Add($lblEstado)
 
 # --- Pestanas ---

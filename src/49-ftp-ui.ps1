@@ -1,6 +1,6 @@
 # ============================================================
 # Modulo 49 - Orquestacion: pestana FTP (listar, navegar, crear carpeta y borrar; la copia vive en 68)
-# Funciones: Format-Tam, Get-PadrePc, Get-FtpDispositivo, Fill-FtpLista,
+# Funciones: Format-Tam, Get-PadrePc, Get-FtpDispositivo, Fill-FtpLista (lista ya ordenada, con lado),
 # Update-FtpPc, Update-FtpCel, Enter-FtpTab, Open-FtpItem, Go-FtpUp,
 # Go-FtpRuta, Go-FtpHome, Get-FtpSeleccionados, Get-FtpMensajeBorrar, Remove-FtpSeleccion,
 # New-FtpCarpeta, Go-FtpHome. Usa 32/34 (motor), 55 (Get-Seleccion) y controles de 48. Renombrar vive en 66.
@@ -33,7 +33,8 @@ function Get-FtpDispositivo {
     return $null
 }
 
-function Fill-FtpLista($lvCtl, $entradas) {
+# Llena una lista con entradas ya ordenadas y filtradas; $lado = 'pc' | 'cel' (para el tamano de carpetas).
+function Fill-FtpLista($lvCtl, $entradas, [string]$lado) {
     $lvCtl.BeginUpdate()
     try {
         $lvCtl.Items.Clear()
@@ -45,6 +46,8 @@ function Fill-FtpLista($lvCtl, $entradas) {
             $it = New-Object System.Windows.Forms.ListViewItem([string]$e.Nombre)
             [void]$it.SubItems.Add($tam)
             [void]$it.SubItems.Add([string]$e.Fecha)
+            [void]$it.SubItems.Add((Get-FtpTipoTexto $e))
+            [void]$it.SubItems.Add((Format-FtpSize $lado $e))
             $it.Tag = $e
             if ($e.Tipo -ne 'file') { $it.Font = New-Object System.Drawing.Font($lvCtl.Font, [System.Drawing.FontStyle]::Bold) }
             [void]$lvCtl.Items.Add($it)
@@ -54,11 +57,11 @@ function Fill-FtpLista($lvCtl, $entradas) {
 }
 
 function Update-FtpPc {
+    Limpiar-FtpTamanos
     try {
         $e = @(Get-EntradasPc $script:FtpRutaPc)
         $script:FtpEntradas.pc = $e
-        Fill-FtpLista $lvFtpPc (Get-FtpOrdenado $e $script:FtpOrden.pc.Col $script:FtpOrden.pc.Asc)
-        Set-FtpEncabezados $lvFtpPc $script:FtpOrden.pc
+        Invoke-FtpRefrescar 'pc'
         $txtFtpPc.Text = $script:FtpRutaPc
         Set-Estado ('PC: ' + $script:FtpRutaPc + ' (' + $e.Count + ' elementos)') 'ok'
         return $true
@@ -71,6 +74,7 @@ function Update-FtpPc {
 }
 
 function Update-FtpCel {
+    Limpiar-FtpTamanos
     $d = Get-FtpDispositivo
     if ($null -eq $d) {
         $lvFtpCel.Items.Clear()
@@ -78,12 +82,12 @@ function Update-FtpCel {
         return $false
     }
     $lblFtpInfo.Text = 'Celular: ' + $d.Modelo + ' (' + $d.Id + ')'
+    $script:FtpDevId = $d.Id
     if ($script:Ocupado) { return $false }
     try {
         $e = @(Get-EntradasCelular $d.Id $script:FtpRutaCel)
         $script:FtpEntradas.cel = $e
-        Fill-FtpLista $lvFtpCel (Get-FtpOrdenado $e $script:FtpOrden.cel.Col $script:FtpOrden.cel.Asc)
-        Set-FtpEncabezados $lvFtpCel $script:FtpOrden.cel
+        Invoke-FtpRefrescar 'cel'
         $txtFtpCel.Text = $script:FtpRutaCel
         Set-Estado ('Celular: ' + $script:FtpRutaCel + ' (' + $e.Count + ' elementos)') 'ok'
         return $true
