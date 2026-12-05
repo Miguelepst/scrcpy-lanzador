@@ -13,6 +13,7 @@ foreach ($m in $modules) {
     if ($lines -gt 300) { $errors += "$($m.Name): $lines lineas (maximo 300; dividir antes de integrar)" }
     elseif ($lines -gt 250) { $warnings += "$($m.Name): $lines lineas (planificar division)" }
     if ([System.Text.Encoding]::UTF8.GetBytes($text) | Where-Object { $_ -gt 127 }) { $errors += "$($m.Name): contiene no ASCII" }
+    if ($text -match '\[DIAG\]') { $errors += "$($m.Name): contiene [DIAG] (logs temporales: quitar antes del commit)" }
     $parseErrors = $null
     $ast = [System.Management.Automation.Language.Parser]::ParseFile($m.FullName, [ref]$null, [ref]$parseErrors)
     if ($parseErrors.Count) { $errors += "$($m.Name): $($parseErrors.Count) errores de sintaxis" }

@@ -14,9 +14,9 @@
 - Puerta local: `verificar.bat` (build + tests + auditoría). Luego smoke manual si aplica.
 - No pegar el proyecto completo ni `dist/` en un chat. No pedir refactorizaciones oportunistas.
 
-- Estado `$script:`: se asigna solo en el bloque de estado del modulo que lo define; asignarlo dentro de funciones de otro modulo o de un bucle no se permite.
-- Procesos externos (adb, du, etc.): todo proceso tiene tope de tiempo, cola acotada y paralelismo maximo (3 en tamanos). Al cambiar de contexto (carpeta, dispositivo) se descarta lo pendiente y se cortan los procesos en curso; el resultado va a cache por clave completa (lado + id + ruta). El id del dispositivo se guarda al listar; no se vuelve a buscar en la seleccion de la GUI.
-- Motor sin GUI con adb: devuelve `@{...; Estado}` con estados explicitos (ok | error | tiempo | tope) y no lanza para casos esperados.
+- Estado `$script:`: una variable se asigna solo en el modulo que la define (su bloque de estado o sus funciones). Los demas modulos la leen y, para cambiarla, llaman a una funcion del modulo dueno.
+- Procesos auxiliares (adb, du, etc.; no aplica a la sesion de scrcpy ni a copiar/mover): tienen tope de tiempo (8 s en tamanos, `$script:TamLimiteMs` en 32b), paralelismo maximo 3 y cola de hasta 200 carpetas por listado (si se excede, se avisa; valor provisional, sin medir). Al cambiar de contexto (carpeta, dispositivo) se descarta lo pendiente y se cortan las lecturas y listados en curso, nunca las escrituras; el resultado va a cache por clave completa (lado + id + ruta). El id del dispositivo se guarda al listar; no se vuelve a buscar en la seleccion de la GUI.
+- Motor sin GUI con adb, funciones nuevas: devuelve `@{...; Estado}` con ok | error (caso esperado: adb ausente, dispositivo offline, ruta invalida) | tiempo (supero el tope de tiempo) | tope (alcanzo el limite de cola o tamano); solo los fallos inesperados lanzan. Las existentes que lanzan (p. ej. `Get-EntradasCelular`) migran solo con migracion y prueba.
 
 ## Estado y rutas
 `$ScriptDir`, `$IniFile`, `$LogDir`, `$ToolLog`, `$Port`, `$Adb`, `$ScrcpyExe`.
