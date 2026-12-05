@@ -71,15 +71,21 @@ IDs y resoluciones dependen del dispositivo; no prometer que 0/1 o 1080p funcion
 `$lbPerfiles`, `$txtPerfilNombre`, `$txtPerfilDesc`, `$txtPerfilArgs`,
 `$btnPerfilNuevo/Guardar/Eliminar/Usar`, `$lblPerfilEstado`. Sin lógica.
 ### 48-gui-ftp.ps1 [layout]
-Agrega `$tp5` 'Archivos (FTP)' a `$tabs` (no toca 40). Por panel: `$lblFtpPc/$txtFtpPc/$btnFtpPcUp/$lvFtpPc` y `$lblFtpCel/$txtFtpCel/$btnFtpCelUp/$lvFtpCel`; `$btnFtpPcNueva/$btnFtpCelNueva` ('Nueva carpeta' junto al titulo); `$btnFtpPcHome/$btnFtpCelHome` ('Home' junto a la ruta); las listas tienen `LabelEdit`; `$btnFtpRef`, `$lblFtpInfo`. Sin logica.
+Agrega `$tp5` 'Archivos (FTP)' a `$tabs` (no toca 40). Por panel: `$lblFtpPc/$txtFtpPc/$btnFtpPcUp/$lvFtpPc` y `$lblFtpCel/$txtFtpCel/$btnFtpCelUp/$lvFtpCel`; `$btnFtpPcNueva/$btnFtpCelNueva` ('Nueva carpeta' junto al titulo); `$btnFtpPcHome/$btnFtpCelHome` ('Home' junto a la ruta); las listas tienen `LabelEdit`, 5 columnas (Nombre, Tamano, Fecha, Tipo, Size), filtros `$cbFiltroPc`/`$cbFiltroCel`, globo `$ttFtp` y timer `$tmrTam` (los usan 51 y 70). Paneles de 460 px; la ventana (40) mide 960; `$btnFtpRef`, `$lblFtpInfo`. Sin logica.
 ### 49-ftp-ui.ps1 [orquestación]
-`Format-Tam`, `Get-PadrePc` (puras), `Get-FtpDispositivo` (primer seleccionado en estado `device`), `Fill-FtpLista`, `Update-FtpPc`, `Update-FtpCel`, `Enter-FtpTab`, `Open-FtpItem 'pc'|'cel'`, `Go-FtpUp`, `Go-FtpRuta`, `Go-FtpHome 'pc'|'cel'` (PC = perfil del usuario, celular = `/sdcard`).
+`Format-Tam`, `Get-PadrePc` (puras), `Get-FtpDispositivo` (primer seleccionado en estado `device`), `Fill-FtpLista $lvCtl $entradas $lado` (lista ya ordenada), `Update-FtpPc`, `Update-FtpCel`, `Enter-FtpTab`, `Open-FtpItem 'pc'|'cel'`, `Go-FtpUp`, `Go-FtpRuta`, `Go-FtpHome 'pc'|'cel'` (PC = perfil del usuario, celular = `/sdcard`).
 Estado: `$script:FtpRutaPc` (inicio: perfil del usuario), `$script:FtpRutaCel` (inicio: `/sdcard`). Cada item de lista guarda su entrada `{Nombre,Tipo,Tam,Fecha}` en `Tag`.
 B2a: `Get-FtpSeleccionados`, `Get-FtpMensajeBorrar` (pura), `Remove-FtpSeleccion` (PC: Papelera; celular: `rm -rf`), `New-FtpCarpeta`. El renombrado (B2d) vive en 66. La copia vive en 68. Si el listado nuevo falla, se vuelve a la ruta anterior y se avisa. Celular ocupado = no lista.
 ### 50-ajustes.ps1
 `Get-ScrcpyArgs` → string; `Audio-Tocado`; `Save-Ajustes`; `Load-Ajustes` (también `tema`: valor desconocido o ausente = `Claro`).
 Cámara solo emite flags si `$cbVid` ≠ 0. `--camera-size` excluye `--max-size`,
 incluso si `--camera-size` viene en Argumentos extra. INI antiguo sin claves cámara = pantalla.
+### 51-ftp-orden.ps1 [orquestación]
+Puras: `Get-FtpOrdenado $entradas $col $asc [$lado]` (carpetas primero; cols 0 Nombre, 1 Tamano, 2 Fecha, 3 Tipo, 4 Size), `Get-FtpFiltrado $entradas $filtro` (Todos|Carpetas|Archivos|Enlaces), `Get-FtpTooltip $e [$lado]`, `Format-FtpSize $lado $e`, `Get-FtpBytes`, `Get-FtpTipoTexto`. GUI: `Invoke-FtpRefrescar 'pc'|'cel'` (filtro+orden+llenado; si ordena por Size encola carpetas), `Invoke-FtpOrdenar $lado $col` (clic: misma columna invierte), `Set-FtpEncabezados` (^ / v), `Add-FtpTamano $lado $e` (encola), `Invoke-TamanoTick` (lo llama `$tmrTam` de 48), `Update-FtpTooltip $lado $ev`, `Hide-FtpTooltip`. Cola: `$script:TamCache` por ruta completa (lado + id + ruta), `$script:TamCola`, `$script:TamEnCola`, `$script:TamActual`. Estados de carpeta: ok, tope (> 1 GB), tiempo (8 s), error.
+
+### 32b-tamanos.ps1 [motor, sin GUI]
+`Get-TamanoPc $ruta [$tope] [$limiteMs]` (PC: suma recursiva, corta al pasar 1 GB o 8 s); `ConvertFrom-DuCelular $txt $codigo` (puro: `du -s -k` a bytes); `Start-TamanoCelular $id $ruta` (adb `du` en proceso aparte, no bloquea); `Read-TamanoCelular $job` (`$null` mientras corre; corta y devuelve `tiempo` a los 8 s). Resultado `@{Bytes;Estado}`.
+
 ### 53-temas.ps1 [orquestación]
 `Apply-Tema $nombre` (aplica al instante a `$form`: colores por tipo de control, cajas de ayuda y estado, filas de `$lv`, pestañas; no guarda), `Set-TemaControl $raiz $tema` (recorre cualquier ventana; lo usa 69 al crear sus ventanas), `Set-TemaEspeciales`, `Set-ListaColores`, `Set-TemaPestanas`, `Draw-TemaTab`.
 Nativos: `Set-TemaTitulo` pide el modo oscuro de la barra de título (DWM) y `Set-TemaClasico` quita el estilo visual de las barras de progreso para que respeten el color. Límites de WinForms, documentados: scrollbars y marco de las pestañas son del sistema y quedan claros; la barra de título depende del Windows del usuario. Pestañas con dibujo propio solo en temas oscuros (`SizeMode Fixed`, 5 × 136 px); cajas de texto con borde de una línea en oscuro. `MessageBox`/`InputBox` quedan claros. No sigue el tema de Windows ni edita colores.
