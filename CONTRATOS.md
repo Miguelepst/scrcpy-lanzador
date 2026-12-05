@@ -14,6 +14,10 @@
 - Puerta local: `verificar.bat` (build + tests + auditoría). Luego smoke manual si aplica.
 - No pegar el proyecto completo ni `dist/` en un chat. No pedir refactorizaciones oportunistas.
 
+- Estado `$script:`: se asigna solo en el bloque de estado del modulo que lo define; asignarlo dentro de funciones de otro modulo o de un bucle no se permite.
+- Procesos externos (adb, du, etc.): todo proceso tiene tope de tiempo, cola acotada y paralelismo maximo (3 en tamanos). Al cambiar de contexto (carpeta, dispositivo) se descarta lo pendiente y se cortan los procesos en curso; el resultado va a cache por clave completa (lado + id + ruta). El id del dispositivo se guarda al listar; no se vuelve a buscar en la seleccion de la GUI.
+- Motor sin GUI con adb: devuelve `@{...; Estado}` con estados explicitos (ok | error | tiempo | tope) y no lanza para casos esperados.
+
 ## Estado y rutas
 `$ScriptDir`, `$IniFile`, `$LogDir`, `$ToolLog`, `$Port`, `$Adb`, `$ScrcpyExe`.
 `$script:Devs`, `PendNuevos`, `PendMsgs`, `Procs`, `Ocupado`, `Llenando`, `Cargando`, `LvSig`, `UltEstado`, `ReporteInicial`.
