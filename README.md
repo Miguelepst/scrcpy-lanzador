@@ -113,7 +113,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `tests/pruebas-gestion.ps1` | Crear carpeta, borrar y renombrar (módulo 34 y su orquestación en 49, sin adb real): validación de nombres, rutas protegidas, comandos exactos y errores (24) |
 | `tests/pruebas-scroll.ps1` | Scroll horizontal con Shift (módulo 37): cálculo puro de pasos por muesca y no-op seguro sin lista (6) |
 | `tests/pruebas-equivalencia.ps1` | Conservación de API y datos frente a `original/` (5; se omiten si falta `original/` o `dist/`) |
-| `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sintaxis, duplicados, contrato y build fresco |
+| `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sin `[DIAG]`, sintaxis, duplicados, contrato y build fresco |
 | `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local); su prueba |
 | `tests/probar-auditar.ps1` | Prueba de la auditoría: falla si un archivo de `tools/` o `tests/` no está nombrado en este README |
 | `tools/resumen-logs.ps1` / `tests/probar-resumen-logs.ps1` | Resume los logs en una línea por sesión (ver «Revisar logs»); su prueba corre en `verificar.bat` |

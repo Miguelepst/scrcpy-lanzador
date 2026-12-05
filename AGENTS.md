@@ -44,11 +44,12 @@ una alternativa mas simple y se espera decision. Senales de alerta:
 - Cambiar API publica, controles o claves persistentes sin migracion y prueba.
 - Refactor oportunista, dependencia nueva, o dos tareas en un mismo cambio.
 - Pedir "que quede flexible para despues" sin un caso real hoy (no se construye).
+- Cambio visible de layout (control nuevo, o que cambie de tamano o posicion; ancho de ventana; pestana nueva) que NO este en la ficha o criterios aprobados: se pregunta antes.
 Ante la duda, la opcion mas pequena y reversible gana.
 
 ## 5. Definicion de terminado
 Contrato actualizado -> codigo en src/ (ASCII) -> prueba del caso normal y del error ->
-verificar.bat en verde -> smoke manual si toca GUI/camara/perfiles/lanzamiento ->
+verificar.bat en verde -> smoke manual si toca GUI/camara/perfiles/lanzamiento (sin `[DIAG]` en src/) ->
 CHANGELOG.md -> docs afectadas -> commit (Conventional Commits: feat/fix/docs/test/refactor) ->
 cierre: HANDOFF.md actualizado y mensaje de arranque del chat nuevo entregado (ver 6).
 Tras merge, rebase o pull: `git log -1 --format=%h` debe coincidir con `commit=` de HANDOFF (lo reescriben los hooks
@@ -77,3 +78,10 @@ auditar.ps1 exige que todo archivo de tools/ y tests/ este nombrado en README.md
 - Al cerrar una tarea: actualizar HANDOFF.md y entregar un mensaje de arranque para el chat nuevo, listo
   para pegar (tarea, contexto a leer, fuera de alcance, criterios, 'estimar costo y esperar OK'). Corto, sin copiar archivos.
 - Respuestas cortas; resumen final: archivos tocados, como probar, riesgos (max 5 lineas).
+
+## 7. Diagnostico antes de codificar (fallos de GUI o dispositivo)
+- Pide el log filtrado por un prefijo de la funcion sospechosa (`Select-String 'du celular' <log>` o `tools/resumen-logs.ps1`), nunca el log completo.
+- Una hipotesis y un diagnostico por ronda. No cambies comportamiento hasta tener la linea de log que lo justifica.
+- Excepcion de la primera ronda: si aun no hay log util, anade ya lineas `Write-Log '[DIAG] <funcion>: ...'` en la funcion sospechosa y pide un solo smoke. Eso no cuenta como cambio de comportamiento.
+- Todo log temporal lleva `[DIAG]`; auditar.ps1 falla si queda alguno en src/. Se quitan antes del commit: un diagnostico nunca se commitea.
+- Corrige editando lineas, no reescribiendo modulos completos.
