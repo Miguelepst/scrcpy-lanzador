@@ -75,9 +75,25 @@ auditar.ps1 exige que todo archivo de tools/ y tests/ este nombrado en README.md
   Es una estimacion (no se ve el contador exacto): avisar con una linea, sin esperar a que sea caro.
 - Chat largo o por cambiar de tarea: sugerir cerrarlo y dejar HANDOFF.md (local, ignorado por git,
   maximo 30 lineas, se sobrescribe: tarea actual, siguiente paso, decisiones abiertas).
+- Identidad del proyecto: `.proyecto` (versionado) dice quien es este repo. Al abrir chat, decir 'Proyecto: <nombre>, carpeta: <ruta>'
+  y esperar la confirmacion del usuario antes de escribir nada. HANDOFF.md empieza por `# HANDOFF <nombre>` (linea 1 exacta).
+  NUNCA escribir HANDOFF.md directo: redactar el nuevo en un temporal y correr `pwsh tools/guardar-handoff.ps1 -Desde <temporal>`
+  (valida el nombre, deja HANDOFF.md.bak con la version anterior, una sola copia). Si la linea 1 nombra otro proyecto: parar y avisar.
+  Si aparece un archivo de otro proyecto en el repo, no mezclarlo: avisar (auditar.ps1 lo detecta).
 - Al cerrar una tarea: actualizar HANDOFF.md y entregar un mensaje de arranque para el chat nuevo, listo
   para pegar (tarea, contexto a leer, fuera de alcance, criterios, 'estimar costo y esperar OK'). Corto, sin copiar archivos.
 - Respuestas cortas; resumen final: archivos tocados, como probar, riesgos (max 5 lineas).
+
+### Guia rapida: que corre quien (el usuario NO memoriza comandos)
+| Cuando | Quien | Comando |
+|---|---|---|
+| Antes de integrar o cerrar | usuario | `verificar.bat` (unica puerta; incluye identidad de HANDOFF) |
+| Cada commit | automatico | hooks: `pre-commit` avisa si HANDOFF es ajeno; `post-commit/merge/rewrite` actualizan `Estado git` |
+| Cerrar tarea (escribir HANDOFF) | la IA | `tools/guardar-handoff.ps1 -Desde <tmp>`; sin pwsh, la IA hace lo mismo a mano: revisa linea 1, copia a `.bak`, escribe, y pide `verificar.bat` |
+| Sospecha de HANDOFF ajeno | usuario | `pwsh tools/verificar-handoff.ps1` (dice que pasa y que hacer) |
+| Recuperar HANDOFF | la IA | leer `.bak`; si su linea 1 no es `# HANDOFF <nombre>`, corregirla antes de restaurar |
+Regla para la IA: nunca pedir al usuario un comando que no vaya completo, listo para pegar y con una linea de para que sirve. Al cerrar
+cada tarea, entregar solo los pasos que le tocan al usuario (verificar.bat, git add/commit); lo demas lo hace la IA.
 
 ## 7. Diagnostico antes de codificar (fallos de GUI o dispositivo)
 - Pide el log filtrado por un prefijo de la funcion sospechosa (`Select-String 'du celular' <log>` o `tools/resumen-logs.ps1`), nunca el log completo.

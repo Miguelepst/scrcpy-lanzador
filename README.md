@@ -114,12 +114,15 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `tests/pruebas-scroll.ps1` | Scroll horizontal con Shift (módulo 37): cálculo puro de pasos por muesca y no-op seguro sin lista (6) |
 | `tests/pruebas-equivalencia.ps1` | Conservación de API y datos frente a `original/` (5; se omiten si falta `original/` o `dist/`) |
 | `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sin `[DIAG]`, sintaxis, duplicados, contrato y build fresco |
-| `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local); su prueba |
+| `tools/actualizar-handoff.ps1` / `tests/probar-handoff.ps1` | Actualiza commit y tag en la línea `Estado git` de `HANDOFF.md` (local; guarda `HANDOFF.md.bak` y no toca un HANDOFF de otro proyecto); su prueba |
+| `tools/verificar-handoff.ps1` / `tools/guardar-handoff.ps1` | Identidad del HANDOFF: la línea 1 debe ser `# HANDOFF <nombre de .proyecto>` y ningún otro `.md` del repo puede traer el de otro proyecto (lo exige `auditar.ps1`); `guardar-handoff` es la forma segura de escribirlo (valida y deja `.bak`). Prueba: `tests/probar-handoff.ps1` |
+| `.proyecto` | Nombre de este proyecto en una línea (versionado); referencia de la comprobación anterior |
 | `tests/probar-auditar.ps1` | Prueba de la auditoría: falla si un archivo de `tools/` o `tests/` no está nombrado en este README |
 | `tools/resumen-logs.ps1` / `tests/probar-resumen-logs.ps1` | Resume los logs en una línea por sesión (ver «Revisar logs»); su prueba corre en `verificar.bat` |
 | `tools/indice-modulos.ps1` / `tests/probar-indice-modulos.ps1` | Tabla de módulos (líneas, KB, capa) para estimar el costo de una tarea sin leer código; `-Prefijo 49,68` filtra; su prueba corre en `verificar.bat` |
 | `tools/dividir.py` | Ayuda para dividir un módulo que supera el límite de líneas |
 | `.githooks/post-commit`, `post-merge`, `post-rewrite` | Hooks que llaman a ese script tras cada commit, merge/pull y rebase/amend (ver paso 6 de Empezar) |
+| `.githooks/pre-commit` | Avisa (sin bloquear) si `HANDOFF.md` es de otro proyecto. La guía «qué corre quién» está en `AGENTS.md` §6 |
 | `verificar.bat` | Puerta de calidad: build + tests (incluida la del hook) + auditoría |
 | `PRUEBAS-SMOKE.md` | Checklist manual en Windows/celular |
 | `CHANGELOG.md` | Historial de cambios aceptados |

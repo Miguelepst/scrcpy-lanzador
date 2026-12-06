@@ -58,6 +58,7 @@ Las reglas ya viven en `AGENTS.md` (compuerta de costo, guardas, definición de 
 ```text
 Tarea: [una sola, concreta].
 Fuera de alcance: [lo que NO debe tocar].
+Primero di 'Proyecto: <nombre de .proyecto>, carpeta: <ruta>' y espera mi confirmacion.
 Contexto: lee HANDOFF.md, AGENTS.md, CONTRATOS.md y solo [1-3 modulos del mapa].
 Antes de editar: estima costo (archivos, KB, minutos) y espera mi OK si es caro.
 Criterios de aceptacion:
