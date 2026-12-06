@@ -140,14 +140,11 @@ function Guardar-FtpTamano($it, $r) {
     Mostrar-FtpTamEstado
 }
 
-# Descarta lo pendiente al cambiar de carpeta (el cache se conserva) y corta los adb en curso.
+# Descarta lo pendiente al cambiar de carpeta (el cache se conserva) y corta los trabajos en curso (PC y celular).
 function Limpiar-FtpTamanos {
     $script:TamCola.Clear()
     $script:TamEnCola = @{}
-    foreach ($act in @($script:TamActivos)) {
-        try { $act.Job.Proc.Kill() } catch { }
-        Remove-Item -LiteralPath $act.Job.Salida -Force -ErrorAction SilentlyContinue
-    }
+    foreach ($act in @($script:TamActivos)) { Stop-Tamano $act.Job }
     $script:TamActivos.Clear()
 }
 
@@ -164,7 +161,7 @@ function Mostrar-FtpTamEstado {
     else { Set-Estado 'Tamanos de carpetas listos' 'ok' }
 }
 
-# Un paso de la cola (lo llama $tmrTam cada 200 ms): hasta 3 du en paralelo; PC calcula de inmediato.
+# Un paso de la cola (lo llama $tmrTam cada 200 ms): hasta 3 trabajos en paralelo (PC en runspace, celular en du).
 function Invoke-TamanoTick {
     try { Invoke-TamanoPaso }
     catch { Write-Log ('Tamano error en cola: ' + $_.Exception.Message + ' | ' + $_.ScriptStackTrace); Set-Estado ('Tamano error: ' + $_.Exception.Message) 'err' }
@@ -172,7 +169,7 @@ function Invoke-TamanoTick {
 
 function Invoke-TamanoPaso {
     foreach ($act in @($script:TamActivos)) {
-        $r = Read-TamanoCelular $act.Job
+        $r = Read-Tamano $act.Job
         if ($null -ne $r) {
             [void]$script:TamActivos.Remove($act)
             Guardar-FtpTamano $act.Item $r
@@ -180,8 +177,10 @@ function Invoke-TamanoPaso {
     }
     while ($script:TamActivos.Count -lt 3 -and $script:TamCola.Count -gt 0) {
         $it = $script:TamCola.Dequeue()
-        if ($it.Lado -eq 'pc') { Guardar-FtpTamano $it (Get-TamanoPc $it.Ruta); continue }
-        try { [void]$script:TamActivos.Add(@{ Item = $it; Job = (Start-TamanoCelular $it.Id $it.Ruta) }) }
+        try {
+            if ($it.Lado -eq 'pc') { $job = Start-TamanoPc $it.Ruta } else { $job = Start-TamanoCelular $it.Id $it.Ruta }
+            [void]$script:TamActivos.Add(@{ Item = $it; Job = $job })
+        }
         catch { Guardar-FtpTamano $it @{ Bytes = 0; Estado = 'error' } }
     }
     if ($script:TamActivos.Count -eq 0 -and $script:TamCola.Count -eq 0) {

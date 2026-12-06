@@ -79,3 +79,46 @@ Check 'Get-TamanoPc: suma archivos de subcarpetas y respeta el tope' {
     Remove-Item -LiteralPath $dir -Recurse -Force
     ($ok.Estado -eq 'ok') -and ($ok.Bytes -eq 5) -and ($tope.Estado -eq 'tope') -and ($tope.Bytes -eq 4)
 }
+function Wait-TamPc($j) {
+    $fin = [DateTime]::UtcNow.AddSeconds(10)
+    while ([DateTime]::UtcNow -lt $fin) { $r = Read-TamanoPc $j; if ($null -ne $r) { return $r }; Start-Sleep -Milliseconds 50 }
+    return $null
+}
+function New-TamDirPrueba {
+    $dir = Join-Path ([System.IO.Path]::GetTempPath()) ('ftptam-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path (Join-Path $dir 'sub') -Force | Out-Null
+    [IO.File]::WriteAllBytes((Join-Path $dir 'a.bin'), [byte[]](1, 2))
+    [IO.File]::WriteAllBytes((Join-Path $dir 'sub\b.bin'), [byte[]](1, 2, 3))
+    return $dir
+}
+Check 'Start/Read-TamanoPc: segundo plano suma subcarpetas (ok)' {
+    $dir = New-TamDirPrueba
+    $r = Wait-TamPc (Start-TamanoPc $dir)
+    Remove-Item -LiteralPath $dir -Recurse -Force
+    ($r.Estado -eq 'ok') -and ($r.Bytes -eq 5)
+}
+Check 'Start/Read-TamanoPc: segundo plano respeta el tope' {
+    $dir = New-TamDirPrueba
+    $r = Wait-TamPc (Start-TamanoPc $dir 4)
+    Remove-Item -LiteralPath $dir -Recurse -Force
+    ($r.Estado -eq 'tope') -and ($r.Bytes -eq 4)
+}
+Check 'Start/Read-TamanoPc: segundo plano respeta el limite de tiempo' {
+    $dir = New-TamDirPrueba
+    $r = Wait-TamPc (Start-TamanoPc $dir ([int64]1GB) ([int]-1))
+    Remove-Item -LiteralPath $dir -Recurse -Force
+    $r.Estado -eq 'tiempo'
+}
+Check 'Start/Read-TamanoPc: segundo plano devuelve error si la carpeta no existe' {
+    $r = Wait-TamPc (Start-TamanoPc (Join-Path ([System.IO.Path]::GetTempPath()) ('no-existe-' + [guid]::NewGuid().ToString('N'))))
+    $r.Estado -eq 'error'
+}
+Check 'Read-TamanoPc: devuelve $null mientras corre y corta con tiempo pasado el limite + gracia' {
+    $ps = [powershell]::Create()
+    [void]$ps.AddScript('Start-Sleep -Seconds 30')
+    $j = @{ Tipo = 'pc'; Ps = $ps; Asinc = $ps.BeginInvoke(); Inicio = [DateTime]::UtcNow; Limite = 8000 }
+    $antes = Read-TamanoPc $j
+    $j.Inicio = [DateTime]::UtcNow.AddSeconds(-20)
+    $corte = Read-TamanoPc $j
+    ($null -eq $antes) -and ($corte.Estado -eq 'tiempo')
+}

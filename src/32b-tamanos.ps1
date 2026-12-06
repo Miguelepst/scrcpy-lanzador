@@ -1,11 +1,13 @@
 # ============================================================
 # Modulo 32b - Motor: tamano de carpetas (PC y celular), sin GUI
-# Funciones: Get-TamanoPc (suma con tope y tiempo), ConvertFrom-DuCelular (parser puro),
-# Start-TamanoCelular (du en proceso aparte), Read-TamanoCelular (espera o corta a 8 s).
+# Funciones: Get-TamanoPc (suma con tope y tiempo), Start-TamanoPc/Read-TamanoPc (la suma en un runspace aparte),
+# ConvertFrom-DuCelular (parser puro), Start-TamanoCelular (du en proceso aparte), Read-TamanoCelular (espera o corta a 8 s),
+# Read-Tamano/Stop-Tamano (despachan al trabajo del PC o del celular).
 # Resultado: @{Bytes; Estado} con Estado = ok | tope | tiempo | error. Usa Test-RutaCelular y ConvertTo-ShQuote (32).
 # ============================================================
 $script:TamTopeBytes = [int64]1GB
 $script:TamLimiteMs = 8000
+$script:TamGraciaMs = 1000
 
 # Suma los archivos de una carpeta del PC; se detiene al pasar el tope o el tiempo.
 function Get-TamanoPc([string]$ruta, [int64]$tope = $script:TamTopeBytes, [int]$limiteMs = $script:TamLimiteMs) {
@@ -23,6 +25,51 @@ function Get-TamanoPc([string]$ruta, [int64]$tope = $script:TamTopeBytes, [int]$
         return @{ Bytes = $suma; Estado = 'ok' }
     }
     catch { return @{ Bytes = 0; Estado = 'error' } }
+}
+
+# Lanza Get-TamanoPc en un runspace aparte (no bloquea la GUI). Devuelve el trabajo para Read-TamanoPc.
+# El runspace recibe el texto de Get-TamanoPc, asi la logica vive en un solo lugar.
+function Start-TamanoPc([string]$ruta, [int64]$tope = $script:TamTopeBytes, [int]$limiteMs = $script:TamLimiteMs) {
+    $def = 'function Get-TamanoPc {' + ${function:Get-TamanoPc}.ToString() + '}'
+    $ps = [powershell]::Create()
+    [void]$ps.AddScript('param($d, $r, $t, $l) Invoke-Expression $d; Get-TamanoPc $r $t $l').AddArgument($def).AddArgument($ruta).AddArgument($tope).AddArgument($limiteMs)
+    return @{ Tipo = 'pc'; Ps = $ps; Asinc = $ps.BeginInvoke(); Inicio = [DateTime]::UtcNow; Limite = $limiteMs }
+}
+
+# Devuelve el resultado al terminar; $null mientras corre; 'tiempo' si pasa el limite + gracia (1 s) sin terminar.
+function Read-TamanoPc($job) {
+    $ms = ([DateTime]::UtcNow - $job.Inicio).TotalMilliseconds
+    if (-not $job.Asinc.IsCompleted) {
+        if ($ms -lt ($job.Limite + $script:TamGraciaMs)) { return $null }
+        Stop-TamanoPc $job
+        return @{ Bytes = 0; Estado = 'tiempo' }
+    }
+    try {
+        $out = @($job.Ps.EndInvoke($job.Asinc))
+        if ($job.Ps.HadErrors -or $out.Count -ne 1) { return @{ Bytes = 0; Estado = 'error' } }
+        $h = $out[0]
+        return @{ Bytes = [int64]$h['Bytes']; Estado = [string]$h['Estado'] }
+    }
+    catch { return @{ Bytes = 0; Estado = 'error' } }
+    finally { $job.Ps.Dispose() }
+}
+
+# Corta el runspace sin esperar (un EnumerateFiles colgado no debe bloquear la GUI).
+function Stop-TamanoPc($job) {
+    try { [void]$job.Ps.BeginStop($null, $null) } catch { }
+}
+
+# Lee un trabajo de tamano, sea del PC o del celular.
+function Read-Tamano($job) {
+    if ($job.Tipo -eq 'pc') { return (Read-TamanoPc $job) }
+    return (Read-TamanoCelular $job)
+}
+
+# Corta un trabajo en curso (cambio de carpeta o dispositivo).
+function Stop-Tamano($job) {
+    if ($job.Tipo -eq 'pc') { Stop-TamanoPc $job; return }
+    try { $job.Proc.Kill() } catch { }
+    Remove-Item -LiteralPath $job.Salida -Force -ErrorAction SilentlyContinue
 }
 
 # Parser puro de `du -s -k` (toybox): "<KB><tab><ruta>". Devuelve bytes o error.
