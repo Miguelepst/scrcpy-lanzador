@@ -32,6 +32,8 @@ foreach ($d in 'tools','tests') {
         if ($readme -notmatch [regex]::Escape($f.Name)) { $errors += "$d/$($f.Name): no aparece en README.md (documentalo en el README)" }
     }
 }
+& (Join-Path $PSScriptRoot 'verificar-handoff.ps1') -Root $Root
+if ($LASTEXITCODE -ne 0) { $errors += 'HANDOFF.md o archivos de otro proyecto (ver ERROR arriba); no integrar hasta corregir' }
 $dist = Join-Path $Root 'dist/scrcpy_wifi.ps1'
 if (-not (Test-Path -LiteralPath $dist)) { $errors += 'Falta dist/scrcpy_wifi.ps1; ejecuta build.ps1' }
 else {

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Antes de cada commit avisa si HANDOFF.md es de otro proyecto o no tiene encabezado. Solo avisa: nunca bloquea el commit.
+pwsh -NoProfile -File "$(git rev-parse --show-toplevel)/tools/verificar-handoff.ps1" -SoloEncabezado || echo "AVISO: HANDOFF.md no es de este proyecto (ver ERROR arriba). El commit sigue; corrige antes de cerrar la tarea."
+exit 0
