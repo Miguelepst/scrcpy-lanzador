@@ -11,7 +11,7 @@ Si la IA pide más contexto, que indique la función o contrato concreto que fal
 
 ## Regla por capas (para tareas que no estan en la tabla)
 El prefijo numerico del modulo dice su capa: 00-25 base/adb, 30-34 motor/datos (sin GUI), 35-48 layout,
-49-69 orquestacion, 70 eventos, 90 main. Una funcion nueva suele tocar: motor (logica y errores) -> orquestacion
+49-69 y 71-79 orquestacion, 70 eventos, 90 main. Una funcion nueva suele tocar: motor (logica y errores) -> orquestacion
 (une GUI y motor) -> 70 (solo delega) -> layout si hay controles nuevos -> su prueba. Lee el contrato de esos modulos;
 `pwsh tools/indice-modulos.ps1 -Prefijo <n,n>` da lineas y KB para estimar el costo antes de abrir codigo.
 Al cerrar una tarea nueva, anade su fila a la tabla de abajo (la tabla es cache; la regla es la fuente).
