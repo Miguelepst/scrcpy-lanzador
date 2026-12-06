@@ -1,4 +1,4 @@
-# Scrcpy WiFi — lanzador gráfico para scrcpy
+# Lanzador WiFi para scrcpy (proyecto no oficial)
 
 **EN:** A Windows GUI launcher (PowerShell 7 + WinForms) for [scrcpy](https://github.com/Genymobile/scrcpy).
 List several Android phones, connect them over WiFi, tune common options, use the phone camera as a
@@ -149,3 +149,8 @@ ejecuta las pruebas y hace cada commit. Scrcpy es un proyecto independiente (Gen
 **EN:** MIT licensed (see `LICENSE`). This project was built with AI assistance (Claude, by Anthropic):
 the AI proposed and drafted code and documentation; the author set the requirements, reviewed the changes,
 runs the tests and makes every commit. Scrcpy is an independent project (Genymobile); this launcher is not affiliated with it.
+
+## Atribución / Attribution
+**ES:** [scrcpy](https://github.com/Genymobile/scrcpy) es de Genymobile y se distribuye bajo Apache License 2.0; `adb` forma parte de Android SDK Platform-Tools (Google). Este proyecto no los incluye ni los modifica: usa los que tú ya tengas instalados. El nombre «scrcpy» se menciona solo para indicar compatibilidad; este lanzador es independiente y no está respaldado por Genymobile ni por Google.
+
+**EN:** [scrcpy](https://github.com/Genymobile/scrcpy) is by Genymobile, released under the Apache License 2.0; `adb` is part of Google's Android SDK Platform-Tools. This project neither bundles nor modifies them: it uses the copies you already have installed. The name "scrcpy" is used only to state compatibility; this launcher is independent and not endorsed by Genymobile or Google.
