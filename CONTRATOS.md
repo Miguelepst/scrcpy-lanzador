@@ -51,6 +51,9 @@ Celular: `ls -lA '<ruta>/'` (toybox, Android 6+); en Android 11+ `Android/data` 
 `Invoke-Transfer -Id -Sentido Enviar|Recibir -Items @{Origen,Nombre,Tipo} -DirDestino -Conflicto -Progreso -Ejecutar` → `{Hechos,Omitidos,Errores,Cancelado}`.
 `-Conflicto` recibe `{Nombre,Tipo,Destino}` y devuelve `Sobrescribir|Omitir|Ambos|Cancelar` (texto u objeto `{Accion,Todos}`); sin callback = Omitir (nunca pisa).
 Carpeta existente + Sobrescribir = fusión. `-Ejecutar` es inyectable (la GUI pondrá uno asíncrono). Sin cmd.exe: el shell del celular solo recibe rutas con `ConvertTo-ShQuote`.
+### 33b-abrir.ps1 [motor, sin GUI]
+`Test-ArchivoAbrible $nombre` (pura; bloquea programas y scripts: `.exe .bat .cmd .ps1 .vbs .js .msi .lnk .jar .reg` y similares, lista en `$script:ExtBloqueadas`), `Get-RutaTempAbrir $base $id $rutaCel $nombre` (pura: `<base>\<hash>\<nombre>`), `Test-ErrorSinAsociacion` (pura: Win32 1155), `Get-TextoSinAsociacion`.
+`Open-ArchivoPc $ruta [-Ejecutar] [-AbrirCon]` → `@{Estado ok|bloqueado|sinprograma|error; Mensaje}` (`Start-Process` = programa por defecto de Windows; sin programa asociado abre ademas la ventana 'Abrir con' y el mensaje explica la asociacion). `Clear-TempAbrir $base` (solo borra una carpeta que termine en `scrcpy-lanzador\abrir`).
 ### 34-transfer-gestion.ps1 [motor, sin GUI]
 `Test-NombreEntrada`, `Test-RutaCelularProtegida` (/, /sdcard, almacenamientos, Android/data), `Test-RutaPcProtegida`, `Get-ModoBorradoPc` (`Papelera` si la unidad es fija; si no, `Permanente`).
 `New-CarpetaPc $dir $nombre` y `New-CarpetaCelular $id $dir $nombre` → ruta; `Remove-EntradaPc $ruta [-Enviar]` (Papelera; ejecutor inyectable) y `Remove-EntradaCelular $id $ruta` (`rm -rf`, irreversible).
@@ -127,6 +130,8 @@ Arrastre (con resaltado de 69), Ctrl+C/X/V y cierre bloqueado durante la copia o
 ### 71-ftp-mover.ps1 [orquestación]
 Mover y copiar DENTRO de un mismo panel (PC con PC, celular con celular). `Get-FtpResumenMover $modo $hechos $omitidos $errores` (pura), `Start-FtpMoverCopiar $lado $items $dirDestino 'Move'|'Copy'` (llama al motor 34 por item; PC síncrono, celular con el ejecutor async de 68; pone `$script:Ocupado` y `$script:FtpCopiando`, deshabilita `$tp5`, refresca el panel; un error en un item no detiene a los demás).
 `Set-FtpCortar $lado` (Ctrl+X: portapapeles con `Modo='Move'`), `Invoke-FtpPegarMismo $lado` (lo llama `Invoke-FtpPegar` de 68; Move mueve y vacía el portapapeles, Copy duplica con `x (2)`), `Receive-FtpDropMismo $lado $e $bajo` (solo sobre una carpeta; sin Ctrl mueve, con Ctrl copia; se ejecuta fuera del drag con `BeginInvoke` en `Invoke-FtpMoverPendiente`; estado `$script:FtpMoverPend`). Mover entre PC y celular NO existe (solo copia, 68).
+### 72-ftp-abrir.ps1 [orquestación]
+Doble clic o Enter sobre un ARCHIVO (49 `Open-FtpItem` delega aqui; carpetas siguen entrando; enlaces se ignoran). `Open-FtpArchivo $lado $e`: PC abre directo; celular hace `adb pull` a `$script:AbrirTempBase` (`%TEMP%\scrcpy-lanzador\abrir`) con el ejecutor async de 68 y el progreso de 69, marca la copia de solo lectura (no vuelve al celular) y la abre. Puras: `Get-TipoAbrir`, `Test-ArchivoGrande` (tope `$script:AbrirTopeMB` = 200 MB; mas pide confirmacion con 'No' por defecto en `Confirm-FtpAbrirGrande`). Pone `$script:Ocupado`/`$script:FtpCopiando` y deshabilita `$tp5` mientras baja. 90 llama `Clear-TempAbrir` al iniciar y al cerrar.
 ### 90-main.ps1
 Inicializa perfiles, carga ajustes, aplica el tema (`Apply-Tema`), muestra ventana y registra cierre.
 

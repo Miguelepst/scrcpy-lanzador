@@ -9,6 +9,7 @@ try {
     try { $ver = [string](& $ScrcpyExe --version 2>&1 | Select-Object -First 1) } catch { $ver = 'no se pudo ejecutar scrcpy' }
     Write-Log ('=== Inicio === scrcpy: ' + $ver + ' | adb: ' + $Adb)
 
+    Clear-TempAbrir $script:AbrirTempBase
     Initialize-PerfilesUI
     Load-Ajustes
     Apply-Tema ([string]$cbTema.SelectedItem)
@@ -16,6 +17,7 @@ try {
     Set-Estado 'Buscando dispositivos...' 'warn'
     [void]$form.ShowDialog()
     $timer.Stop()
+    Clear-TempAbrir $script:AbrirTempBase
     Write-Log '=== Cierre ==='
 }
 catch {

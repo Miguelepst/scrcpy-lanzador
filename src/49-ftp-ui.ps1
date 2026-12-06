@@ -1,7 +1,7 @@
 # ============================================================
 # Modulo 49 - Orquestacion: pestana FTP (listar, navegar, crear carpeta y borrar; la copia vive en 68)
 # Funciones: Format-Tam, Get-PadrePc, Get-FtpDispositivo, Fill-FtpLista (lista ya ordenada, con lado),
-# Update-FtpPc, Update-FtpCel, Enter-FtpTab, Open-FtpItem, Go-FtpUp,
+# Update-FtpPc, Update-FtpCel, Enter-FtpTab, Open-FtpItem (carpeta: entra; archivo: lo abre via 72), Go-FtpUp,
 # Go-FtpRuta, Go-FtpHome, Get-FtpSeleccionados, Get-FtpMensajeBorrar, Remove-FtpSeleccion,
 # New-FtpCarpeta, Go-FtpHome. Usa 32/34 (motor), 55 (Get-Seleccion) y controles de 48. Renombrar vive en 66.
 # ============================================================
@@ -109,6 +109,7 @@ function Open-FtpItem([string]$lado) {
     if ($lado -eq 'pc') { $lvx = $lvFtpPc } else { $lvx = $lvFtpCel }
     if ($lvx.SelectedItems.Count -ne 1) { return }
     $e = $lvx.SelectedItems[0].Tag
+    if ($e.Tipo -eq 'file') { Open-FtpArchivo $lado $e; return }
     if ($e.Tipo -ne 'dir') { return }
     if ($lado -eq 'pc') { Go-FtpRuta 'pc' (Join-Path $script:FtpRutaPc $e.Nombre) }
     else { Go-FtpRuta 'cel' (Join-RutaCelular $script:FtpRutaCel $e.Nombre) }
