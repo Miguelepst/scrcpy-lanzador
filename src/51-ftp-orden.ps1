@@ -47,7 +47,7 @@ function Format-FtpSize([string]$lado, $e) {
         if ($script:TamEnCola.ContainsKey($key)) { return 'en cola...' }
         return ''
     }
-    if ($r.Estado -eq 'tope') { return '> 1 GB' }
+    if ($r.Estado -eq 'tope') { return ('> ' + (Format-Tam $script:TamTopeBytes)) }
     if ($r.Estado -eq 'tiempo') { return 'sin calcular (tiempo)' }
     if ($r.Estado -eq 'error') { return 'no disponible' }
     return (Format-Tam $r.Bytes)

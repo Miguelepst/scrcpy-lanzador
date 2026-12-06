@@ -1,12 +1,13 @@
 # ============================================================
 # Modulo 32b - Motor: tamano de carpetas (PC y celular), sin GUI
 # Funciones: Get-TamanoPc (suma con tope y tiempo), Start-TamanoPc/Read-TamanoPc (la suma en un runspace aparte),
-# ConvertFrom-DuCelular (parser puro), Start-TamanoCelular (du en proceso aparte), Read-TamanoCelular (espera o corta a 8 s),
+# ConvertFrom-DuCelular (parser puro), Start-TamanoCelular (du en proceso aparte), Read-TamanoCelular (espera o corta a 20 s),
 # Read-Tamano/Stop-Tamano (despachan al trabajo del PC o del celular).
 # Resultado: @{Bytes; Estado} con Estado = ok | tope | tiempo | error. Usa Test-RutaCelular y ConvertTo-ShQuote (32).
 # ============================================================
-$script:TamTopeBytes = [int64]1GB
+$script:TamTopeBytes = [int64]10GB
 $script:TamLimiteMs = 8000
+$script:TamLimiteCelMs = 20000
 $script:TamGraciaMs = 1000
 
 # Suma los archivos de una carpeta del PC; se detiene al pasar el tope o el tiempo.
@@ -87,11 +88,11 @@ function Start-TamanoCelular([string]$id, [string]$ruta) {
     return @{ Proc = $p; Salida = $salida; Inicio = [DateTime]::UtcNow }
 }
 
-# Devuelve el resultado al terminar, o lo corta a los 8 s; $null mientras sigue corriendo.
+# Devuelve el resultado al terminar, o lo corta a los 20 s (TamLimiteCelMs); $null mientras sigue corriendo.
 function Read-TamanoCelular($job) {
     $ms = ([DateTime]::UtcNow - $job.Inicio).TotalMilliseconds
     if (-not $job.Proc.HasExited) {
-        if ($ms -lt $script:TamLimiteMs) { return $null }
+        if ($ms -lt $script:TamLimiteCelMs) { return $null }
         try { $job.Proc.Kill() } catch { }
         Remove-Item -LiteralPath $job.Salida -Force -ErrorAction SilentlyContinue
         return @{ Bytes = 0; Estado = 'tiempo' }
