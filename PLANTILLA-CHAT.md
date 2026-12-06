@@ -80,6 +80,26 @@ y las decisiones que me tocan a mi (con tu recomendacion). Git lo ejecuto yo.
 ```
 La ficha que te devuelva ES la plantilla Versión B ya rellenada: revísala, corrige lo que no
 te cuadre, y respóndele "OK" o con tus cambios. Si falta algo en la ficha, pídelo antes del OK.
+Con AGENTS.md (sección 2, paso 0) basta escribir la idea: este texto es opcional. Formato de la ficha: ver abajo.
+
+## FICHA (formato fijo)
+La IA la entrega como primera respuesta cuando el primer mensaje trae solo la idea (AGENTS 2, paso 0). Siempre igual, maximo ~15 lineas:
+```text
+FICHA: [la caracteristica en una frase]
+Veredicto: [viable | viable con cambios | no viable] - [motivo en una linea]
+Capas y modulos: [prefijos y archivos; lineas y KB segun indice-modulos]
+Costo: [n modulos, KB a leer, minutos]; compuerta: [si | no]
+Fuera de alcance: [lo que NO se toca]
+Criterios:
+- [resultado observable 1]
+- [resultado observable 2]
+- [compatibilidad: que NO debe cambiar]
+Decisiones mias (con tu recomendacion): 1) [A o B; recomiendo X porque ...]
+Espero tu OK. Hasta entonces no edito ni leo mas modulos.
+```
+Idea demasiado vaga para estimar: no adivina; pregunta lo que falta (maximo 2 preguntas) y deja capas y costo sin rellenar.
+'No viable' = rompe una guarda de AGENTS 4: explica el riesgo, propone la alternativa mas simple y omite el resto de la ficha.
+Con tu OK, la ficha pasa a ser la Versión B ya rellenada.
 
 ## Si el smoke manual falla
 1. No pidas cambios todavía: pide el log filtrado por el prefijo de la funcion (AGENTS §7); si aun no hay log util, la IA anade `[DIAG]` y pide un solo smoke.

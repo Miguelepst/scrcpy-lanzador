@@ -22,14 +22,16 @@ Es caro: leer >3 modulos o >30 KB, explorar carpetas completas, ejecuciones larg
 Lo barato se hace sin preguntar: leer contrato + 1-3 modulos, editar, correr verificar.bat.
 
 ### Receta para una funcion nueva (sin leer codigo)
-0. Si el usuario solo dio el objetivo (sin modulos ni criterios), devuelve una FICHA antes de editar: capas y modulos,
-   costo, fuera de alcance propuesto, criterios y decisiones que le tocan (con tu recomendacion); espera su OK.
+0. Primer mensaje sin modulos o sin criterios (solo la idea, sin plantilla): lee SOLO HANDOFF, AGENTS y CONTRATOS, corre
+   `indice-modulos` (o `wc` sin pwsh) y entrega la FICHA en el formato fijo de PLANTILLA-CHAT.md (incluye veredicto de
+   viabilidad). NO edites ni leas mas modulos hasta el OK del usuario; con el OK, la ficha pasa a ser la tarea (Version B).
 1. Decide que capas toca (prefijo del modulo): 00-25 base/adb, 30-34 motor/datos (sin GUI), 35-48 layout,
    49-69 orquestacion, 70 eventos, 90 main. Una funcion bien hecha toca motor + orquestacion + eventos (+ layout si hay control).
 2. Lee solo la entrada de CONTRATOS.md de esos modulos; el codigo, solo donde vas a editar (grep de firmas, no el archivo entero).
 3. Costo: `pwsh tools/indice-modulos.ps1 -Prefijo 34,68,70` da lineas y KB. Mas de 3 modulos o 30 KB = compuerta.
    Sin pwsh (agente en Linux): `wc -l -c src/34-*.ps1 src/68-*.ps1 src/70-*.ps1` da lo mismo. El usuario puede correr la herramienta y pegar la tabla.
-4. Si un modulo queda >250 lineas, la funcion nueva va en un modulo nuevo, no en ese.
+4. Si un modulo queda >250 lineas, la funcion nueva va en un modulo nuevo, no en ese. Modulo nuevo: prefijo libre DENTRO
+   del rango de su capa (`ls src/`), nunca en un hueco entre rangos (26-29); si no hay hueco libre, dilo en la ficha.
 5. Si la tarea no esta en el mapa de PLANTILLA-CHAT.md, aplica la regla por capas de ese archivo y anade la fila al cerrar.
 
 ## 3. Una tarea = un chat = un diff = un commit
