@@ -154,3 +154,8 @@ runs the tests and makes every commit. Scrcpy is an independent project (Genymob
 **ES:** [scrcpy](https://github.com/Genymobile/scrcpy) es de Genymobile y se distribuye bajo Apache License 2.0; `adb` forma parte de Android SDK Platform-Tools (Google). Este proyecto no los incluye ni los modifica: usa los que tú ya tengas instalados. El nombre «scrcpy» se menciona solo para indicar compatibilidad; este lanzador es independiente y no está respaldado por Genymobile ni por Google.
 
 **EN:** [scrcpy](https://github.com/Genymobile/scrcpy) is by Genymobile, released under the Apache License 2.0; `adb` is part of Google's Android SDK Platform-Tools. This project neither bundles nor modifies them: it uses the copies you already have installed. The name "scrcpy" is used only to state compatibility; this launcher is independent and not endorsed by Genymobile or Google.
+
+## Apoyo / Support
+**ES:** Este proyecto es gratuito y de código abierto (MIT) y seguirá igual. Si te resulta útil y quieres invitarme un café, puedes hacerlo en [Ko-fi](https://ko-fi.com/miguelepst). Es totalmente opcional: no desbloquea nada ni cambia el soporte.
+
+**EN:** This project is free and open source (MIT) and will stay that way. If you find it useful and want to buy me a coffee, you can do it on [Ko-fi](https://ko-fi.com/miguelepst). It is entirely optional: it unlocks nothing and does not change support.
