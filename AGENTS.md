@@ -107,6 +107,8 @@ auditar.ps1 exige que todo archivo de tools/ y tests/ este nombrado en README.md
 | Cerrar tarea (escribir HANDOFF) | la IA | `tools/guardar-handoff.ps1 -Desde <tmp>`; sin pwsh, la IA hace lo mismo a mano: revisa linea 1, copia a `.bak`, escribe, y pide `verificar.bat` |
 | Sospecha de HANDOFF ajeno | usuario | `pwsh tools/verificar-handoff.ps1` (dice que pasa y que hacer) |
 | Recuperar HANDOFF | la IA | leer `.bak`; si su linea 1 no es `# HANDOFF <nombre>`, corregirla antes de restaurar |
+Sin pwsh en el equipo de la IA (Linux): nunca terminar en 'no puedo'. Decir que se hace en su lugar y dar al usuario el comando
+exacto para su PowerShell (con una linea de para que sirve). Medido en spike: instalar pwsh en la VM no compensa (ver CHANGELOG).
 Regla para la IA: nunca pedir al usuario un comando que no vaya completo, listo para pegar y con una linea de para que sirve. Al cerrar
 cada tarea, entregar solo los pasos que le tocan al usuario (verificar.bat, git add/commit); lo demas lo hace la IA.
 
