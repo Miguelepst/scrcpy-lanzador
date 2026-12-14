@@ -89,6 +89,7 @@ FICHA: [la caracteristica en una frase]
 Veredicto: [viable | viable con cambios | no viable] - [motivo en una linea]
 Capas y modulos: [prefijos y archivos; lineas y KB segun indice-modulos]
 Costo: [n modulos, KB a leer, minutos]; compuerta: [si | no]
+Incertidumbre: [ninguna | spike necesario: la pregunta de si/no a probar fuera de src/ (AGENTS 2b)]
 Fuera de alcance: [lo que NO se toca]
 Criterios:
 - [resultado observable 1]
@@ -98,6 +99,7 @@ Decisiones mias (con tu recomendacion): 1) [A o B; recomiendo X porque ...]
 Espero tu OK. Hasta entonces no edito ni leo mas modulos.
 ```
 Idea demasiado vaga para estimar: no adivina; pregunta lo que falta (maximo 2 preguntas) y deja capas y costo sin rellenar.
+'Spike necesario' = el veredicto aun no esta probado: se propone el spike, con su costo, antes de la tarea.
 'No viable' = rompe una guarda de AGENTS 4: explica el riesgo, propone la alternativa mas simple y omite el resto de la ficha.
 Con tu OK, la ficha pasa a ser la Versión B ya rellenada.
 

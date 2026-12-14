@@ -34,6 +34,19 @@ Lo barato se hace sin preguntar: leer contrato + 1-3 modulos, editar, correr ver
    del rango de su capa (`ls src/`), nunca en un hueco entre rangos (26-29); si no hay hueco libre, dilo en la ficha.
 5. Si la tarea no esta en el mapa de PLANTILLA-CHAT.md, aplica la regla por capas de ese archivo y anade la fila al cerrar.
 
+## 2b. Spike antes de tocar (si la idea puede no funcionar, se prueba fuera de src/)
+Analogia: protoboard antes de soldar. Un spike es una prueba pequena y DESECHABLE que responde UNA pregunta de si/no.
+Gatillos (cualquiera obliga a parar y proponer el spike; la compuerta de seccion 2 cubre su costo):
+1. Preventivo: la FICHA marca 'Incertidumbre: spike necesario' (el veredicto depende de algo no demostrado: adb, Android, WinForms, API externa). Si basta leer el contrato, NO hay spike.
+2. Reactivo: una solucion FALLA una vez en src/. Prohibida una segunda propuesta en src/ hasta que un spike aislado demuestre cual funciona.
+3. Escalada: la nueva propuesta cuesta mas (modulos, KB, minutos) que la anterior. Avisar 'estamos escalando' y proponer spike.
+Reglas del spike:
+- Una pregunta, un archivo `tools/spikes/<tema>.ps1` (<80 lineas), sin importar nada de src/ (si necesita una funcion, se copia dentro). Nunca entra a build ni a dist/.
+- Resultado: pasa | falla | pasa con adaptaciones. Se anota en la ficha: 'Evidencia: spike <tema>, <resultado>'.
+- Pasa: se reescribe limpio en src/ con contrato y prueba normales (el codigo del spike no se copia). Falla: se descarta y se deja una linea en docs/decisiones/ para no repetirlo.
+- Al cerrar la tarea se borra el spike (`tools/spikes/` esta en .gitignore; lo que queda es la decision escrita).
+- Mentor: explica en 2 lineas por que este caso amerita (o no) un spike.
+
 ## 3. Una tarea = un chat = un diff = un commit
 Chat largo o confuso: cerrarlo y abrir otro con la plantilla. El chat no guarda decisiones;
 las decisiones van a CONTRATOS.md, CHANGELOG.md o docs/decisiones/.
@@ -98,6 +111,7 @@ Regla para la IA: nunca pedir al usuario un comando que no vaya completo, listo 
 cada tarea, entregar solo los pasos que le tocan al usuario (verificar.bat, git add/commit); lo demas lo hace la IA.
 
 ## 7. Diagnostico antes de codificar (fallos de GUI o dispositivo)
+- Si el fallo se puede reproducir fuera del proyecto, el primer diagnostico es un spike (seccion 2b); tras UN arreglo fallido en src/ el spike es obligatorio.
 - Pide el log filtrado por un prefijo de la funcion sospechosa (`Select-String 'du celular' <log>` o `tools/resumen-logs.ps1`), nunca el log completo.
 - Una hipotesis y un diagnostico por ronda. No cambies comportamiento hasta tener la linea de log que lo justifica.
 - Excepcion de la primera ronda: si aun no hay log util, anade ya lineas `Write-Log '[DIAG] <funcion>: ...'` en la funcion sospechosa y pide un solo smoke. Eso no cuenta como cambio de comportamiento.
