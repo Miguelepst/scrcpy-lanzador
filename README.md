@@ -11,6 +11,10 @@ la **cámara** del celular, copiar **archivos** entre el PC y el celular, y guar
 
 ![Ventana principal de Scrcpy WiFi: lista de dispositivos, reporte de conexión y comando resultante](docs/ima/gui.png)
 
+Pestaña **Opciones de scrcpy**: las opciones más comunes como casillas y listas, con ayuda al seleccionar cada una.
+
+![Pestaña Opciones de scrcpy: casillas de opciones, bitrate, tamaño, FPS, audio y argumentos extra](docs/ima/tab-opciones.png)
+
 ## Requisitos
 - Windows 11 y [PowerShell 7](https://aka.ms/powershell) (`pwsh`).
 - [scrcpy](https://github.com/Genymobile/scrcpy) (trae `scrcpy.exe` y `adb.exe`); este proyecto no los incluye.
@@ -25,18 +29,24 @@ la **cámara** del celular, copiar **archivos** entre el PC y el celular, y guar
 
 ## Características nuevas
 ### Cámara
+![Pestaña Cámara: fuente de video, id de cámara, resolución y FPS](docs/ima/tab-camara.png)
+
 Pestaña **Camara**: fuente pantalla/cámara, id, resolución y fps. Respeta `--no-audio` y
 `--no-control` existentes. El lanzador sigue aportando serial y título. Si eliges `--camera-size`,
 se omite `--max-size` porque scrcpy no permite combinarlos. Los IDs y resoluciones dependen del
 celular; consúltalos con `scrcpy -s ID --list-cameras`. Cámara requiere Android 12+.
 
 ### Perfiles
+![Pestaña Perfiles: lista de perfiles, nombre, descripción y argumentos](docs/ima/tab-perfiles.png)
+
 Pestaña **Perfiles**: crear, editar, eliminar y usar combinaciones de argumentos con nombre y descripción.
 Se guardan en `scrcpy_wifi_perfiles.json` (esquema v1, respaldo `.bak`). **Usar** reemplaza
 `Argumentos extra` y actualiza la vista previa; no lanza scrcpy automáticamente. Guarda solo argumentos:
 no incluyas `scrcpy.exe`, `-s` ni `--window-title`. No importes perfiles de terceros sin revisar.
 
 ### Archivos (FTP)
+![Pestaña Archivos (FTP): paneles PC y Celular con listado, filtro y columnas](docs/ima/tab-ftp.png)
+
 **EN:** The **Archivos (FTP)** tab shows two panels, PC and phone, to browse and copy files between them. Despite the name it does not use the FTP protocol: it runs `adb push/pull` over the existing USB or WiFi connection. Select a ready phone in the first tab, then open the tab. Click a column header to sort (folders first). The Show filter lists only folders, files or links. The Size column also measures folders, capped at 10 GB and 8 seconds each on the PC (20 seconds on the phone); hover over an entry for details.
 
 Pestaña **Archivos (FTP)**: dos paneles, **PC** a la izquierda y **Celular** a la derecha. A pesar del nombre no usa el protocolo FTP: ejecuta `adb push/pull` por la conexión USB o WiFi que ya tienes. Primero selecciona un celular listo en la primera pestaña y luego abre esta. Haz clic en un encabezado para ordenar (carpetas primero); con el filtro Mostrar ves solo carpetas, archivos o enlaces. La columna Size también mide las carpetas, con tope de 10 GB y 8 s cada una en el PC (20 s en el celular); al pasar el mouse sobre una entrada ves los detalles.
