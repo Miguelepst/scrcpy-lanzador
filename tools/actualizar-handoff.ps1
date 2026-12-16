@@ -37,3 +37,4 @@ Copy-Item -LiteralPath $Handoff -Destination "$Handoff.bak" -Force
 $tmp = "$Handoff.tmp"
 [IO.File]::WriteAllText($tmp, $texto)
 Move-Item -LiteralPath $tmp -Destination $Handoff -Force
+Write-Host "HANDOFF actualizado: commit=$Commit tag=$Tag rama=$Rama" -ForegroundColor Green   # aviso visible; solo si hubo cambio
