@@ -105,7 +105,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `AGENTS.md` | Reglas cortas para cualquier IA: orientación barata, compuerta de costo y modo mentor |
 | `CONTRATOS.md` | Mapa de API, controles, persistencia y reglas; contexto para la IA |
 | `PLANTILLA-CHAT.md` | Prompt reutilizable, regla por capas y mapa tarea→módulo |
-| `docs/decisiones/` | Notas de decisiones de diseño (ADR); la 0002 explica por qué scrcpy se lanza directo, sin `cmd.exe` (la 0001 queda como historia) |
+| `docs/decisiones/` | Notas de decisiones de diseño (ADR); la 0002 explica por qué scrcpy se lanza directo, sin `cmd.exe` (la 0001 queda como historia); la 0003 explica la regla "spike primero" (probar en pequeño antes de tocar `src/`) |
 | `src/*.ps1` | 24 módulos editables; aquí se hacen los cambios |
 | `build.ps1` / `build.bat` | Valida sintaxis, genera `dist/scrcpy_wifi.ps1` y copia el launcher a `dist/` |
 | `launcher/scrcpy_wifi.bat` | Lanzador de doble clic (`pwsh.exe`); fuente del `.bat` que copia el build (se normaliza a CRLF) |
