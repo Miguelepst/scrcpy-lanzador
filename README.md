@@ -9,16 +9,20 @@ source, browse and copy files between the PC and the phone, and save named argum
 Android, los conecta por WiFi, ofrece las opciones más comunes (audio, bitrate, fps, logs), permite usar
 la **cámara** del celular, copiar **archivos** entre el PC y el celular, y guardar **perfiles** de argumentos con nombre.
 
-![Ventana principal de Scrcpy WiFi: lista de dispositivos, reporte de conexión y comando resultante](docs/ima/gui.png)
+![Main window / Ventana principal: device list, connection report and resulting command / lista de dispositivos, reporte de conexión y comando resultante](docs/ima/gui.png)
+
+**EN:** The **Opciones de scrcpy** (scrcpy options) tab offers the most common options as checkboxes and lists, with a help box that explains each one when selected.
 
 Pestaña **Opciones de scrcpy**: las opciones más comunes como casillas y listas, con ayuda al seleccionar cada una.
 
-![Pestaña Opciones de scrcpy: casillas de opciones, bitrate, tamaño, FPS, audio y argumentos extra](docs/ima/tab-opciones.png)
+![Options tab / Pestaña Opciones de scrcpy: option checkboxes, bitrate, size, FPS, audio and extra arguments / casillas, bitrate, tamaño, FPS, audio y argumentos extra](docs/ima/tab-opciones.png)
 
 ## Requisitos
 - Windows 11 y [PowerShell 7](https://aka.ms/powershell) (`pwsh`).
 - [scrcpy](https://github.com/Genymobile/scrcpy) (trae `scrcpy.exe` y `adb.exe`); este proyecto no los incluye.
 - Un celular Android con la depuración USB activada. La cámara requiere Android 12+.
+
+**EN:** Requirements: Windows 11 and [PowerShell 7](https://aka.ms/powershell) (`pwsh`); [scrcpy](https://github.com/Genymobile/scrcpy) (it ships `scrcpy.exe` and `adb.exe`; this project does not include them); an Android phone with USB debugging enabled. Camera requires Android 12+.
 
 ## Uso rápido
 1. Ejecuta `build.bat`: genera en `dist/` `scrcpy_wifi.ps1` y `scrcpy_wifi.bat` (la [Release](../../releases/latest) publica el código fuente, no estos archivos).
@@ -27,9 +31,13 @@ Pestaña **Opciones de scrcpy**: las opciones más comunes como casillas y lista
    `-ExecutionPolicy Bypass` aplica solo a ese proceso; `-STA` lo necesita WinForms; `-WindowStyle Hidden` oculta la consola.
 4. Se crean junto al script `scrcpy_wifi.ini` y los logs; consérvalos al actualizar.
 
+**EN:** Quick start: (1) run `build.bat`: it generates `scrcpy_wifi.ps1` and `scrcpy_wifi.bat` in `dist/` (the [Release](../../releases/latest) publishes the source code, not these files); (2) copy both next to `adb.exe` and `scrcpy.exe`; (3) open `scrcpy_wifi.bat` (double-click or shortcut): it comes from `launcher/scrcpy_wifi.bat` and runs the `.ps1` with `pwsh.exe -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden` (`-ExecutionPolicy Bypass` applies to that process only; WinForms needs `-STA`; `-WindowStyle Hidden` hides the console); (4) `scrcpy_wifi.ini` and the logs are created next to the script; keep them when updating.
+
 ## Características nuevas
 ### Cámara
-![Pestaña Cámara: fuente de video, id de cámara, resolución y FPS](docs/ima/tab-camara.png)
+![Camera tab / Pestaña Cámara: video source, camera id, resolution and FPS / fuente de video, id de cámara, resolución y FPS](docs/ima/tab-camara.png)
+
+**EN:** The **Camara** (camera) tab lets you pick screen or camera as the source, plus camera id, resolution and FPS. It respects any existing `--no-audio` and `--no-control`, and the launcher still supplies the serial and title. If you choose `--camera-size`, `--max-size` is omitted because scrcpy does not allow both. Camera ids and resolutions depend on the phone: list them with `scrcpy -s ID --list-cameras`. Camera requires Android 12+.
 
 Pestaña **Camara**: fuente pantalla/cámara, id, resolución y fps. Respeta `--no-audio` y
 `--no-control` existentes. El lanzador sigue aportando serial y título. Si eliges `--camera-size`,
@@ -37,7 +45,9 @@ se omite `--max-size` porque scrcpy no permite combinarlos. Los IDs y resolucion
 celular; consúltalos con `scrcpy -s ID --list-cameras`. Cámara requiere Android 12+.
 
 ### Perfiles
-![Pestaña Perfiles: lista de perfiles, nombre, descripción y argumentos](docs/ima/tab-perfiles.png)
+![Profiles tab / Pestaña Perfiles: profile list, name, description and arguments / lista de perfiles, nombre, descripción y argumentos](docs/ima/tab-perfiles.png)
+
+**EN:** The **Perfiles** (profiles) tab lets you create, edit, delete and use named argument sets with a description. They are saved in `scrcpy_wifi_perfiles.json` (schema v1, `.bak` backup). **Usar** (use) replaces the `Argumentos extra` (extra arguments) box and updates the command preview; it does not launch scrcpy. Store arguments only: no `scrcpy.exe`, `-s` or `--window-title`. Do not import third-party profiles without reviewing them.
 
 Pestaña **Perfiles**: crear, editar, eliminar y usar combinaciones de argumentos con nombre y descripción.
 Se guardan en `scrcpy_wifi_perfiles.json` (esquema v1, respaldo `.bak`). **Usar** reemplaza
@@ -45,7 +55,7 @@ Se guardan en `scrcpy_wifi_perfiles.json` (esquema v1, respaldo `.bak`). **Usar*
 no incluyas `scrcpy.exe`, `-s` ni `--window-title`. No importes perfiles de terceros sin revisar.
 
 ### Archivos (FTP)
-![Pestaña Archivos (FTP): paneles PC y Celular con listado, filtro y columnas](docs/ima/tab-ftp.png)
+![Files (FTP) tab / Pestaña Archivos (FTP): PC and phone panels with listing, filter and columns / paneles PC y Celular con listado, filtro y columnas](docs/ima/tab-ftp.png)
 
 **EN:** The **Archivos (FTP)** tab shows two panels, PC and phone, to browse and copy files between them. Despite the name it does not use the FTP protocol: it runs `adb push/pull` over the existing USB or WiFi connection. Select a ready phone in the first tab, then open the tab. Click a column header to sort (folders first). The Show filter lists only folders, files or links. The Size column also measures folders, capped at 10 GB and 8 seconds each on the PC (20 seconds on the phone); hover over an entry for details.
 
