@@ -15,6 +15,8 @@ try {
     Apply-Tema ([string]$cbTema.SelectedItem)
     Update-Cmd
     Set-Estado 'Buscando dispositivos...' 'warn'
+    # Invisible hasta que Shown la pinte entera (evita el destello claro al abrir); Shown la hace visible.
+    $form.Opacity = 0
     [void]$form.ShowDialog()
     $timer.Stop()
     Clear-TempAbrir $script:AbrirTempBase
