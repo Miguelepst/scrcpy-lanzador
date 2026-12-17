@@ -7,8 +7,10 @@
     pwsh -File build.ps1 -Run     # ademas ejecuta el lanzador generado
     doble clic en build.bat       # lo mismo, inmune a la politica de ejecucion
 
-  Ademas copia launcher/scrcpy_wifi.bat (pwsh.exe) a dist/ junto al .ps1,
-  normalizado a CRLF. Si falta el launcher, el build falla antes de escribir nada.
+  Ademas copia launcher/scrcpy_wifi.vbs (principal, sin destello de consola) y
+  launcher/scrcpy_wifi.bat (respaldo) a dist/ junto al .ps1, normalizados a CRLF.
+  Si falta un launcher, el build falla antes de escribir nada. Si Windows ya no
+  tiene VBScript (vbscript.dll), avisa en amarillo: usar el .bat y activar VBScript.
 
   Si Windows dice "is not digitally signed" (SecurityError): es la politica de
   ejecucion + la marca de "descargado de Internet" del zip, no el codigo.
@@ -19,7 +21,7 @@
   ejecuta el arranque. La validacion de sintaxis por modulo detecta parches
   de IA rotos ANTES de ejecutar.
 
-  Para usarlo: copia dist/scrcpy_wifi.ps1 y dist/scrcpy_wifi.bat a la carpeta
+  Para usarlo: copia dist/scrcpy_wifi.ps1, .vbs y .bat a la carpeta
   de scrcpy (donde estan adb.exe y scrcpy.exe).
 #>
 [CmdletBinding()]
@@ -27,6 +29,8 @@ param(
     [string]$SrcDir  = (Join-Path $PSScriptRoot 'src'),
     [string]$OutFile = (Join-Path $PSScriptRoot 'dist/scrcpy_wifi.ps1'),
     [string]$Launcher = (Join-Path $PSScriptRoot 'launcher/scrcpy_wifi.bat'),
+    [string]$LauncherVbs = (Join-Path $PSScriptRoot 'launcher/scrcpy_wifi.vbs'),
+    [string]$VbsDll = (Join-Path ([Environment]::SystemDirectory) 'vbscript.dll'),
     [switch]$Run
 )
 
@@ -36,6 +40,7 @@ if (-not (Test-Path $SrcDir)) { throw "No existe la carpeta de modulos: $SrcDir"
 $modules = Get-ChildItem -Path $SrcDir -Filter '*.ps1' | Sort-Object Name
 if (-not $modules) { throw "No hay modulos .ps1 en $SrcDir" }
 if (-not (Test-Path -LiteralPath $Launcher)) { throw "Falta el launcher: $Launcher" }
+if (-not (Test-Path -LiteralPath $LauncherVbs)) { throw "Falta el launcher: $LauncherVbs" }
 
 # 1) Validar la sintaxis de cada modulo por separado
 $hadErrors = $false
@@ -70,5 +75,15 @@ $batOut = Join-Path (Split-Path $OutFile) 'scrcpy_wifi.bat'
 $bat = (Get-Content -Raw -LiteralPath $Launcher) -replace "`r?`n", "`r`n"
 [IO.File]::WriteAllText($batOut, $bat, [Text.UTF8Encoding]::new($false))
 Write-Host "Copiado:  $batOut" -ForegroundColor Green
+
+# 4) Copiar el launcher .vbs (principal) con CRLF y avisar si Windows ya no trae VBScript
+$vbsOut = Join-Path (Split-Path $OutFile) 'scrcpy_wifi.vbs'
+$vbs = (Get-Content -Raw -LiteralPath $LauncherVbs) -replace "`r?`n", "`r`n"
+[IO.File]::WriteAllText($vbsOut, $vbs, [Text.UTF8Encoding]::new($false))
+Write-Host "Copiado:  $vbsOut" -ForegroundColor Green
+if (-not (Test-Path -LiteralPath $VbsDll)) {
+    Write-Host 'AVISO: este Windows no tiene VBScript (falta vbscript.dll): scrcpy_wifi.vbs no abrira nada.' -ForegroundColor Yellow
+    Write-Host '       Abre la app con scrcpy_wifi.bat (respaldo) o activa VBScript en Configuracion > Sistema > Caracteristicas opcionales.' -ForegroundColor Yellow
+}
 
 if ($Run) { & pwsh -NoProfile -File $OutFile }

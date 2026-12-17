@@ -6,7 +6,7 @@
 
 ## Reglas globales
 - PowerShell 7, Windows 11, WinForms. Código `.ps1` de `src/` en ASCII.
-- Editar `src/`; `build.ps1` concatena en orden numérico a `dist/scrcpy_wifi.ps1` y copia `launcher/scrcpy_wifi.bat` a `dist/` (CRLF).
+- Editar `src/`; `build.ps1` concatena en orden numérico a `dist/scrcpy_wifi.ps1` y copia `launcher/scrcpy_wifi.vbs` (principal) y `launcher/scrcpy_wifi.bat` (respaldo) a `dist/` (CRLF).
 - Motor/datos no dependen de controles WinForms. GUI de layout no persiste ni lanza procesos.
 - Orquestación conecta GUI y motor. Eventos solo delegan; no contienen lógica de negocio.
 - Colores: solo vía `Get-ColorTema` (36); una ventana nueva llama `Set-TemaControl $f $script:TemaActual` al crearse y una lista nueva se añade al `foreach` de `Apply-Tema` (53). Un tema nuevo = una entrada en `$script:Temas`; `pruebas-temas.ps1` valida contraste y claves.

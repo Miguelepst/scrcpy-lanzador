@@ -25,13 +25,13 @@ Pestaña **Opciones de scrcpy**: las opciones más comunes como casillas y lista
 **EN:** Requirements: Windows 11 and [PowerShell 7](https://aka.ms/powershell) (`pwsh`); [scrcpy](https://github.com/Genymobile/scrcpy) (it ships `scrcpy.exe` and `adb.exe`; this project does not include them); an Android phone with USB debugging enabled. Camera requires Android 12+.
 
 ## Uso rápido
-1. Ejecuta `build.bat`: genera en `dist/` `scrcpy_wifi.ps1` y `scrcpy_wifi.bat` (la [Release](../../releases/latest) publica el código fuente, no estos archivos).
-2. Copia ambos a la carpeta de scrcpy, junto a `adb.exe` y `scrcpy.exe`.
-3. Abre `scrcpy_wifi.bat` (doble clic o acceso directo). Sale de `launcher/scrcpy_wifi.bat` y ejecuta el `.ps1` con `pwsh.exe -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden`.
+1. Ejecuta `build.bat`: genera en `dist/` `scrcpy_wifi.ps1`, `scrcpy_wifi.vbs` y `scrcpy_wifi.bat` (la [Release](../../releases/latest) publica el código fuente, no estos archivos).
+2. Copia los tres a la carpeta de scrcpy, junto a `adb.exe` y `scrcpy.exe`.
+3. Abre `scrcpy_wifi.vbs` (doble clic o acceso directo): abre la app sin destello de consola. Si no abre nada (Windows sin VBScript), usa `scrcpy_wifi.bat`: hace lo mismo con un destello breve. Sale de `launcher/scrcpy_wifi.vbs` y ejecuta el `.ps1` con `pwsh.exe -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden`.
    `-ExecutionPolicy Bypass` aplica solo a ese proceso; `-STA` lo necesita WinForms; `-WindowStyle Hidden` oculta la consola.
 4. Se crean junto al script `scrcpy_wifi.ini` y los logs; consérvalos al actualizar.
 
-**EN:** Quick start: (1) run `build.bat`: it generates `scrcpy_wifi.ps1` and `scrcpy_wifi.bat` in `dist/` (the [Release](../../releases/latest) publishes the source code, not these files); (2) copy both next to `adb.exe` and `scrcpy.exe`; (3) open `scrcpy_wifi.bat` (double-click or shortcut): it comes from `launcher/scrcpy_wifi.bat` and runs the `.ps1` with `pwsh.exe -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden` (`-ExecutionPolicy Bypass` applies to that process only; WinForms needs `-STA`; `-WindowStyle Hidden` hides the console); (4) `scrcpy_wifi.ini` and the logs are created next to the script; keep them when updating.
+**EN:** Quick start: (1) run `build.bat`: it generates `scrcpy_wifi.ps1`, `scrcpy_wifi.vbs` and `scrcpy_wifi.bat` in `dist/` (the [Release](../../releases/latest) publishes the source code, not these files); (2) copy all three next to `adb.exe` and `scrcpy.exe`; (3) open `scrcpy_wifi.vbs` (double-click or shortcut; no console flash; if it does nothing because Windows lacks VBScript, use `scrcpy_wifi.bat`, same thing with a brief flash): it comes from `launcher/scrcpy_wifi.vbs` and runs the `.ps1` with `pwsh.exe -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden` (`-ExecutionPolicy Bypass` applies to that process only; WinForms needs `-STA`; `-WindowStyle Hidden` hides the console); (4) `scrcpy_wifi.ini` and the logs are created next to the script; keep them when updating.
 
 ## Características nuevas
 ### Cámara
@@ -102,8 +102,8 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 ## Empezar (desarrollo)
 1. Lee **`GUIA-APRENDIZAJE.md`**: explica cómo trabajar con chats desechables usando tus dos casos reales.
 2. Ejecuta **`verificar.bat`** (build + pruebas + auditoría local). No necesita IA ni red.
-3. Copia `dist/scrcpy_wifi.ps1` y `dist/scrcpy_wifi.bat` a la carpeta de scrcpy (junto a `adb.exe` y `scrcpy.exe`).
-4. Ábrelo con `scrcpy_wifi.bat` (ver Uso rápido). Conserva tu `scrcpy_wifi.ini` y tus logs.
+3. Copia `dist/scrcpy_wifi.ps1`, `dist/scrcpy_wifi.vbs` y `dist/scrcpy_wifi.bat` a la carpeta de scrcpy (junto a `adb.exe` y `scrcpy.exe`).
+4. Ábrelo con `scrcpy_wifi.vbs` (ver Uso rápido). Conserva tu `scrcpy_wifi.ini` y tus logs.
 5. Si tocaste GUI, cámara, perfiles o lanzamiento, pasa `PRUEBAS-SMOKE.md` en Windows con un celular.
 6. Si vas a hacer commits en tu clon, activa el hook una vez: `git config core.hooksPath .githooks` (mantiene `HANDOFF.md` al día).
 
@@ -118,7 +118,8 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `docs/decisiones/` | Notas de decisiones de diseño (ADR); la 0002 explica por qué scrcpy se lanza directo, sin `cmd.exe` (la 0001 queda como historia); la 0003 explica la regla "spike primero" (probar en pequeño antes de tocar `src/`) |
 | `src/*.ps1` | 24 módulos editables; aquí se hacen los cambios |
 | `build.ps1` / `build.bat` | Valida sintaxis, genera `dist/scrcpy_wifi.ps1` y copia el launcher a `dist/` |
-| `launcher/scrcpy_wifi.bat` | Lanzador de doble clic (`pwsh.exe`); fuente del `.bat` que copia el build (se normaliza a CRLF) |
+| `launcher/scrcpy_wifi.vbs` | Lanzador de doble clic principal, sin destello de consola; fuente del `.vbs` que copia el build (CRLF). `build.ps1` avisa si falta VBScript |
+| `launcher/scrcpy_wifi.bat` | Lanzador de respaldo (`pwsh.exe`, con destello breve); fuente del `.bat` que copia el build (se normaliza a CRLF) |
 | `tests/probar-build.ps1` | Prueba del build: el `.bat` llega a `dist/` con CRLF y `pwsh.exe`; sin launcher, el build falla |
 | `tests/pruebas.ps1` / `pruebas.bat` | 155 pruebas automáticas de lógica, datos y controladores (sin WinForms real); orquesta las partes de abajo y suma un solo resultado |
 | `tests/lib-pruebas.ps1` | Base común de las pruebas: `Check`, entorno simulado, mocks de adb y controles falsos |
