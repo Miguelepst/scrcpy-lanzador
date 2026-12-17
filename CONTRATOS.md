@@ -65,7 +65,7 @@ Todo error es excepción con la causa; el fallo de `mkdir`/`rm`/`cp` se detecta 
 ### 36-temas-datos.ps1 [datos, sin GUI]
 `$script:Temas` (paletas hex: `Claro`, `Oscuro` = azul pizarra, `Oscuro comodo` = gris cálido; un tema nuevo = una entrada con las mismas 22 claves: fondos, textos, estados ok/err/warn, `Seleccion`/`SelInact`, `Cabecera`, `TextoDes`, `Acento`), `$script:TemaActual`. `Get-TemaNombres`, `Resolve-TemaNombre` (vacío o desconocido = `Claro`), `Get-TemaPaleta`, `Get-ColorTema $clave [$tema]` → `Color`, `Get-Luminancia`, `Get-Contraste $hexA $hexB` (WCAG). Todo color de la GUI sale de aquí; ningún módulo pone colores sueltos.
 ### 37-gui-scroll.ps1 [helper GUI]
-`Get-PasosHorizontal $delta` (pura: positivo = derecha; cada muesca = 3 pasos), `Invoke-ScrollHorizontal $lv $pasos` (WM_HSCROLL con `ScrollWin32.SendMessage`), `Invoke-RuedaHorizontal $lv $e` (solo actúa con Shift). No guarda datos ni lanza procesos.
+`Get-PasosHorizontal $delta` (pura: positivo = derecha; cada muesca = 3 pasos), `Invoke-ScrollHorizontal $lv $pasos` (WM_HSCROLL con `ScrollWin32.SendMessage`; el tipo se compila al primer uso con `Initialize-ScrollWin32`, no al arrancar), `Invoke-RuedaHorizontal $lv $e` (solo actúa con Shift). No guarda datos ni lanza procesos.
 ### 40-gui-ventana.ps1 [layout]
 Ventana, estado, pestañas `$tp1..$tp4`, lista `$lv`, reporte, comando y botones principales, selector `$cbTema` (fila inferior; items = `Get-TemaNombres`).
 ### 45-gui-opciones.ps1 [layout]

@@ -1,10 +1,13 @@
 # ============================================================
 # Modulo 37 - GUI: scroll horizontal de tablas con Shift + rueda
 # Get-PasosHorizontal (pura): convierte el delta de la rueda en pasos.
+# Initialize-ScrollWin32: compila el tipo nativo al primer uso.
 # Invoke-RuedaHorizontal: si Shift esta pulsado, manda WM_HSCROLL a la lista.
 # Solo mueve la vista: no guarda datos, no lanza procesos.
 # ============================================================
-if (-not ('ScrollWin32' -as [type])) {
+# El tipo nativo se compila al primer uso (Shift + rueda), no al arrancar: ahorra ~200 ms de carga (ver docs/decisiones/0004).
+function Initialize-ScrollWin32 {
+    if ('ScrollWin32' -as [type]) { return }
     Add-Type @"
 using System;
 using System.Runtime.InteropServices;
@@ -26,6 +29,7 @@ function Get-PasosHorizontal([int]$delta) {
 
 function Invoke-ScrollHorizontal([System.Windows.Forms.ListView]$lv, [int]$pasos) {
     if ($null -eq $lv -or $pasos -eq 0) { return }
+    Initialize-ScrollWin32
     # WM_HSCROLL = 0x114; SB_LINELEFT = 0; SB_LINERIGHT = 1
     $sb = if ($pasos -gt 0) { 1 } else { 0 }
     for ($i = 0; $i -lt [Math]::Abs($pasos); $i++) {
