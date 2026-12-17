@@ -17,12 +17,17 @@ try {
     Set-Estado 'Buscando dispositivos...' 'warn'
     # Invisible hasta que Shown la pinte entera (evita el destello claro al abrir); Shown la hace visible.
     $form.Opacity = 0
-    [void]$form.ShowDialog()
+    # Con splash, la principal se abre con el dueno oculto de 38: cerrar la splash no la destruye (ADR 0006).
+    $dueno = Get-SplashDueno
+    if ($null -ne $dueno) { [void]$form.ShowDialog($dueno) } else { [void]$form.ShowDialog() }
+    Remove-SplashDueno
     $timer.Stop()
     Clear-TempAbrir $script:AbrirTempBase
     Write-Log '=== Cierre ==='
 }
 catch {
+    Close-Splash
+    Remove-SplashDueno
     Write-Log ('ERROR FATAL: ' + $_.Exception.ToString())
     [System.Windows.Forms.MessageBox]::Show(('Error: ' + $_.Exception.Message + "`r`nVer carpeta logs."), 'Scrcpy WiFi') | Out-Null
 }

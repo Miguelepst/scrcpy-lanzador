@@ -32,6 +32,7 @@ Al cerrar una tarea nueva, anade su fila a la tabla de abajo (la tabla es cache;
 | Pestaña FTP: orden, columnas Tipo/Size, filtro y tamano de carpetas | `51-ftp-orden.ps1` + `32b-tamanos.ps1` + `49-ftp-ui.ps1` + `48-gui-ftp.ps1` + `tests/pruebas-ftp.ps1` (4 modulos + prueba, ~530 lineas: pasa por la compuerta de costo) |
 | Transferencia de archivos (motor) | `32-transfer-listado.ps1` + `33-transfer-copia.ps1` + `34-transfer-gestion.ps1` + `tests/pruebas-transferencia.ps1` + `tests/pruebas-gestion.ps1` |
 | Temas de color (paletas, aplicar, selector, INI `tema`) | `36-temas-datos.ps1` + `53-temas.ps1` + `54-temas-lista.ps1` + `35`/`40`/`50`/`70` + `tests/pruebas-temas.ps1` |
+| Splash de arranque (aviso mientras carga) | `38-gui-splash.ps1` + `70-eventos.ps1` (Shown) + `90-main.ps1` (catch) + `tests/pruebas-splash.ps1` |
 | Lista/selección | `60-lista-ui.ps1` o `55-ui-estado.ps1`, según el síntoma |
 
 ## Versión A: IA sin acceso a carpetas (copiar y rellenar)

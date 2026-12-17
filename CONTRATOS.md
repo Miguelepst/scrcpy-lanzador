@@ -66,6 +66,8 @@ Todo error es excepción con la causa; el fallo de `mkdir`/`rm`/`cp` se detecta 
 `$script:Temas` (paletas hex: `Claro`, `Oscuro` = azul pizarra, `Oscuro comodo` = gris cálido; un tema nuevo = una entrada con las mismas 22 claves: fondos, textos, estados ok/err/warn, `Seleccion`/`SelInact`, `Cabecera`, `TextoDes`, `Acento`), `$script:TemaActual`. `Get-TemaNombres`, `Resolve-TemaNombre` (vacío o desconocido = `Claro`), `Get-TemaPaleta`, `Get-ColorTema $clave [$tema]` → `Color`, `Get-Luminancia`, `Get-Contraste $hexA $hexB` (WCAG). Todo color de la GUI sale de aquí; ningún módulo pone colores sueltos.
 ### 37-gui-scroll.ps1 [helper GUI]
 `Get-PasosHorizontal $delta` (pura: positivo = derecha; cada muesca = 3 pasos), `Invoke-ScrollHorizontal $lv $pasos` (WM_HSCROLL con `ScrollWin32.SendMessage`; el tipo se compila al primer uso con `Initialize-ScrollWin32`, no al arrancar), `Invoke-RuedaHorizontal $lv $e` (solo actúa con Shift). No guarda datos ni lanza procesos.
+### 38-gui-splash.ps1 [helper GUI]
+`Get-SplashTexto` y `Get-SplashTema $ini` (puras; el tema guardado en el INI, sin INI o desconocido = `Claro`), `Show-Splash` (ventana sin bordes, Opacity 0 hasta pintarse, colores del tema guardado con `Get-ColorTema`; si falla no lanza y la app abre igual; `$script:SinSplash = $true` la desactiva, para pruebas), `Close-Splash` (no-op sin splash), `Get-SplashDueno` / `Remove-SplashDueno` (dueno oculto: 90 abre la principal con `ShowDialog($dueno)`, porque sin el, cerrar la splash destruye la principal; `$null` sin splash = `ShowDialog()` normal). Estado: `$script:Splash`, `$script:SplashDueno`. Excepcion a 'solo funciones': su ultima linea llama `Show-Splash` al cargar, antes de que 40-47 creen los controles (ADR 0005 pilar B, ADR 0006). La cierra 70 (Shown, tras hacer visible la principal) o el catch de 90. No guarda datos ni lanza procesos.
 ### 40-gui-ventana.ps1 [layout]
 Ventana, estado, pestañas `$tp1..$tp4`, lista `$lv`, reporte, comando y botones principales, selector `$cbTema` (fila inferior; items = `Get-TemaNombres`).
 ### 45-gui-opciones.ps1 [layout]
@@ -125,7 +127,7 @@ Dialogos y avisos visuales de la copia (los llaman 68 y 70). `Show-FtpConflicto`
 Progreso: `Show-FtpProgreso $total` (ventana no modal: barra n de total, nombre y tiempo con Timer; adb no da %, la barra avanza por item), `Update-FtpProgreso`, `Close-FtpProgreso`; puras `Get-FtpProgresoInfo` (lee el texto `Transfiriendo n de total: nombre` de 33) y `Format-Duracion`.
 Las ventanas de conflicto y progreso llaman `Set-TemaControl` al crearse (toman el tema actual). Soltar: `Get-FtpDirDrop $lado $abierta $entrada` (pura: carpeta destino), `Get-FtpItemBajo`, `Set-FtpDropHover`/`Clear-FtpDropHover` (resalta la carpeta bajo el cursor). Estado: `$script:FtpProgreso`, `$script:FtpHover`.
 ### 70-eventos.ps1
-Handlers de controles (`$cbTema` → `Apply-Tema` + `Save-Ajustes`, salvo durante `Load-Ajustes`), confirmación de borrado, timer 2 s y Shown. Delega en 49/50/55/60/65/67. Rueda con Shift sobre `$lvFtpPc`/`$lvFtpCel` delega en 37.
+Handlers de controles (Shown cierra la splash de 38; `$cbTema` → `Apply-Tema` + `Save-Ajustes`, salvo durante `Load-Ajustes`), confirmación de borrado, timer 2 s y Shown. Delega en 49/50/55/60/65/67. Rueda con Shift sobre `$lvFtpPc`/`$lvFtpCel` delega en 37.
 Arrastre (con resaltado de 69), Ctrl+C/X/V y cierre bloqueado durante la copia o el mover solo delegan en 68/69/71. Home, F2 y AfterLabelEdit solo delegan en 49/66. `Confirm-FtpBorrar` (Supr; MessageBox con 'No' por defecto) y `Request-FtpNuevaCarpeta` (InputBox) viven aquí; la lógica está en 49/34.
 ### 71-ftp-mover.ps1 [orquestación]
 Mover y copiar DENTRO de un mismo panel (PC con PC, celular con celular). `Get-FtpResumenMover $modo $hechos $omitidos $errores` (pura), `Start-FtpMoverCopiar $lado $items $dirDestino 'Move'|'Copy'` (llama al motor 34 por item; PC síncrono, celular con el ejecutor async de 68; pone `$script:Ocupado` y `$script:FtpCopiando`, deshabilita `$tp5`, refresca el panel; un error en un item no detiene a los demás).
@@ -133,7 +135,7 @@ Mover y copiar DENTRO de un mismo panel (PC con PC, celular con celular). `Get-F
 ### 72-ftp-abrir.ps1 [orquestación]
 Doble clic o Enter sobre un ARCHIVO (49 `Open-FtpItem` delega aqui; carpetas siguen entrando; enlaces se ignoran). `Open-FtpArchivo $lado $e`: PC abre directo; celular hace `adb pull` a `$script:AbrirTempBase` (`%TEMP%\scrcpy-lanzador\abrir`) con el ejecutor async de 68 y el progreso de 69, marca la copia de solo lectura (no vuelve al celular) y la abre. Puras: `Get-TipoAbrir`, `Test-ArchivoGrande` (tope `$script:AbrirTopeMB` = 200 MB; mas pide confirmacion con 'No' por defecto en `Confirm-FtpAbrirGrande`). Pone `$script:Ocupado`/`$script:FtpCopiando` y deshabilita `$tp5` mientras baja. 90 llama `Clear-TempAbrir` al iniciar y al cerrar.
 ### 90-main.ps1
-Inicializa perfiles, carga ajustes, aplica el tema (`Apply-Tema`), muestra ventana y registra cierre.
+Inicializa perfiles, carga ajustes, aplica el tema (`Apply-Tema`), muestra ventana y registra cierre; abre la principal con `Get-SplashDueno` y limpia con `Remove-SplashDueno`; su catch cierra la splash (`Close-Splash`).
 
 ## Persistencia
 INI `scrcpy_wifi.ini`: `chk_<Id>`, `bitrate`, `size`, `fps`, `asrc`, `abuf`, `loglevel`,

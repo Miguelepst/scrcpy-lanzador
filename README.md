@@ -121,7 +121,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `launcher/scrcpy_wifi.vbs` | Lanzador de doble clic principal, sin destello de consola; fuente del `.vbs` que copia el build (CRLF). `build.ps1` avisa si falta VBScript |
 | `launcher/scrcpy_wifi.bat` | Lanzador de respaldo (`pwsh.exe`, con destello breve); fuente del `.bat` que copia el build (se normaliza a CRLF) |
 | `tests/probar-build.ps1` | Prueba del build: el `.bat` llega a `dist/` con CRLF y `pwsh.exe`; sin launcher, el build falla |
-| `tests/pruebas.ps1` / `pruebas.bat` | 155 pruebas automáticas de lógica, datos y controladores (sin WinForms real); orquesta las partes de abajo y suma un solo resultado |
+| `tests/pruebas.ps1` / `pruebas.bat` | 164 pruebas automáticas de lógica, datos y controladores (sin WinForms real); orquesta las partes de abajo y suma un solo resultado |
 | `tests/lib-pruebas.ps1` | Base común de las pruebas: `Check`, entorno simulado, mocks de adb y controles falsos |
 | `tests/pruebas-adb.ps1` | Pruebas de utilidades, adb, conexión WiFi y reporte (9) |
 | `tests/pruebas-args.ps1` | Pruebas de argumentos scrcpy, INI y cámara (13) |
@@ -134,6 +134,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `tests/pruebas-ftp-mover.ps1` | Mover y copiar dentro de un mismo panel (módulos 34 y 71, adb falso): destino en origen, nombre alterno, protegidas, celular desconectado, Ctrl+X/V y soltar (21) |
 | `tests/pruebas-gestion.ps1` | Crear carpeta, borrar y renombrar (módulo 34 y su orquestación en 49, sin adb real): validación de nombres, rutas protegidas, comandos exactos y errores (24) |
 | `tests/pruebas-ftp-abrir.ps1` | Abrir archivos con doble clic (módulos 33b y 72, ejecutores falsos): extensiones bloqueadas, ruta temporal, sin programa asociado, limpieza y delegación desde 49 (16) |
+| `tests/pruebas-splash.ps1` | Splash de arranque (módulo 38): texto ASCII, no-ops seguros, fallo al crear no impide abrir y cierre y dueno cableados en 70 y 90, tema guardado del INI (9) |
 | `tests/pruebas-scroll.ps1` | Scroll horizontal con Shift (módulo 37): cálculo puro de pasos por muesca y no-op seguro sin lista (6) |
 | `tests/pruebas-equivalencia.ps1` | Conservación de API y datos frente a `original/` (5; se omiten si falta `original/` o `dist/`) |
 | `tools/auditar.ps1` | Auditoría local: tamaño, ASCII, sin `[DIAG]`, sintaxis, duplicados, contrato y build fresco |

@@ -169,7 +169,7 @@ $timer.Add_Tick({ Check-Procs })
 
 $form.Add_Shown({
     # Pinta todo mientras es invisible y recien entonces la muestra; adb (Refresh-Lista) bloquea el hilo despues.
-    try { $form.Refresh() } finally { $form.Opacity = 1 }
+    try { $form.Refresh() } finally { $form.Opacity = 1; Close-Splash }
     Refresh-Lista ([bool]$chkAuto.Checked)
     $timer.Start()
 })
