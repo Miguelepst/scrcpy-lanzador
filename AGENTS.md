@@ -24,7 +24,7 @@ Lo barato se hace sin preguntar: leer contrato + 1-3 modulos, editar, correr ver
 ### Receta para una funcion nueva (sin leer codigo)
 0. Primer mensaje sin modulos o sin criterios (solo la idea, sin plantilla): lee SOLO HANDOFF, AGENTS y CONTRATOS, corre
    `indice-modulos` (o `wc` sin pwsh) y entrega la FICHA en el formato fijo de PLANTILLA-CHAT.md (incluye veredicto de
-   viabilidad). NO edites ni leas mas modulos hasta el OK del usuario; con el OK, la ficha pasa a ser la tarea (Version B).
+   viabilidad y linea Tiempo, ADR 0005). NO edites ni leas mas modulos hasta el OK del usuario; con el OK, la ficha pasa a ser la tarea (Version B).
 1. Decide que capas toca (prefijo del modulo): 00-25 base/adb, 30-34 motor/datos (sin GUI), 35-48 layout,
    49-69 y 71-79 orquestacion, 70 eventos, 90 main. Una funcion toca motor + orquestacion + eventos (+ layout si hay control).
 2. Lee solo la entrada de CONTRATOS.md de esos modulos; el codigo, solo donde vas a editar (grep de firmas, no el archivo entero).

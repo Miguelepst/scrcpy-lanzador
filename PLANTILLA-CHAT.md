@@ -89,6 +89,7 @@ FICHA: [la caracteristica en una frase]
 Veredicto: [viable | viable con cambios | no viable] - [motivo en una linea]
 Capas y modulos: [prefijos y archivos; lineas y KB segun indice-modulos]
 Costo: [n modulos, KB a leer, minutos]; compuerta: [si | no]
+Tiempo: [instantaneo | corto | largo: async + aviso de actividad] (ADR 0005)
 Incertidumbre: [ninguna | spike necesario: la pregunta de si/no a probar fuera de src/ (AGENTS 2b)]
 Fuera de alcance: [lo que NO se toca]
 Criterios:
