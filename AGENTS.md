@@ -9,7 +9,7 @@ como juez. Si lo respetas, una funcion nueva se estima y se hace leyendo el cont
 
 ## 1. Orientacion barata (en este orden, y parar cuando alcance)
 1. Este archivo. 2. CONTRATOS.md. 3. Solo los modulos de la tarea (mapa en PLANTILLA-CHAT.md).
-No leer: original/, dist/, logs, GUIA-APRENDIZAJE.md, ni src/ completo, salvo que la tarea lo exija.
+No leer: original/, dist/, logs, ni src/ completo, salvo que la tarea lo exija.
 Logs: correr `pwsh tools/resumen-logs.ps1 -Carpeta <carpeta-de-logs> -Desde HH:mm` (una linea por sesion; ver README, 'Revisar logs') y abrir un log solo si hace falta el detalle.
 
 Antes de fiarse de HANDOFF.md: comparar su linea 'Estado git' con `git log -1 --format=%h` y `git tag`.

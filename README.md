@@ -100,7 +100,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 - Si avisa «Pendientes sin unir», quedó un `.out`/`.err` de una sesión abierta o de un lanzador cerrado antes que scrcpy.
 
 ## Empezar (desarrollo)
-1. Lee **`GUIA-APRENDIZAJE.md`**: explica cómo trabajar con chats desechables usando tus dos casos reales.
+1. Lee **`AGENTS.md`**: reglas de trabajo con IA (chats desechables, compuerta de costo, capas y contratos).
 2. Ejecuta **`verificar.bat`** (build + pruebas + auditoría local). No necesita IA ni red.
 3. Copia `dist/scrcpy_wifi.ps1`, `dist/scrcpy_wifi.vbs` y `dist/scrcpy_wifi.bat` a la carpeta de scrcpy (junto a `adb.exe` y `scrcpy.exe`).
 4. Ábrelo con `scrcpy_wifi.vbs` (ver Uso rápido). Conserva tu `scrcpy_wifi.ini` y tus logs.
@@ -110,7 +110,6 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 ## Archivos del sistema
 | Archivo | Rol |
 |---|---|
-| `GUIA-APRENDIZAJE.md` | Tutorial paso a paso: tickets, prompts, archivos adjuntos, aceptación y commits |
 | `ARQUITECTURA.md` | Blindaje, límites del diseño, datos versionados, Git y deuda técnica |
 | `AGENTS.md` | Reglas cortas para cualquier IA: orientación barata, compuerta de costo y modo mentor |
 | `CONTRATOS.md` | Mapa de API, controles, persistencia y reglas; contexto para la IA |
