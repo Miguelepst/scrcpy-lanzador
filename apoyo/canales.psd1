@@ -1,0 +1,31 @@
+# Registro publico de canales de apoyo (fuente unica). Lo lee tools/generar-apoyo.ps1.
+# Encender o apagar un canal (no edites a mano la linea Id/Estado/Verificado):
+#   pwsh tools/generar-apoyo.ps1 -Canal <id> -Estado inactivo|en-verificacion|activo [-Verificado AAAA-MM-DD]
+# Estados: inactivo (no aparece) | en-verificacion (README con aviso; NO entra a FUNDING.yml) | activo (README y FUNDING.yml).
+# 'activo' exige Verificado (fecha de la prueba real, la anota el dueno) o una Excepcion escrita aqui.
+# Costos, matriz de costo neto y pruebas viven en el registro privado (_privado/apoyo/canales.yml), no aqui.
+@{
+    Version = 1
+    AvisoVerificacion = @{
+        Es = 'En verificación: aún no se ha comprobado su ciclo completo (pago y retiro). Úsalo solo si aceptas que puede fallar o tardar.'
+        En = 'Under verification: its full cycle (payment and payout) has not been tested yet. Use it only if you accept that it may fail or be delayed.'
+    }
+    Canales = @(
+        @{
+            Id = 'kofi-paypal'; Estado = 'en-verificacion'; Verificado = ''
+            Excepcion = 'Publicado antes de existir este registro (2026-12); cobro y retiro aun sin prueba de punta a punta'
+            Nombre = 'Ko-fi'
+            Url = 'https://ko-fi.com/miguelepst'
+            Es = 'Aportes desde cualquier país (tarjeta o PayPal).'
+            En = 'Contributions from anywhere (card or PayPal).'
+            Funding = @{ ko_fi = 'miguelepst' }
+        }
+        @{
+            Id = 'brebe-nequi'; Estado = 'inactivo'; Verificado = ''
+            Nombre = 'Bre-B (Colombia, COP)'
+            Llave = ''   # la define el dueno; un alias que no muestre su nombre real (repo publico)
+            Es = 'Aportes en pesos desde Colombia con la Llave indicada.'
+            En = 'Contributions in COP from Colombia using the key shown.'
+        }
+    )
+}

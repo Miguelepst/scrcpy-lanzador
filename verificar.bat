@@ -14,6 +14,8 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File "%~dp0tests\probar-auditar.ps1"
 if errorlevel 1 goto :fail
 pwsh -NoProfile -ExecutionPolicy Bypass -File "%~dp0tests\probar-indice-modulos.ps1"
 if errorlevel 1 goto :fail
+pwsh -NoProfile -ExecutionPolicy Bypass -File "%~dp0tests\probar-apoyo.ps1"
+if errorlevel 1 goto :fail
 pwsh -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\auditar.ps1"
 if errorlevel 1 goto :fail
 echo.
