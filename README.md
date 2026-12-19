@@ -188,4 +188,9 @@ runs the tests and makes every commit. Scrcpy is an independent project (Genymob
   > **ES:** En verificación: aún no se ha comprobado su ciclo completo (pago y retiro). Úsalo solo si aceptas que puede fallar o tardar.
   >
   > **EN:** Under verification: its full cycle (payment and payout) has not been tested yet. Use it only if you accept that it may fail or be delayed.
+- **Bre-B (Colombia, COP)** - Llave / Key: `@MGV297` - Aportes en pesos desde Colombia con la Llave indicada. / Contributions in COP from Colombia using the key shown.
+  > [!WARNING]
+  > **ES:** En verificación: aún no se ha comprobado su ciclo completo (pago y retiro). Úsalo solo si aceptas que puede fallar o tardar.
+  >
+  > **EN:** Under verification: its full cycle (payment and payout) has not been tested yet. Use it only if you accept that it may fail or be delayed.
 <!-- apoyo:fin -->

@@ -21,9 +21,9 @@
             Funding = @{ ko_fi = 'miguelepst' }
         }
         @{
-            Id = 'brebe-nequi'; Estado = 'inactivo'; Verificado = ''
+            Id = 'brebe-nu'; Estado = 'en-verificacion'; Verificado = ''
             Nombre = 'Bre-B (Colombia, COP)'
-            Llave = ''   # la define el dueno; un alias que no muestre su nombre real (repo publico)
+            Llave = '@MGV297'   # Llave Nu (@ + NuPlaca generada por Nu): no lleva datos personales
             Es = 'Aportes en pesos desde Colombia con la Llave indicada.'
             En = 'Contributions in COP from Colombia using the key shown.'
         }
