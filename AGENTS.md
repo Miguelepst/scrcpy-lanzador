@@ -64,6 +64,11 @@ una alternativa mas simple y se espera decision. Senales de alerta:
 - Cambio visible de layout (control nuevo, o que cambie de tamano o posicion; ancho de ventana; pestana nueva) que NO este en la ficha o criterios aprobados: se pregunta antes.
 Ante la duda, la opcion mas pequena y reversible gana.
 
+## 4b. No esperar lo que no controlas (apuesta acotada)
+Si el avance depende de un resultado externo ajeno al proyecto (plataforma, tercero, plazo) y que salga bien o mal NO pone en riesgo seguridad, privacidad, datos, dinero de terceros ni algo irreversible, no se espera: se avanza con una apuesta documentada. Cumple TODAS:
+1. Reversible con un comando. 2. Texto publico honesto: no dice 'probado' ni 'verificado'. 3. Excepcion escrita con fecha y gatillo de vuelta (fallo reportado o fecha limite). 4. La prueba real es el primer resultado externo; se registra cuando llegue.
+Si falla una condicion, o hay duda, se pregunta al usuario. Primer caso: canal Ko-fi, 2026-12-19.
+
 ## 5. Definicion de terminado
 Contrato actualizado -> codigo en src/ (ASCII) -> prueba del caso normal y del error ->
 verificar.bat en verde -> smoke manual si toca GUI/camara/perfiles/lanzamiento (sin `[DIAG]` en src/) ->
