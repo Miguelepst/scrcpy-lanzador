@@ -60,6 +60,7 @@ una alternativa mas simple y se espera decision. Senales de alerta:
 - Cambiar API publica, controles o claves persistentes sin migracion y prueba.
 - Refactor oportunista, dependencia nueva, o dos tareas en un mismo cambio.
 - Pedir "que quede flexible para despues" sin un caso real hoy (no se construye).
+- Estandares primero: no se inventa un formato, convencion ni herramienta propia donde la industria ya tiene estandar (archivos de comunidad de GitHub como FUNDING.yml, avisos `> [!WARNING]`, Conventional Commits, licencia MIT/SPDX, SemVer). Apartarse exige una linea de justificacion en la FICHA y el OK del usuario; el repo es publico y lo no estandar resta confianza.
 - Cambio visible de layout (control nuevo, o que cambie de tamano o posicion; ancho de ventana; pestana nueva) que NO este en la ficha o criterios aprobados: se pregunta antes.
 Ante la duda, la opcion mas pequena y reversible gana.
 
