@@ -16,8 +16,8 @@
             Excepcion = 'Publicado antes de existir este registro (2026-12); cobro y retiro aun sin prueba de punta a punta'
             Nombre = 'Ko-fi'
             Url = 'https://ko-fi.com/miguelepst'
-            Es = 'Aportes desde cualquier país (tarjeta o PayPal).'
-            En = 'Contributions from anywhere (card or PayPal).'
+            Es = 'Aportes desde el exterior (tarjeta o PayPal); desde Colombia, usa Bre-B.'
+            En = 'Contributions from outside Colombia (card or PayPal); from Colombia, use Bre-B.'
             Funding = @{ ko_fi = 'miguelepst' }
         }
         @{
@@ -26,6 +26,7 @@
             Llave = '@MGV297'   # Llave Nu (@ + NuPlaca generada por Nu): no lleva datos personales
             Es = 'Aportes en pesos desde Colombia con la Llave indicada.'
             En = 'Contributions in COP from Colombia using the key shown.'
+            Funding = @{ custom = 'https://github.com/Miguelepst/scrcpy-lanzador#apoyo--support' }   # el boton Sponsor lleva a la seccion de apoyo del README (la Llave no es una URL)
         }
     )
 }
