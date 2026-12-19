@@ -184,9 +184,5 @@ runs the tests and makes every commit. Scrcpy is an independent project (Genymob
 
 <!-- apoyo:inicio (generado por tools/generar-apoyo.ps1; no editar a mano) -->
 - [Ko-fi](https://ko-fi.com/miguelepst) - Aportes desde el exterior (tarjeta o PayPal); desde Colombia, usa Bre-B. / Contributions from outside Colombia (card or PayPal); from Colombia, use Bre-B.
-  > [!WARNING]
-  > **ES:** En verificación: aún no se ha comprobado su ciclo completo (pago y retiro). Úsalo solo si aceptas que puede fallar o tardar.
-  >
-  > **EN:** Under verification: its full cycle (payment and payout) has not been tested yet. Use it only if you accept that it may fail or be delayed.
 - **Bre-B (Colombia, COP)** - Llave / Key: `@MGV297` - Aportes en pesos desde Colombia con la Llave indicada. / Contributions in COP from Colombia using the key shown.
 <!-- apoyo:fin -->
