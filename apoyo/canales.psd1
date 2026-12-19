@@ -21,7 +21,7 @@
             Funding = @{ ko_fi = 'miguelepst' }
         }
         @{
-            Id = 'brebe-nu'; Estado = 'en-verificacion'; Verificado = ''
+            Id = 'brebe-nu'; Estado = 'activo'; Verificado = '2026-12-18'
             Nombre = 'Bre-B (Colombia, COP)'
             Llave = '@MGV297'   # Llave Nu (@ + NuPlaca generada por Nu): no lleva datos personales
             Es = 'Aportes en pesos desde Colombia con la Llave indicada.'
