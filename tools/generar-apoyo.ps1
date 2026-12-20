@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-# generar-apoyo.ps1 - Genera el bloque de canales del README y .github/FUNDING.yml desde apoyo/canales.psd1 (fuente unica).
+# generar-apoyo.ps1 - Genera el bloque de canales del README, APOYO.md y .github/FUNDING.yml desde apoyo/canales.psd1 (fuente unica).
 # Sin parametros: regenera (idempotente). Encender/apagar: -Canal <id> -Estado inactivo|en-verificacion|activo [-Verificado AAAA-MM-DD].
 # 'activo' exige Verificado o una Excepcion en el registro. Si algo no cumple, sale con 1 y no escribe nada.
 param(
@@ -14,6 +14,7 @@ $utf8 = [System.Text.UTF8Encoding]::new($false)
 $regPath = Join-Path $Root 'apoyo/canales.psd1'
 $readmePath = Join-Path $Root 'README.md'
 $fundPath = Join-Path $Root '.github/FUNDING.yml'
+$apoyoPath = Join-Path $Root 'APOYO.md'
 foreach ($p in $regPath, $readmePath) { if (-not (Test-Path -LiteralPath $p)) { Fail ('falta ' + $p) } }
 if ([bool]$Canal -ne [bool]$Estado) { Fail 'usa -Canal y -Estado juntos' }
 
@@ -34,6 +35,8 @@ try {
 } catch { Fail ('registro ilegible: ' + $_.Exception.Message) }
 finally { Remove-Item -LiteralPath $tmpReg -Force -ErrorAction SilentlyContinue }
 
+$pg = $cfg.Pagina
+if (-not $pg -or -not $pg.Es -or -not $pg.En -or -not $pg.Mas -or -not $pg.Volver) { Fail 'registro sin Pagina (Es, En, Mas, Volver)' }
 $vistos = @{}
 foreach ($c in $cfg.Canales) {
     $id = $c.Id
@@ -62,7 +65,35 @@ foreach ($c in $cfg.Canales) {
     }
 }
 if ($lin.Count -eq 0) { $lin.Add('_Sin canales de apoyo por ahora / No support channels for now._') }
+if ($lin.Count -gt 0 -and $lin[0] -notlike '_Sin*') { $lin.Add(''); $lin.Add($pg.Mas + ': [APOYO.md](APOYO.md)') }
 $bloque = $lin -join "`n"
+
+# APOYO.md: pagina completa por canal (a donde apunta el boton Sponsor de FUNDING.yml).
+$ap = [System.Collections.Generic.List[string]]::new()
+$ap.Add('<!-- Generado por tools/generar-apoyo.ps1 desde apoyo/canales.psd1; no editar a mano. -->')
+$ap.Add('# Apoyo / Support'); $ap.Add('')
+$ap.Add('**ES:** ' + $pg.Es); $ap.Add('')
+$ap.Add('**EN:** ' + $pg.En); $ap.Add('')
+foreach ($c in $cfg.Canales) {
+    if ($c.Estado -eq 'inactivo') { continue }
+    $ap.Add('## ' + $c.Nombre); $ap.Add('')
+    $ap.Add('**ES:** ' + $c.Es); $ap.Add('')
+    $ap.Add('**EN:** ' + $c.En); $ap.Add('')
+    if ($c.Url) { $ap.Add('[' + $c.Url + '](' + $c.Url + ')'); $ap.Add('') }
+    if ($c.Llave) {
+        $ap.Add('<details>'); $ap.Add('<summary>Llave / Key</summary>'); $ap.Add('')
+        $ap.Add('`' + $c.Llave + '`'); $ap.Add(''); $ap.Add('</details>'); $ap.Add('')
+    }
+    if ($c.Estado -eq 'en-verificacion') {
+        $ap.Add('> [!WARNING]')
+        $ap.Add('> **ES:** ' + $cfg.AvisoVerificacion.Es)
+        $ap.Add('>')
+        $ap.Add('> **EN:** ' + $cfg.AvisoVerificacion.En)
+        $ap.Add('')
+    }
+}
+$ap.Add('[' + $pg.Volver + '](README.md)')
+$apoyoNuevo = ($ap -join "`n") + "`n"
 
 $readme = [IO.File]::ReadAllText($readmePath)
 $patM = '(?s)(<!-- apoyo:inicio[^>]*-->\r?\n).*?(\r?\n<!-- apoyo:fin -->)'
@@ -88,6 +119,7 @@ function Write-Si([string]$ruta, [string]$txt) {
 }
 if ($Canal) { Write-Si $regPath $regText }
 Write-Si $readmePath $readmeNuevo
+Write-Si $apoyoPath $apoyoNuevo
 Write-Si $fundPath $fundNuevo
 Write-Host ('Apoyo: ' + (($cfg.Canales | ForEach-Object { $_.Id + '=' + $_.Estado }) -join ', ')) -ForegroundColor Green
 exit 0

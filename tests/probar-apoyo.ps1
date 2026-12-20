@@ -13,6 +13,7 @@ $reg = @"
 @{
     Version = 1
     AvisoVerificacion = @{ Es = 'AVISO-ES'; En = 'AVISO-EN' }
+    Pagina = @{ Es = 'PAG-ES'; En = 'PAG-EN'; Mas = 'MAS-INFO'; Volver = 'VOLVER' }
     Canales = @(
         @{
             Id = 'a'; Estado = 'activo'; Verificado = ''
@@ -40,13 +41,19 @@ try {
     Check ($r -notmatch 'Beta' -and $r -notmatch 'viejo') 'normal: el inactivo no aparece y el bloque viejo se reemplaza'
     Check ($r -match 'texto previo' -and $r -match 'texto posterior') 'normal: el texto fuera de los marcadores queda intacto'
     Check ((Leer '.github\FUNDING.yml') -match 'ko_fi: alfa') 'normal: FUNDING.yml lista el canal activo'
-    $h1 = $r + (Leer '.github\FUNDING.yml'); Run | Out-Null
-    Check (($r + (Leer '.github\FUNDING.yml')) -ceq $h1 -and ((Leer 'README.md') + (Leer '.github\FUNDING.yml')) -ceq $h1) 'idempotente: correr dos veces no cambia nada'
+    $a = Leer 'APOYO.md'
+    Check ($a -match '# Apoyo / Support' -and $a -match 'PAG-ES' -and $a -match '## Alfa' -and $a -match 'https://example.org/a') 'pagina: APOYO.md lista el canal activo con su enlace'
+    Check ($a -notmatch 'Beta' -and $a -match '\[VOLVER\]\(README.md\)') 'pagina: el inactivo no aparece y vuelve al README'
+    Check ($r -match 'MAS-INFO: \[APOYO.md\]\(APOYO.md\)') 'pagina: el README enlaza a APOYO.md'
+    $h1 = $r + (Leer '.github\FUNDING.yml') + $a; Run | Out-Null
+    Check (((Leer 'README.md') + (Leer '.github\FUNDING.yml') + (Leer 'APOYO.md')) -ceq $h1) 'idempotente: correr dos veces no cambia nada'
     $fund0 = Leer '.github\FUNDING.yml'
     Check ((Run @{ Canal = 'b'; Estado = 'en-verificacion' }) -eq 0) 'verificacion: b pasa a en-verificacion'
     $r = Leer 'README.md'
     Check ($r -match 'Llave / Key: `llave-b`' -and $r -match '\[!WARNING\]' -and $r -match 'AVISO-ES' -and $r -match 'AVISO-EN') 'verificacion: sale con llave y aviso estandar ES/EN'
     Check ((Leer '.github\FUNDING.yml') -ceq $fund0) 'verificacion: FUNDING.yml no incluye canales sin verificar'
+    $a = Leer 'APOYO.md'
+    Check ($a -match '<details>' -and $a -match '`llave-b`' -and $a -match '\[!WARNING\]' -and $a -match 'AVISO-ES') 'pagina: la llave va en <details> con el aviso estandar'
     $antes = (Leer 'README.md') + (Leer 'apoyo\canales.psd1')
     Check ((Run @{ Canal = 'b'; Estado = 'activo' }) -eq 1) "compuerta: 'activo' sin Verificado ni Excepcion falla"
     Check (((Leer 'README.md') + (Leer 'apoyo\canales.psd1')) -ceq $antes) 'compuerta: al fallar no escribe nada'
@@ -60,12 +67,15 @@ try {
     Check ((Run @{ Canal = 'a' }) -eq 1) 'error: -Canal sin -Estado'
     [IO.File]::WriteAllText((Join-Path $tmp 'README.md'), "# T`nsin marcadores`n")
     Check ((Run) -eq 1) 'error: README sin marcadores'
+    [IO.File]::WriteAllText((Join-Path $tmp 'README.md'), $plantilla)
+    [IO.File]::WriteAllText((Join-Path $tmp 'apoyo\canales.psd1'), ($reg -replace 'Pagina = @\{[^}]*\}', ''))
+    Check ((Run) -eq 1) 'error: registro sin Pagina'
     # Registro y README reales: el generador debe poder correr sobre ellos sin errores (copia temporal).
     $real = Join-Path $tmp 'real'
     New-Item -ItemType Directory -Path (Join-Path $real 'apoyo') | Out-Null
     Copy-Item (Join-Path $raiz 'README.md') $real
     Copy-Item (Join-Path $raiz 'apoyo\canales.psd1') (Join-Path $real 'apoyo')
-    Check ((Run @{} $real) -eq 0) 'real: apoyo/canales.psd1 y los marcadores del README son validos'
+    Check ((Run @{} $real) -eq 0 -and (Test-Path (Join-Path $real 'APOYO.md'))) 'real: apoyo/canales.psd1 y los marcadores del README son validos y generan APOYO.md'
 } finally { Remove-Item -LiteralPath $tmp -Recurse -Force }
 if ($fallos) { "FALLARON $fallos"; exit 1 }
 'generar-apoyo: todo OK'
