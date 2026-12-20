@@ -1,0 +1,65 @@
+name: Bug report / Reportar un error
+description: Something does not work as expected / Algo no funciona como se espera
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Security problem? Do not use this form: see SECURITY.md. / Si es un problema de seguridad, no uses este formulario: ve SECURITY.md.
+        Redact personal paths, phone serial numbers, IP addresses and emails. / Tacha rutas personales, seriales, IP y correos.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Que paso?
+      description: What you did, what you expected and what you got instead. / Que hiciste, que esperabas y que obtuviste.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Pasos para reproducirlo
+      placeholder: |
+        1. Open the launcher
+        2. Connect the phone
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Launcher version / Version del lanzador
+      description: Release tag (for example v0.2.0) or commit. / Tag de la Release (ej. v0.2.0) o commit.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Windows and PowerShell versions / Versiones de Windows y PowerShell
+      placeholder: "Windows 11, PowerShell 7.x"
+    validations:
+      required: true
+  - type: input
+    id: tools
+    attributes:
+      label: scrcpy and adb versions / Versiones de scrcpy y adb
+  - type: input
+    id: phone
+    attributes:
+      label: Phone model and Android version / Modelo del celular y version de Android
+      description: Do not include the serial number. / Sin el numero de serie.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines / Lineas relevantes del log
+      description: Only the lines around the error, not the whole log (see the README, "Revisar logs"). / Solo las lineas del error, no el log completo.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending / Antes de enviar
+      options:
+        - label: I searched existing issues. / Busque en los issues existentes.
+          required: true
+        - label: I removed personal data from this report. / Quite los datos personales de este reporte.
+          required: true
