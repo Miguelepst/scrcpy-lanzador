@@ -25,13 +25,13 @@ Pestaña **Opciones de scrcpy**: las opciones más comunes como casillas y lista
 **EN:** Requirements: Windows 11 and [PowerShell 7](https://aka.ms/powershell) (`pwsh`); [scrcpy](https://github.com/Genymobile/scrcpy) (it ships `scrcpy.exe` and `adb.exe`; this project does not include them); an Android phone with USB debugging enabled. Camera requires Android 12+.
 
 ## Uso rápido
-1. Ejecuta `build.bat`: genera en `dist/` `scrcpy_wifi.ps1`, `scrcpy_wifi.vbs` y `scrcpy_wifi.bat` (la [Release](../../releases/latest) publica el código fuente, no estos archivos).
+1. Ejecuta `build.bat`: genera en `dist/` `scrcpy_wifi.ps1`, `scrcpy_wifi.vbs` y `scrcpy_wifi.bat` (si prefieres no compilar, la [Release](../../releases/latest) adjunta un `.zip` con los tres ya generados: descárgalo y salta al paso 2).
 2. Copia los tres a la carpeta de scrcpy, junto a `adb.exe` y `scrcpy.exe`.
 3. Abre `scrcpy_wifi.vbs` (doble clic o acceso directo): abre la app sin destello de consola. Si no abre nada (Windows sin VBScript), usa `scrcpy_wifi.bat`: hace lo mismo con un destello breve. Sale de `launcher/scrcpy_wifi.vbs` y ejecuta el `.ps1` con `pwsh.exe -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden`.
    `-ExecutionPolicy Bypass` aplica solo a ese proceso; `-STA` lo necesita WinForms; `-WindowStyle Hidden` oculta la consola.
 4. Se crean junto al script `scrcpy_wifi.ini` y los logs; consérvalos al actualizar.
 
-**EN:** Quick start: (1) run `build.bat`: it generates `scrcpy_wifi.ps1`, `scrcpy_wifi.vbs` and `scrcpy_wifi.bat` in `dist/` (the [Release](../../releases/latest) publishes the source code, not these files); (2) copy all three next to `adb.exe` and `scrcpy.exe`; (3) open `scrcpy_wifi.vbs` (double-click or shortcut; no console flash; if it does nothing because Windows lacks VBScript, use `scrcpy_wifi.bat`, same thing with a brief flash): it comes from `launcher/scrcpy_wifi.vbs` and runs the `.ps1` with `pwsh.exe -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden` (`-ExecutionPolicy Bypass` applies to that process only; WinForms needs `-STA`; `-WindowStyle Hidden` hides the console); (4) `scrcpy_wifi.ini` and the logs are created next to the script; keep them when updating.
+**EN:** Quick start: (1) run `build.bat`: it generates `scrcpy_wifi.ps1`, `scrcpy_wifi.vbs` and `scrcpy_wifi.bat` in `dist/` (or skip the build: the [Release](../../releases/latest) attaches a `.zip` with all three, already built; download it and go to step 2); (2) copy all three next to `adb.exe` and `scrcpy.exe`; (3) open `scrcpy_wifi.vbs` (double-click or shortcut; no console flash; if it does nothing because Windows lacks VBScript, use `scrcpy_wifi.bat`, same thing with a brief flash): it comes from `launcher/scrcpy_wifi.vbs` and runs the `.ps1` with `pwsh.exe -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden` (`-ExecutionPolicy Bypass` applies to that process only; WinForms needs `-STA`; `-WindowStyle Hidden` hides the console); (4) `scrcpy_wifi.ini` and the logs are created next to the script; keep them when updating.
 
 ## Características nuevas
 ### Cámara
