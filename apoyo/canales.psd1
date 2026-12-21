@@ -21,10 +21,10 @@
             Id = 'kofi-paypal'; Estado = 'activo'; Verificado = ''
             Excepcion = 'Decision del dueno 2026-12-19: activo sin prueba propia (los pagos de prueba desde Colombia fallaron; un pagador del exterior aun no se ha probado). Se verifica con el primer aporte externo recibido en PayPal; el retiro sigue pendiente. Revisar si se reporta un fallo o el 2027-01-18'
             Nombre = 'Ko-fi'
-            Url = 'https://ko-fi.com/migobit'
+            Url = 'https://ko-fi.com/migopin'
             Es = 'Aportes desde el exterior (tarjeta o PayPal); desde Colombia, usa Bre-B.'
             En = 'Contributions from outside Colombia (card or PayPal); from Colombia, use Bre-B.'
-            Funding = @{ ko_fi = 'migobit' }
+            Funding = @{ ko_fi = 'migopin' }
         }
         @{
             Id = 'brebe-nu'; Estado = 'activo'; Verificado = '2026-12-18'
@@ -32,7 +32,7 @@
             Llave = '@MGV297'   # Llave Nu (@ + NuPlaca generada por Nu): no lleva datos personales
             Es = 'Aportes en pesos desde Colombia con la Llave indicada.'
             En = 'Contributions in COP from Colombia using the key shown.'
-            Funding = @{ custom = 'https://github.com/migobit/scrcpy-lanzador/blob/main/APOYO.md' }   # el boton Sponsor lleva a APOYO.md (la Llave no es una URL; una pagina nueva se nota al hacer clic)
+            Funding = @{ custom = 'https://github.com/migopin/scrcpy-lanzador/blob/main/APOYO.md' }   # el boton Sponsor lleva a APOYO.md (la Llave no es una URL; una pagina nueva se nota al hacer clic)
         }
     )
 }

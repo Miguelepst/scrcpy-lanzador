@@ -183,7 +183,7 @@ runs the tests and makes every commit. Scrcpy is an independent project (Genymob
 **EN:** This project is free and open source (MIT) and will stay that way. If you find it useful and want to buy me a coffee, you can do it through the channels below. It is entirely optional: it unlocks nothing and does not change support.
 
 <!-- apoyo:inicio (generado por tools/generar-apoyo.ps1; no editar a mano) -->
-- [Ko-fi](https://ko-fi.com/migobit) - Aportes desde el exterior (tarjeta o PayPal); desde Colombia, usa Bre-B. / Contributions from outside Colombia (card or PayPal); from Colombia, use Bre-B.
+- [Ko-fi](https://ko-fi.com/migopin) - Aportes desde el exterior (tarjeta o PayPal); desde Colombia, usa Bre-B. / Contributions from outside Colombia (card or PayPal); from Colombia, use Bre-B.
 - **Bre-B (Colombia, COP)** - Llave / Key: `@MGV297` - Aportes en pesos desde Colombia con la Llave indicada. / Contributions in COP from Colombia using the key shown.
 
 Más detalle / More details: [APOYO.md](APOYO.md)
