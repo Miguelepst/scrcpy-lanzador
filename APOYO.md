@@ -11,7 +11,7 @@
 
 **EN:** Contributions from outside Colombia (card or PayPal); from Colombia, use Bre-B.
 
-[https://ko-fi.com/miguelepst](https://ko-fi.com/miguelepst)
+[https://ko-fi.com/migobit](https://ko-fi.com/migobit)
 
 ## Bre-B (Colombia, COP)
 
