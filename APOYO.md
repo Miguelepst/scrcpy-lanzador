@@ -5,6 +5,14 @@
 
 **EN:** This project is free and open source (MIT). Supporting it is entirely optional: it unlocks nothing and does not change support.
 
+## GitHub Sponsors
+
+**ES:** Patrocinio con tu cuenta de GitHub.
+
+**EN:** Sponsorship with your GitHub account.
+
+[https://github.com/sponsors/migopin](https://github.com/sponsors/migopin)
+
 ## Ko-fi
 
 **ES:** Aportes desde el exterior (tarjeta o PayPal); desde Colombia, usa Bre-B.

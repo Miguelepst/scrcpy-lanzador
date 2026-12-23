@@ -1,3 +1,4 @@
-# Generado por tools/generar-apoyo.ps1 desde apoyo/canales.psd1; no editar a mano. Solo canales activos (verificados).
+# Generado por tools/generar-apoyo.ps1 desde apoyo/canales.psd1; no editar a mano. Solo canales activos.
+github: migopin
 ko_fi: migopin
 custom: ["https://github.com/migopin/scrcpy-lanzador/blob/main/APOYO.md"]

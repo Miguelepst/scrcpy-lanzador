@@ -107,7 +107,7 @@ foreach ($c in $cfg.Canales) {
 }
 if ($custom.Count -gt 4) { Fail 'FUNDING.yml admite hasta 4 URL personalizadas' }
 $y = [System.Collections.Generic.List[string]]::new()
-$y.Add('# Generado por tools/generar-apoyo.ps1 desde apoyo/canales.psd1; no editar a mano. Solo canales activos (verificados).')
+$y.Add('# Generado por tools/generar-apoyo.ps1 desde apoyo/canales.psd1; no editar a mano. Solo canales activos.')
 foreach ($k in ($fund.Keys | Sort-Object)) { $y.Add($k + ': ' + $fund[$k]) }
 if ($custom.Count) { $y.Add('custom: [' + (($custom | ForEach-Object { '"' + $_ + '"' }) -join ', ') + ']') }
 $fundNuevo = ($y -join "`n") + "`n"
