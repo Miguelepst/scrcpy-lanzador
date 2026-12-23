@@ -13,8 +13,8 @@
     Pagina = @{
         Es = 'Este proyecto es gratuito y de código abierto (MIT). Apoyarlo es totalmente opcional: no desbloquea nada ni cambia el soporte.'
         En = 'This project is free and open source (MIT). Supporting it is entirely optional: it unlocks nothing and does not change support.'
-        Mas = 'Más detalle / More details'
-        Volver = 'Volver al README / Back to README'
+        Mas = 'More details / Más detalle'
+        Volver = 'Back to README / Volver al README'
     }
     Canales = @(
         @{

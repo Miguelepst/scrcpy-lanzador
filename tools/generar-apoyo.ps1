@@ -55,40 +55,40 @@ $lin = [System.Collections.Generic.List[string]]::new()
 foreach ($c in $cfg.Canales) {
     if ($c.Estado -eq 'inactivo') { continue }
     $nom = if ($c.Url) { '[' + $c.Nombre + '](' + $c.Url + ')' } else { '**' + $c.Nombre + '**' }
-    $llave = if ($c.Llave) { ' - Llave / Key: `' + $c.Llave + '`' } else { '' }
-    $lin.Add('- ' + $nom + $llave + ' - ' + $c.Es + ' / ' + $c.En)
+    $llave = if ($c.Llave) { ' - Key / Llave: `' + $c.Llave + '`' } else { '' }
+    $lin.Add('- ' + $nom + $llave + ' - ' + $c.En + ' / ' + $c.Es)
     if ($c.Estado -eq 'en-verificacion') {
         $lin.Add('  > [!WARNING]')
-        $lin.Add('  > **ES:** ' + $cfg.AvisoVerificacion.Es)
-        $lin.Add('  >')
         $lin.Add('  > **EN:** ' + $cfg.AvisoVerificacion.En)
+        $lin.Add('  >')
+        $lin.Add('  > **ES:** ' + $cfg.AvisoVerificacion.Es)
     }
 }
-if ($lin.Count -eq 0) { $lin.Add('_Sin canales de apoyo por ahora / No support channels for now._') }
-if ($lin.Count -gt 0 -and $lin[0] -notlike '_Sin*') { $lin.Add(''); $lin.Add($pg.Mas + ': [APOYO.md](APOYO.md)') }
+if ($lin.Count -eq 0) { $lin.Add('_No support channels for now / Sin canales de apoyo por ahora._') }
+if ($lin.Count -gt 0 -and $lin[0] -notlike '_No support*') { $lin.Add(''); $lin.Add($pg.Mas + ': [APOYO.md](APOYO.md)') }
 $bloque = $lin -join "`n"
 
 # APOYO.md: pagina completa por canal (a donde apunta el boton Sponsor de FUNDING.yml).
 $ap = [System.Collections.Generic.List[string]]::new()
 $ap.Add('<!-- Generado por tools/generar-apoyo.ps1 desde apoyo/canales.psd1; no editar a mano. -->')
-$ap.Add('# Apoyo / Support'); $ap.Add('')
-$ap.Add('**ES:** ' + $pg.Es); $ap.Add('')
+$ap.Add('# Support / Apoyo'); $ap.Add('')
 $ap.Add('**EN:** ' + $pg.En); $ap.Add('')
+$ap.Add('**ES:** ' + $pg.Es); $ap.Add('')
 foreach ($c in $cfg.Canales) {
     if ($c.Estado -eq 'inactivo') { continue }
     $ap.Add('## ' + $c.Nombre); $ap.Add('')
-    $ap.Add('**ES:** ' + $c.Es); $ap.Add('')
     $ap.Add('**EN:** ' + $c.En); $ap.Add('')
+    $ap.Add('**ES:** ' + $c.Es); $ap.Add('')
     if ($c.Url) { $ap.Add('[' + $c.Url + '](' + $c.Url + ')'); $ap.Add('') }
     if ($c.Llave) {
-        $ap.Add('<details>'); $ap.Add('<summary>Llave / Key</summary>'); $ap.Add('')
+        $ap.Add('<details>'); $ap.Add('<summary>Key / Llave</summary>'); $ap.Add('')
         $ap.Add('`' + $c.Llave + '`'); $ap.Add(''); $ap.Add('</details>'); $ap.Add('')
     }
     if ($c.Estado -eq 'en-verificacion') {
         $ap.Add('> [!WARNING]')
-        $ap.Add('> **ES:** ' + $cfg.AvisoVerificacion.Es)
-        $ap.Add('>')
         $ap.Add('> **EN:** ' + $cfg.AvisoVerificacion.En)
+        $ap.Add('>')
+        $ap.Add('> **ES:** ' + $cfg.AvisoVerificacion.Es)
         $ap.Add('')
     }
 }

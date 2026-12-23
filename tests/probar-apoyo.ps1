@@ -37,12 +37,13 @@ try {
     [IO.File]::WriteAllText((Join-Path $tmp 'apoyo\canales.psd1'), $reg)
     Check ((Run) -eq 0) 'normal: regenerar sin parametros sale 0'
     $r = Leer 'README.md'
-    Check ($r -match '\[Alfa\]\(https://example.org/a\) - es a / en a') 'normal: el canal activo aparece con enlace y texto ES/EN'
+    Check ($r -match '\[Alfa\]\(https://example.org/a\) - en a / es a') 'normal: el canal activo aparece con enlace y texto EN/ES'
     Check ($r -notmatch 'Beta' -and $r -notmatch 'viejo') 'normal: el inactivo no aparece y el bloque viejo se reemplaza'
     Check ($r -match 'texto previo' -and $r -match 'texto posterior') 'normal: el texto fuera de los marcadores queda intacto'
     Check ((Leer '.github\FUNDING.yml') -match 'ko_fi: alfa') 'normal: FUNDING.yml lista el canal activo'
     $a = Leer 'APOYO.md'
-    Check ($a -match '# Apoyo / Support' -and $a -match 'PAG-ES' -and $a -match '## Alfa' -and $a -match 'https://example.org/a') 'pagina: APOYO.md lista el canal activo con su enlace'
+    Check ($a -match '# Support / Apoyo' -and $a -match 'PAG-ES' -and $a -match '## Alfa' -and $a -match 'https://example.org/a') 'pagina: APOYO.md lista el canal activo con su enlace'
+    Check ($a -cmatch '(?s)PAG-EN.*PAG-ES' -and $a -cmatch '(?s)en a.*es a') 'orden: APOYO.md pone ingles antes que espanol'
     Check ($a -notmatch 'Beta' -and $a -match '\[VOLVER\]\(README.md\)') 'pagina: el inactivo no aparece y vuelve al README'
     Check ($r -match 'MAS-INFO: \[APOYO.md\]\(APOYO.md\)') 'pagina: el README enlaza a APOYO.md'
     $h1 = $r + (Leer '.github\FUNDING.yml') + $a; Run | Out-Null
@@ -50,10 +51,10 @@ try {
     $fund0 = Leer '.github\FUNDING.yml'
     Check ((Run @{ Canal = 'b'; Estado = 'en-verificacion' }) -eq 0) 'verificacion: b pasa a en-verificacion'
     $r = Leer 'README.md'
-    Check ($r -match 'Llave / Key: `llave-b`' -and $r -match '\[!WARNING\]' -and $r -match 'AVISO-ES' -and $r -match 'AVISO-EN') 'verificacion: sale con llave y aviso estandar ES/EN'
+    Check ($r -match 'Key / Llave: `llave-b`' -and $r -match '\[!WARNING\]' -and $r -cmatch '(?s)AVISO-EN.*AVISO-ES') 'verificacion: sale con llave y aviso estandar EN/ES'
     Check ((Leer '.github\FUNDING.yml') -ceq $fund0) 'verificacion: FUNDING.yml no incluye canales sin verificar'
     $a = Leer 'APOYO.md'
-    Check ($a -match '<details>' -and $a -match '`llave-b`' -and $a -match '\[!WARNING\]' -and $a -match 'AVISO-ES') 'pagina: la llave va en <details> con el aviso estandar'
+    Check ($a -match '<details>' -and $a -match '`llave-b`' -and $a -match '\[!WARNING\]' -and $a -cmatch '(?s)AVISO-EN.*AVISO-ES') 'pagina: la llave va en <details> con el aviso estandar'
     $antes = (Leer 'README.md') + (Leer 'apoyo\canales.psd1')
     Check ((Run @{ Canal = 'b'; Estado = 'activo' }) -eq 1) "compuerta: 'activo' sin Verificado ni Excepcion falla"
     Check (((Leer 'README.md') + (Leer 'apoyo\canales.psd1')) -ceq $antes) 'compuerta: al fallar no escribe nada'

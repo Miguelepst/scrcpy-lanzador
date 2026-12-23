@@ -143,7 +143,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\resumen-logs.ps1 -Carpeta "<
 | `tests/probar-auditar.ps1` | Prueba de la auditoría: falla si un archivo de `tools/` o `tests/` no está nombrado en este README |
 | `tools/resumen-logs.ps1` / `tests/probar-resumen-logs.ps1` | Resume los logs en una línea por sesión (ver «Revisar logs»); su prueba corre en `verificar.bat` |
 | `tools/indice-modulos.ps1` / `tests/probar-indice-modulos.ps1` | Tabla de módulos (líneas, KB, capa) para estimar el costo de una tarea sin leer código; `-Prefijo 49,68` filtra; su prueba corre en `verificar.bat` |
-| `tools/generar-apoyo.ps1` / `tests/probar-apoyo.ps1` | Genera el bloque «Apoyo / Support» del README, `APOYO.md` (a donde lleva el botón Sponsor) y `.github/FUNDING.yml` desde `apoyo/canales.psd1` (estados `inactivo`, `en-verificacion` con aviso y `activo`, que exige fecha de verificación); `-Canal <id> -Estado <estado>` enciende o apaga un canal; su prueba corre en `verificar.bat` |
+| `tools/generar-apoyo.ps1` / `tests/probar-apoyo.ps1` | Genera el bloque «Support / Apoyo» del README, `APOYO.md` (a donde lleva el botón Sponsor) y `.github/FUNDING.yml` desde `apoyo/canales.psd1` (estados `inactivo`, `en-verificacion` con aviso y `activo`, que exige fecha de verificación); `-Canal <id> -Estado <estado>` enciende o apaga un canal; su prueba corre en `verificar.bat` |
 | `tools/dividir.py` | Ayuda para dividir un módulo que supera el límite de líneas |
 | `tools/medir-tamanos.ps1` | Mide (solo lectura) el tiempo real del tamaño de carpetas: `-Pc <carpeta>` recorre sin tope y anota cuándo cruza 1, 2, 5 y 10 GB; `-Cel <ruta>` mide `du` por subcarpeta y simula la cola de 3 en paralelo. Escribe un CSV en la carpeta temporal (no commitear) |
 | `.githooks/post-commit`, `post-merge`, `post-rewrite` | Hooks que llaman a ese script tras cada commit, merge/pull y rebase/amend (ver paso 6 de Empezar) |
@@ -177,15 +177,16 @@ runs the tests and makes every commit. Scrcpy is an independent project (Genymob
 
 **EN:** [scrcpy](https://github.com/Genymobile/scrcpy) is by Genymobile, released under the Apache License 2.0; `adb` is part of Google's Android SDK Platform-Tools. This project neither bundles nor modifies them: it uses the copies you already have installed. The name "scrcpy" is used only to state compatibility; this launcher is independent and not endorsed by Genymobile or Google.
 
-## Apoyo / Support
-**ES:** Este proyecto es gratuito y de código abierto (MIT) y seguirá igual. Si te resulta útil y quieres invitarme un café, puedes hacerlo por los canales de abajo. Es totalmente opcional: no desbloquea nada ni cambia el soporte.
+## Support / Apoyo
 
 **EN:** This project is free and open source (MIT) and will stay that way. If you find it useful and want to buy me a coffee, you can do it through the channels below. It is entirely optional: it unlocks nothing and does not change support.
 
-<!-- apoyo:inicio (generado por tools/generar-apoyo.ps1; no editar a mano) -->
-- [GitHub Sponsors](https://github.com/sponsors/migopin) - Patrocinio con tu cuenta de GitHub. / Sponsorship with your GitHub account.
-- [Ko-fi](https://ko-fi.com/migopin) - Aportes desde el exterior (tarjeta o PayPal); desde Colombia, usa Bre-B. / Contributions from outside Colombia (card or PayPal); from Colombia, use Bre-B.
-- **Bre-B (Colombia, COP)** - Llave / Key: `@MGV297` - Aportes en pesos desde Colombia con la Llave indicada. / Contributions in COP from Colombia using the key shown.
+**ES:** Este proyecto es gratuito y de código abierto (MIT) y seguirá igual. Si te resulta útil y quieres invitarme un café, puedes hacerlo por los canales de abajo. Es totalmente opcional: no desbloquea nada ni cambia el soporte.
 
-Más detalle / More details: [APOYO.md](APOYO.md)
+<!-- apoyo:inicio (generado por tools/generar-apoyo.ps1; no editar a mano) -->
+- [GitHub Sponsors](https://github.com/sponsors/migopin) - Sponsorship with your GitHub account. / Patrocinio con tu cuenta de GitHub.
+- [Ko-fi](https://ko-fi.com/migopin) - Contributions from outside Colombia (card or PayPal); from Colombia, use Bre-B. / Aportes desde el exterior (tarjeta o PayPal); desde Colombia, usa Bre-B.
+- **Bre-B (Colombia, COP)** - Key / Llave: `@MGV297` - Contributions in COP from Colombia using the key shown. / Aportes en pesos desde Colombia con la Llave indicada.
+
+More details / Más detalle: [APOYO.md](APOYO.md)
 <!-- apoyo:fin -->
