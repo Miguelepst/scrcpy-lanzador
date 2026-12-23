@@ -15,9 +15,9 @@
 
 ## Ko-fi
 
-**EN:** Contributions from outside Colombia (card or PayPal); from Colombia, use Bre-B.
+**EN:** Contributions by card or PayPal.
 
-**ES:** Aportes desde el exterior (tarjeta o PayPal); desde Colombia, usa Bre-B.
+**ES:** Aportes con tarjeta o PayPal.
 
 [https://ko-fi.com/migopin](https://ko-fi.com/migopin)
 

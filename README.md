@@ -185,7 +185,7 @@ runs the tests and makes every commit. Scrcpy is an independent project (Genymob
 
 <!-- apoyo:inicio (generado por tools/generar-apoyo.ps1; no editar a mano) -->
 - [GitHub Sponsors](https://github.com/sponsors/migopin) - Sponsorship with your GitHub account. / Patrocinio con tu cuenta de GitHub.
-- [Ko-fi](https://ko-fi.com/migopin) - Contributions from outside Colombia (card or PayPal); from Colombia, use Bre-B. / Aportes desde el exterior (tarjeta o PayPal); desde Colombia, usa Bre-B.
+- [Ko-fi](https://ko-fi.com/migopin) - Contributions by card or PayPal. / Aportes con tarjeta o PayPal.
 - **Bre-B (Colombia, COP)** - Key / Llave: `@MGV297` - Contributions in COP from Colombia using the key shown. / Aportes en pesos desde Colombia con la Llave indicada.
 
 More details / Más detalle: [APOYO.md](APOYO.md)

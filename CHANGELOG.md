@@ -60,3 +60,4 @@ Una entrada por cambio aceptado. Fecha | módulos | qué | verificación.
 - 2026-12-21 | apoyo,docs | Alineacion de nombre: migobit -> migopin (usuario de GitHub y Ko-fi) en el registro de canales y CODE_OF_CONDUCT; README, APOYO.md y FUNDING.yml se regeneran. | Falta generar-apoyo.ps1 y verificar.bat en Windows.
 - 2026-12-23 | apoyo,tools,docs | Canal GitHub Sponsors activo por Excepcion (AGENTS 4b, revisar 2027-03-23); encabezado de FUNDING.yml sin la palabra 'verificados'. | verificar.bat OK; sin aportes recibidos aun.
 - 2026-12-23 | apoyo,tools,tests,docs | Textos de apoyo con ingles primero y espanol despues (README, APOYO.md, generador); APOYO.md y el bloque del README se regeneran. | Falta generar-apoyo.ps1 y verificar.bat en Windows.
+- 2026-12-23 | apoyo,docs | Ko-fi: se quita del texto publico la limitacion a aportes desde el exterior (canales.psd1; README y APOYO.md regenerados). | Regenerado con tools/generar-apoyo.ps1; puerta: verificar.bat.

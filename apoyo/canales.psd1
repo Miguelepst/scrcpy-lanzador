@@ -31,8 +31,8 @@
             Excepcion = 'Decision del dueno 2026-12-19: activo sin prueba propia (los pagos de prueba desde Colombia fallaron; un pagador del exterior aun no se ha probado). Se verifica con el primer aporte externo recibido en PayPal; el retiro sigue pendiente. Revisar si se reporta un fallo o el 2027-01-18'
             Nombre = 'Ko-fi'
             Url = 'https://ko-fi.com/migopin'
-            Es = 'Aportes desde el exterior (tarjeta o PayPal); desde Colombia, usa Bre-B.'
-            En = 'Contributions from outside Colombia (card or PayPal); from Colombia, use Bre-B.'
+            Es = 'Aportes con tarjeta o PayPal.'
+            En = 'Contributions by card or PayPal.'
             Funding = @{ ko_fi = 'migopin' }
         }
         @{
